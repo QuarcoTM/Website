@@ -2,352 +2,216 @@
 <html lang="bg">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="description" content="Nesti — дневник за бебето, Багаж с Nesti и примерен отчет за лекар.">
-  <title>Nesti v6 — Спокойствие и яснота за всеки родителски момент</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf8f1">
+  <title>Kyustendil Screen — Реклама на видими места в Кюстендил</title>
+  <meta name="description" content="Локална мрежа от дигитални рекламни екрани в Кюстендил.">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css?v=4.9">
 </head>
-<body>
+<body data-page="home">
 <header class="site-header">
-  <div class="container nav">
-    <a class="brand" href="#home" aria-label="Nesti начало">
-      <img class="brand-logo-img" src="assets/generated/nesti-logo-header.png" alt="Nesti">
+  <div class="container navbar">
+    <a class="logo-link" href="index.html" aria-label="Kyustendil Screen — начало">
+      <img class="logo-main" src="assets/kyustendil-screen-logo.png" alt="Kyustendil Screen — рекламни екрани в Кюстендил">
     </a>
-
-    <nav class="desktop-nav">
-      <a href="#features">Функции</a>
-      <a href="#packing">Багаж с Nesti</a>
-      <a href="#doctor">Отчет за лекар</a>
-      <a href="#family">За родители</a>
-      <a href="#download">Изтегли</a>
+    <button class="mobile-toggle" aria-label="Отвори меню" type="button">☰</button>
+    <nav class="nav-links" aria-label="Основна навигация">
+      <a data-page-link="home" href="index.html">Начало</a>
+      <a data-page-link="locations" href="lokacii.html">Локации</a>
+      <a data-page-link="pricing" href="ceni.html">Пакети и цени</a>
+      <a data-page-link="how" href="kak-raboti.html">Как работи</a>
+      <a data-page-link="examples" href="primeri.html">Примери</a>
+      <a data-page-link="partners" href="partneri.html">За партньори</a>
+      <a data-page-link="contact" href="kontakti.html">Контакти</a>
+      <a class="client-login-link" href="profil/">Вход за клиенти</a>
+      <a class="nav-cta" data-page-link="advertise" href="reklamiray.html">Пусни реклама</a>
     </nav>
-
-    <div class="nav-actions">
-      <button class="menu-btn interactive" aria-label="Меню" aria-expanded="false"><span></span><span></span><span></span></button>
-      <button class="header-cta primary-btn interactive store-link" data-store="download">Изтегли Nesti</button>
-    </div>
   </div>
-
-  <nav class="mobile-nav">
-    <a href="#features">Функции</a>
-    <a href="#packing">Багаж с Nesti</a>
-    <a href="#doctor">Отчет за лекар</a>
-    <a href="#family">За родители</a>
-    <a href="#download">Изтегли</a>
-  </nav>
 </header>
-
 <main>
-  <section class="hero" id="home">
-    <div class="container hero-grid">
-      <div class="hero-copy">
-        <span class="eyebrow">Всичко важно за вашето дете</span>
-        <h1>Спокойствие и яснота <br>за всеки родителски момент <span class="green-heart">♥</span></h1>
-        <p>Nesti е твоят помощник в грижата за бебето — събира хранене, сън, здраве, дневник, аптечка, „Багаж с Nesti“ и полезен отчет за лекар на едно сигурно и уютно място.</p>
-
-        <div class="store-row">
-          <button class="store-btn interactive store-link" data-store="appstore">
-            <span class="store-icon"></span>
-            <span><small>Свали от</small><b>App Store</b></span>
-          </button>
-          <button class="store-btn interactive store-link" data-store="googleplay">
-            <span class="store-icon play">▶</span>
-            <span><small>Предлага се в</small><b>Google Play</b></span>
-          </button>
-        </div>
-
-        <div class="hero-bullets">
-          <span>✓ Без реклами</span>
-          <span>✓ Данните са под твой контрол</span>
-          <span>✓ Работи ясно и без излишна сложност</span>
-        </div>
-      </div>
-
-      <div class="hero-visual">
-        <div class="hero-family-wrap">
-          <img class="hero-family" src="assets/generated/family-hero.png" alt="Родители, бебе и Nesti">
-        </div>
-        <div class="phone-card interactive" id="openHomePreview" role="button" tabindex="0" aria-label="Преглед на началния екран">
-          <img src="assets/references/locked-homepage.jpg" alt="Реалната начална страница на приложението Nesti">
-        </div>
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow">Локална дигитална реклама</div>
+      <h1>Реклама на видими места в Кюстендил</h1>
+      <p>Дигитални рекламни екрани на подбрани локации в града. Избираш къде да се показва бизнесът ти, а ние се грижим за излъчването.</p>
+      <div class="brand-rule" aria-hidden="true"><span class="blue-line"></span><span class="gold-dot"></span><span class="gold-line"></span></div>
+      <div class="hero-actions">
+        <a class="btn btn-gold" href="lokacii.html">Виж локациите</a>
+        <a class="btn btn-blue" href="reklamiray.html">Пусни реклама</a>
       </div>
     </div>
-  </section>
-
-  <section class="modules" id="features">
-    <div class="container modules-grid">
-      <article class="module-card interactive"><img src="assets/icons/development.svg" alt=""><b>Развитие</b></article>
-      <article class="module-card interactive"><img src="assets/icons/feeding.svg" alt=""><b>Хранене</b></article>
-      <article class="module-card interactive"><img src="assets/icons/sleep.svg" alt=""><b>Сън</b></article>
-      <article class="module-card interactive"><img src="assets/icons/health.svg" alt=""><b>Здраве</b></article>
-      <article class="module-card interactive"><img src="assets/icons/diary.svg" alt=""><b>Дневник</b></article>
-      <article class="module-card interactive"><img src="assets/icons/pharmacy.svg" alt=""><b>Аптечка</b></article>
-    </div>
-  </section>
-
-
-  <section class="development-highlight" id="development-periods">
-    <div class="container development-highlight-grid">
-      <div class="development-highlight-copy">
-        <span class="eyebrow">Ново в Развитие</span>
-        <h2>Периоди на промяна — точно когато има смисъл.</h2>
-        <p>Nesti следи възрастта на детето и показва тази карта само когато то наближава или се намира в ориентировъчен период на промяна.</p>
-        <div class="development-highlight-points">
-          <div><span class="development-dot">✓</span><span><b>Не стои постоянно на Home.</b> Извън тези периоди началният екран остава в заключения си вид.</span></div>
-          <div><span class="development-dot">✓</span><span><b>Следи индивидуалния ритъм.</b> При достатъчно записи Nesti сравнява последните дни с обичайния ритъм на детето.</span></div>
-          <div><span class="development-dot">✓</span><span><b>Без фалшиво точни „кризи“.</b> Показва ориентировъчен прозорец и ясно отделя тревожните признаци.</span></div>
-        </div>
-      </div>
-
-      <div class="development-phone" aria-label="Пример как динамичната карта се появява на началния екран">
-        <div class="development-phone-shell">
-          <div class="development-home-top">
-            <img src="assets/references/locked-homepage.jpg" alt="Заключеният начален екран на Nesti">
-          </div>
-          <div class="development-dynamic-card">
-            <div class="development-card-labels">
-              <span class="development-card-label">Възможен период на промяна</span>
-              <span class="development-card-time">наближава</span>
+    <div class="tv-stage">
+      <div class="tv-device">
+        <div class="tv-bezel">
+          <div class="tv-screen">
+            <div class="hero-ad">
+              <div class="hero-ad-copy">
+                <div class="mini-label">Примерна кампания</div>
+                <h3>Твоят бизнес може да е тук.</h3>
+                <p>Кратко послание. Ясна оферта. Видимо за секунди.</p>
+                <span class="hero-ad-mark">KYUSTENDIL SCREEN</span>
+              </div>
+              <div class="hero-ad-art"></div>
             </div>
-            <strong>Георги навлиза във възраст, в която са възможни промени в съня, апетита и поведението.</strong>
-            <span>Nesti ще следи обичайния му ритъм и ще ти подскаже при промяна.</span>
-            <button type="button" class="development-card-link">Виж какво може да се случва <span>›</span></button>
-          </div>
-          <div class="development-home-bottom">
-            <img src="assets/references/locked-homepage.jpg" alt="Продължение на заключения начален екран на Nesti">
           </div>
         </div>
-        <p class="development-phone-note">Картата се появява динамично. Извън релевантния възрастов прозорец Home остава непроменен.</p>
+        <div class="tv-stand-neck"></div><div class="tv-stand-foot"></div>
+      </div>
+      <div class="tv-caption">Примерна реклама на телевизионен екран</div>
+    </div>
+  </div>
+</section>
+
+<section class="stats-wrap">
+  <div class="container">
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-kicker">Стартова мрежа</div>
+        <div class="stat-value black">3 локации</div>
+        <div class="stat-desc">Първите екрани в Кюстендил</div>
+      </div>
+      <div class="stat">
+        <div class="stat-kicker">Начална цена</div>
+        <div class="stat-value blue">от €25 / месец</div>
+        <div class="stat-desc">За реклама на 1 избран екран</div>
+      </div>
+      <div class="stat">
+        <div class="stat-kicker">Управление</div>
+        <div class="stat-value gold">Дистанционно</div>
+        <div class="stat-desc">Рекламата се пуска без посещение на място</div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="app-overview">
-    <div class="container app-overview-grid">
-      <div class="app-copy">
-        <span class="eyebrow">Приложението в реален вид</span>
-        <h2>Истинската начална страница е в центъра.</h2>
-        <p>Тук няма измислени екрани. Показан е реалният заключен home screen на Nesti — с шестте основни карти, отделната карта „Багаж с Nesti“, „Съвет за днес“ и обобщението „Днес с Георги“.</p>
-        <div class="info-points">
-          <div><b>Ясно начало</b><span>Още при първото влизане се вижда всичко важно.</span></div>
-          <div><b>Отделна travel функция</b><span>„Багаж с Nesti“ стои ясно и видимо в приложението.</span></div>
-          <div><b>Практично всеки ден</b><span>По-малко чудене, повече спокойствие.</span></div>
-        </div>
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-copy">
+        <div class="section-tag">Локации</div>
+        <h2>Къде ще се вижда рекламата ти</h2>
+        <p>Подбрани локации в Кюстендил с добра видимост и реален поток от хора.</p>
+        <div class="brand-rule" aria-hidden="true"><span class="blue-line"></span><span class="gold-dot"></span><span class="gold-line"></span></div>
       </div>
-      <div class="app-shot-grid">
-        <div class="screen-card large interactive" id="openHomePreview2">
-          <div class="screen-head"><span>Начало</span><button>Виж</button></div>
-          <img src="assets/references/locked-homepage.jpg" alt="Началният екран на Nesti">
-        </div>
-        <div class="screen-card mini interactive" id="openPackingDemoFromScreen">
-          <div class="screen-head"><span>Багаж с Nesti</span><button>Отвори</button></div>
-          <div class="mini-feature">
-            <img src="assets/generated/packing-beach.png" alt="Багаж с Nesti">
-          </div>
-        </div>
-      </div>
+      <a class="btn btn-blue btn-small" href="lokacii.html">Виж всички локации</a>
     </div>
-  </section>
-
-  <section class="dual-cards">
-    <div class="container dual-grid">
-      <article class="feature-panel packing-panel" id="packing">
-        <div class="panel-copy">
-          <span class="eyebrow">Багаж с Nesti</span>
-          <h2>Подготви всичко необходимо за излети, пътувания и ежедневни приключения с бебето.</h2>
-          <ul>
-            <li>Създай персонализиран списък</li>
-            <li>Отбелязвай и следи лесно</li>
-            <li>Никога не забравяй важните неща</li>
-          </ul>
-          <button class="primary-btn interactive" id="openPackingDemo">Създай списък</button>
-        </div>
-        <div class="panel-visual">
-          <img src="assets/generated/packing-beach.png" alt="Nesti mascot и куфар на плаж">
-        </div>
+    <div class="cards-3">
+      <article class="card location-card">
+        <div class="location-visual"><div class="location-tv"><div class="tv-bezel"><div class="tv-screen">ТРАУРНА<br>АГЕНЦИЯ</div></div><div class="tv-stand-neck"></div><div class="tv-stand-foot"></div></div></div>
+        <div class="location-body"><span class="badge badge-blue">Активен екран</span><h3>Траурна агенция</h3><div class="meta"><div class="meta-row"><span class="meta-icon">◉</span><span>Витрина към улицата</span></div><div class="meta-row"><span class="meta-icon">▣</span><span>Витринен телевизор</span></div><div class="meta-row"><span class="meta-icon">◷</span><span>Излъчване през работното време</span></div></div><a class="btn btn-gold btn-small" href="lokaciya-traurna.html">Виж локацията</a></div>
       </article>
-
-      <article class="feature-panel doctor-panel" id="doctor">
-        <div class="panel-copy">
-          <div class="doctor-headline-row">
-            <div>
-              <span class="eyebrow">Отчет за бебето</span>
-              <h2>Ясна картина на всеки ден. Спокойствие за цялото семейство.</h2>
-            </div>
-            <span class="pages-badge">4 страници</span>
-          </div>
-          <p>Примерният PDF показва какво би съдържал отчетът за лекар — обзор, хранене, сън и температура, пелени, лекарства и растеж.</p>
-          <button class="primary-btn interactive" id="openReport">Експортирай в PDF</button>
-        </div>
-        <div class="panel-visual doctor-visual">
-          <img src="assets/references/locked-doctor-report.jpg" alt="Примерен отчет за бебето">
-        </div>
+      <article class="card location-card">
+        <div class="location-visual"><div class="location-tv"><div class="tv-bezel"><div class="tv-screen">АПТЕКА</div></div><div class="tv-stand-neck"></div><div class="tv-stand-foot"></div></div></div>
+        <div class="location-body"><span class="badge badge-blue">Активен екран</span><h3>Аптека</h3><div class="meta"><div class="meta-row"><span class="meta-icon">◉</span><span>Екран с видимост към улицата</span></div><div class="meta-row"><span class="meta-icon">▣</span><span>Подбрани категории реклами</span></div><div class="meta-row"><span class="meta-icon">◷</span><span>Излъчване през работното време</span></div></div><a class="btn btn-gold btn-small" href="lokaciya-apteka.html">Виж локацията</a></div>
+      </article>
+      <article class="card location-card">
+        <div class="location-visual"><div class="location-tv"><div class="tv-bezel"><div class="tv-screen">ЗАВЕДЕНИЕ</div></div><div class="tv-stand-neck"></div><div class="tv-stand-foot"></div></div></div>
+        <div class="location-body"><span class="badge badge-blue">Активен екран</span><h3>Заведение</h3><div class="meta"><div class="meta-row"><span class="meta-icon">◉</span><span>Постоянен поток от хора</span></div><div class="meta-row"><span class="meta-icon">▣</span><span>Подходящ за разнообразни бизнеси</span></div><div class="meta-row"><span class="meta-icon">◷</span><span>Излъчване през работното време</span></div></div><a class="btn btn-gold btn-small" href="lokaciya-zavedenie.html">Виж локацията</a></div>
       </article>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="testimonial" id="family">
-    <div class="container testimonial-grid">
-      <div class="testimonial-photo-wrap">
-        <img src="assets/generated/family-hero.png" alt="Щастливо семейство с бебе и Nesti mascot" class="testimonial-photo">
-      </div>
-      <div class="testimonial-copy">
-        <span class="eyebrow">Създадено с любов</span>
-        <h2>За спокойствието на всяко семейство.</h2>
-        <blockquote>„Nesti ни помага всеки ден — лесно следим хранене, сън и развитие. А отчетът за лекар ни дава увереност, че не пропускаме нищо важно.“</blockquote>
-        <div class="stars">★★★★★</div>
-        <p class="quote-author">Мария, мама на Георги</p>
-      </div>
+<section class="section white">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-copy"><div class="section-tag">Пакети и цени</div><h2>Избери колко широко искаш да се вижда бизнесът ти</h2><p>Започни с една локация или избери по-широко покритие в мрежата на Kyustendil Screen.</p><div class="brand-rule" aria-hidden="true"><span class="blue-line"></span><span class="gold-dot"></span><span class="gold-line"></span></div></div>
+      <a class="section-link" href="ceni.html">Всички детайли →</a>
     </div>
-  </section>
+    <div class="pricing">
+      <article class="card price-card gold-hover"><div class="price-label">SINGLE</div><div class="price">€25 <small>/ месец</small></div><ul class="checks"><li>1 избран екран</li><li>1 рекламна визия</li><li>Ежедневно излъчване</li><li>Подходящ за тестова кампания</li></ul><a class="btn btn-gold" href="reklamiray.html?package=single">Избери SINGLE</a></article>
+      <article class="card price-card featured"><span class="popular">Най-популярен</span><div class="price-label">LOCAL</div><div class="price">€49 <small>/ месец</small></div><ul class="checks"><li>До 3 избрани екрана</li><li>По-широко локално покритие</li><li>1 рекламна визия</li><li>Ежедневно излъчване</li></ul><a class="btn btn-blue" href="reklamiray.html?package=local">Избери LOCAL</a></article>
+      <article class="card price-card gold-hover city"><div class="price-label">CITY</div><div class="price">€69 <small>/ месец</small></div><ul class="checks"><li>4–5 активни екрана</li><li>Подходящ за по-силни кампании</li><li>Фиксирано покритие: 4–5 екрана</li><li>Възможност за индивидуална оферта</li></ul><a class="btn btn-gold" href="city.html">Виж възможностите</a></article>
+    </div>
+  </div>
+</section>
 
-  <section class="trust-strip">
-    <div class="container trust-grid">
-      <article><img src="assets/icons/shield.svg" alt=""><b>Сигурно и поверително</b><span>Данните са само твои и са защитени по най-високи стандарти.</span></article>
-      <article><img src="assets/icons/heart.svg" alt=""><b>Успокоение и подкрепа</b><span>Nesti е до теб във всеки момент — с полезни съвети и напомняния.</span></article>
-      <article><img src="assets/icons/development.svg" alt=""><b>Ясни графики и тенденции</b><span>Проследявай напредъка лесно и вземай информирани решения.</span></article>
-      <article><img src="assets/icons/diary.svg" alt=""><b>Перфектно навсякъде</b><span>Работи на телефон, таблет и компютър — когато и където имаш нужда.</span></article>
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div class="section-copy"><div class="section-tag">Как работи</div><h2>От заявката до екрана — в 4 лесни стъпки</h2><div class="brand-rule" aria-hidden="true"><span class="blue-line"></span><span class="gold-dot"></span><span class="gold-line"></span></div></div></div>
+    <div class="steps">
+      <article class="card step"><div class="step-num">01</div><div class="step-icon">⌖</div><h3>Избираш къде да се показваш</h3><p>Избираш една или повече активни локации от мрежата.</p></article>
+      <article class="card step"><div class="step-num">02</div><div class="step-icon">↥</div><h3>Изпращаш рекламата си</h3><p>Качваш готова визия или заявяваш изработка от нас.</p></article>
+      <article class="card step"><div class="step-num">03</div><div class="step-icon">✓</div><h3>Ние я подготвяме и пускаме</h3><p>Проверяваме формата, четимостта и я добавяме към избраните екрани.</p></article>
+      <article class="card step"><div class="step-num">04</div><div class="step-icon">▶</div><h3>Рекламата започва да се излъчва</h3><p>Без флашки и обикаляне по обекти — всичко се управлява дистанционно.</p></article>
     </div>
-  </section>
+    <div class="section-actions"><a class="btn btn-blue" href="reklamiray.html">Пусни реклама</a><a class="text-link" href="tehnicheski-iziskvaniya.html">Виж техническите изисквания →</a></div>
+  </div>
+</section>
 
-  <section class="download-cta" id="download">
-    <div class="container download-panel">
-      <div class="download-copy">
-        <span class="eyebrow light">Всичко важно — на едно място</span>
-        <h2>Дай най-доброто на своето бебе. <br>Започни с Nesti днес!</h2>
-        <div class="store-row">
-          <button class="store-btn light interactive store-link" data-store="appstore"><span class="store-icon"></span><span><small>Свали от</small><b>App Store</b></span></button>
-          <button class="store-btn light interactive store-link" data-store="googleplay"><span class="store-icon play">▶</span><span><small>Предлага се в</small><b>Google Play</b></span></button>
-        </div>
-      </div>
-      <div class="download-visual">
-        <img src="assets/generated/packing-beach.png" alt="Nesti mascot с куфар">
-      </div>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div class="section-copy"><div class="section-tag">Защо Kyustendil Screen?</div><h2>Локална реклама, която реално се вижда</h2><div class="brand-rule" aria-hidden="true"><span class="blue-line"></span><span class="gold-dot"></span><span class="gold-line"></span></div></div></div>
+    <div class="benefits">
+      <article class="card benefit blue"><div class="benefit-icon">⌖</div><h3>Реални локации в Кюстендил</h3><p>Рекламата ти се показва на физически екрани в подбрани обекти в града.</p></article>
+      <article class="card benefit gold"><div class="benefit-icon">◎</div><h3>Избираш къде да присъстваш</h3><p>Виждаш конкретните локации и избираш подходящите за бизнеса си.</p></article>
+      <article class="card benefit blue"><div class="benefit-icon">↻</div><h3>Можеш да сменяш кампанията си</h3><p>Нова промоция, продукт или сезонна оферта могат да бъдат подменени дистанционно.</p></article>
+      <article class="card benefit gold"><div class="benefit-icon">€</div><h3>Подходящо и за малък местен бизнес</h3><p>Можеш да започнеш само с 1 екран, без голям рекламен бюджет.</p></article>
     </div>
-  </section>
+    <div class="section-actions"><span style="font-weight:900">Започни с една локация. Разшири покритието, когато си готов.</span><a class="btn btn-blue" href="reklamiray.html">Пусни реклама</a></div>
+  </div>
+</section>
+
+<section class="section white">
+  <div class="container">
+    <div class="section-head"><div class="section-copy"><div class="section-tag">Примерни реклами</div><h2>Виж как изглежда рекламата на екран</h2><p>Кратко послание. Ясна оферта. Видимо за секунди.</p><div class="brand-rule" aria-hidden="true"><span class="blue-line"></span><span class="gold-dot"></span><span class="gold-line"></span></div></div></div>
+    <div class="tv-gallery">
+      <article class="ad-demo"><div class="tv-bezel"><div class="demo-screen demo-restaurant"><h4>ОБЯД БЕЗ ГУБЕНЕ НА ВРЕМЕ</h4><p>Обедно меню от €7.90</p><span class="demo-offer">Център • Кюстендил</span><span class="qr-fake"></span></div></div><div class="tv-stand-neck"></div><div class="tv-stand-foot"></div><div class="demo-label">Ресторанти и заведения</div></article>
+      <article class="ad-demo"><div class="tv-bezel"><div class="demo-screen demo-beauty"><h4>-20% ЗА ПЪРВО ПОСЕЩЕНИЕ</h4><p>Запази своя час</p><span class="demo-offer">Beauty Studio</span><span class="qr-fake"></span></div></div><div class="tv-stand-neck"></div><div class="tv-stand-foot"></div><div class="demo-label">Красота и услуги</div></article>
+      <article class="ad-demo"><div class="tv-bezel"><div class="demo-screen demo-retail"><h4>ЛЯТНА ПРОМОЦИЯ</h4><p>До -30% на избрани продукти</p><span class="demo-offer">Само до 31 август</span></div></div><div class="tv-stand-neck"></div><div class="tv-stand-foot"></div><div class="demo-label">Магазини и местен бизнес</div></article>
+    </div>
+    <div class="section-actions"><a class="text-link" href="primeri.html">Разгледай примерните реклами →</a><a class="btn btn-blue" href="reklamiray.html">Пусни своята реклама</a></div>
+  </div>
+</section>
+
+
+<section class="section white">
+  <div class="container final-ctas">
+    <article class="card final-card primary"><div class="section-tag">За рекламодатели</div><h3>Искаш бизнесът ти да се вижда на екраните?</h3><p>Избери локации и изпрати запитване за своята кампания.</p><a class="btn btn-blue" href="reklamiray.html">Пусни реклама</a></article>
+    <article class="card final-card partner"><div class="section-tag" style="color:var(--gold-deep)">За локации</div><h3>Имаш добра локация в Кюстендил?</h3><p>Магазин, заведение, салон, чакалня или друг обект с добра видимост може да стане част от мрежата.</p><a class="btn btn-gold" href="partneri.html">Стани партньор</a></article>
+  </div>
+</section>
 </main>
-
-<div class="modal-backdrop" id="packingModal" aria-hidden="true">
-  <div class="modal-card wide-modal">
-    <button class="modal-close interactive" data-close="packingModal">×</button>
-    <div class="modal-header">
-      <span class="eyebrow">Примерен списък</span>
-      <h3>Багаж за Георги · 5 месеца · 7 дни</h3>
-    </div>
-
-    <div class="scenario-tabs">
-      <button class="scenario-tab interactive active" data-scenario="beach">Море и плаж</button>
-      <button class="scenario-tab interactive" data-scenario="mountain">Планина</button>
-      <button class="scenario-tab interactive" data-scenario="travel">Пътуване</button>
-      <button class="scenario-tab interactive" data-scenario="camping">Къмпинг</button>
-    </div>
-
-    <div class="packing-modal-grid">
-      <div>
-        <div class="progress-row"><b id="scenarioTitle">Плажна подготовка</b><span>12 / 34 готови</span></div>
-        <div class="progress"><span id="progressFill"></span></div>
-        <div class="check-groups">
-          <div class="check-group">
-            <h4>Основни</h4>
-            <label><input type="checkbox" checked> Памперси <em>52 бр.</em></label>
-            <label><input type="checkbox" checked> Мокри кърпички <em>2 пакета</em></label>
-            <label><input type="checkbox"> Крем за подсичане</label>
-            <label><input type="checkbox"> Резервни дрехи <em>2 комплекта</em></label>
-          </div>
-          <div class="check-group" id="scenarioItems">
-            <h4>Плаж</h4>
-            <label><input type="checkbox"> Плажна хавлия <em>2 бр.</em></label>
-            <label><input type="checkbox"> Сенник / плажна палатка</label>
-            <label><input type="checkbox"> UV облекло <em>2 бр.</em></label>
-            <label><input type="checkbox"> Шапка</label>
-          </div>
-        </div>
-      </div>
-      <div class="packing-side-card">
-        <img src="assets/generated/packing-beach.png" alt="Nesti mascot и куфар" id="scenarioImage">
-        <div class="side-note">
-          <b>Nesti AI · Premium</b>
-          <p>При Premium Nesti може да персонализира количествата, да добавя пропуснати неща и да предложи резервни артикули според сценария.</p>
-          <button class="secondary-btn interactive" id="openAiHint">Персонализирай с Nesti AI</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal-backdrop" id="reportModal" aria-hidden="true">
-  <div class="modal-card report-modal-card">
-    <button class="modal-close interactive" data-close="reportModal">×</button>
-    <div class="modal-header">
-      <span class="eyebrow">Примерен PDF</span>
-      <h3>Отчет за бебето</h3>
-    </div>
-    <img src="assets/references/locked-doctor-report.jpg" alt="Примерен PDF отчет">
-  </div>
-</div>
-
-<div class="modal-backdrop" id="homeModal" aria-hidden="true">
-  <div class="modal-card report-modal-card">
-    <button class="modal-close interactive" data-close="homeModal">×</button>
-    <div class="modal-header">
-      <span class="eyebrow">Истински home screen</span>
-      <h3>Началната страница на Nesti</h3>
-    </div>
-    <img src="assets/references/locked-homepage.jpg" alt="Началният екран на приложението">
-  </div>
-</div>
-
-<div class="modal-backdrop" id="storeModal" aria-hidden="true">
-  <div class="modal-card small-modal">
-    <button class="modal-close interactive" data-close="storeModal">×</button>
-    <span class="eyebrow">Nesti</span>
-    <h3 id="storeTitle">Изтегли Nesti</h3>
-    <p id="storeBody">Тук ще бъде добавен реалният линк към store страницата при публикуване. Засега бутонът има демо поведение, за да се вижда, че е активен.</p>
-  </div>
-</div>
-
-<div class="modal-backdrop" id="aiModal" aria-hidden="true">
-  <div class="modal-card small-modal">
-    <button class="modal-close interactive" data-close="aiModal">×</button>
-    <span class="eyebrow">Nesti AI · Premium</span>
-    <h3>Какво прави AI персонализацията?</h3>
-    <ul class="plain-list">
-      <li>Съобразява списъка с възрастта на детето.</li>
-      <li>Променя количествата според дните и сценария.</li>
-      <li>Предлага пропуснати важни артикули.</li>
-      <li>Запазва готовия списък за повторна употреба.</li>
-    </ul>
-  </div>
-</div>
-
 <footer class="site-footer">
-  <div class="container footer-grid">
-    <div>
-      <div class="brand footer-brand">
-        <img class="brand-logo-img" src="assets/generated/nesti-logo-header.png" alt="Nesti">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <img class="footer-logo" src="assets/kyustendil-screen-logo.png" alt="Kyustendil Screen">
+        <div class="footer-copy">Локална мрежа от рекламни екрани в Кюстендил. Избираш къде да присъства бизнесът ти, а излъчването се управлява дистанционно.</div>
       </div>
-      <p>Твоят помощник в грижата за детето.</p>
+      <div>
+        <div class="footer-title">Навигация</div>
+        <div class="footer-links">
+          <a href="lokacii.html">Локации</a>
+          <a href="ceni.html">Пакети и цени</a>
+          <a href="kak-raboti.html">Как работи</a>
+          <a href="primeri.html">Примерни реклами</a>
+          <a href="faq.html">FAQ</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-title">За бизнеса</div>
+        <div class="footer-links">
+          <a href="reklamiray.html">Пусни реклама</a>
+          <a href="partneri.html">Стани партньор</a>
+          <a href="kontakti.html">Контакти</a>
+          <a href="usloviya-za-reklama.html">Условия за реклама</a>
+          <a href="politika-za-poveritelnost.html">Поверителност</a>
+          <a href="profil/">Вход за клиенти</a>
+          <span>Кюстендил, България</span>
+        </div>
+      </div>
     </div>
-    <div>
-      <h4>Навигация</h4>
-      <a href="#features">Функции</a>
-      <a href="#packing">Багаж с Nesti</a>
-      <a href="#doctor">Отчет за лекар</a>
-    </div>
-    <div>
-      <h4>Информация</h4>
-      <a href="privacy.html">Поверителност</a>
-      <a href="terms.html">Условия</a>
-      <a href="support.html">Поддръжка</a>
-    </div>
-    <div>
-      <h4>Контакт</h4>
-      <a href="mailto:hello@nesti.app">hello@nesti.app</a>
+    <div class="footer-bottom">
+      <span>© 2026 Kyustendil Screen. Контактите и юридическите данни се добавят преди публичния старт.</span>
+      <div class="footer-colors" aria-label="Бранд цветове"><span class="c1"></span><span class="c2"></span><span class="c3"></span></div>
     </div>
   </div>
-  <div class="copy">© 2026 Nesti. Всички права запазени.</div>
 </footer>
-
-<script src="script.js"></script>
+<div class="toast" role="status" aria-live="polite"></div>
+<script src="script.js?v=4.9"></script>
 </body>
 </html>
