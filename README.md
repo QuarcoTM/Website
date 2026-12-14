@@ -11,3 +11,5 @@ See AGENTS.md for design and technical rules.
 
 ## SiteLab brand
 Approved logo is traced from the selected artwork and normalized to the site palette. Transparent light-background and dark-background SVGs are in assets/; SVG/PNG browser icons and Apple touch icon use the matching mark. Public deployment remains under /Website/ until a domain is registered and configured. Pre-rebrand source: branch backup-before-sitelab-branding.
+
+The logo is now manually redrawn with smooth vector curves and actual wordmark glyph outlines; the fourth portfolio project uses the restaurant project's real imagery and links to the existing public preview.
