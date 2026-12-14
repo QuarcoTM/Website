@@ -28,7 +28,7 @@
   const calc=()=>{
    const base=config.querySelector('input[name=base]:checked')?.value||"start";
    const single=base==="start";
-   if($("cfg-included"))$("cfg-included").textContent=included[base]+" Настройката на фирмен имейл е включена.";
+   if($("cfg-included"))$("cfg-included").textContent=included[base];
    $("cfg-admin-option").hidden=!single;admin.disabled=!single;if(!single)admin.checked=false;
    $("cfg-pages-option").hidden=single;pages.disabled=single;if(single)pages.checked=false;
    const pageSelected=!single&&pages.checked;
