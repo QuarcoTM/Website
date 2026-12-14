@@ -5,3 +5,6 @@ Before commercial launch: confirm brand, contact email, legal/business details, 
 
 ## Navigation / QA
 Public routes are physical directories with index.html, so direct access and refresh work without SPA rewrite rules. Old .html links redirect to corresponding directories; query strings are preserved via JS. Main and demo nav links open independent pages. Menu transitions support reduced motion, Escape, outside click, and history restoration. Contact form remains local only.
+
+## Design standard
+See AGENTS.md for design and technical rules.
