@@ -59,3 +59,13 @@ header{background:#f8f9f5;border-bottom:1px solid #dfe4dc}.nav{min-height:84px;g
 @media(prefers-reduced-motion:reduce){
 .service-overview .service-tile,.service-overview .service-icon,.service-overview .service-bottom,.service-overview .service-button{transition:none!important;transform:none!important}
 }
+
+/* Mobile scroll emphasis; never changes card dimensions or scroll position. */
+@media(max-width:680px) and (hover:none){
+  .service-overview .service-tile.is-scroll-active{background-color:var(--service-hover);border-color:var(--service-edge);box-shadow:0 10px 24px #14363813}
+  .service-overview .service-tile.is-scroll-active .service-icon{background:var(--service-icon-bg);color:#fff;transform:scale(1.06)}
+  .service-overview .service-tile.is-scroll-active .service-bottom{border-color:var(--service-edge)}
+}
+@media(prefers-reduced-motion:reduce){
+  .service-overview .service-tile.is-scroll-active,.service-overview .service-tile.is-scroll-active .service-icon{transform:none!important;transition:none!important}
+}
