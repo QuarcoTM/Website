@@ -26,7 +26,7 @@ create policy studio_client_select on public.studio_records for select to authen
 create policy studio_client_insert on public.studio_records for insert to authenticated with check ((select auth.uid())=owner_id and client_visible and status='new' and amount is null and due_on is null and ((kind in ('ticket','message') and file_path is null) or (kind='document' and split_part(file_path,'/',1)=(select auth.uid())::text)));
 create table public.studio_inquiries (
  id uuid primary key default gen_random_uuid(), created_at timestamptz not null default now(),
- kind text not null check(kind in ('site','demo','audit')),
+ kind text not null check(kind in ('site','demo')),
  name text not null check(char_length(name) between 1 and 120),
  email text not null check(char_length(email) between 3 and 150),
  phone text not null default '' check(char_length(phone)<=40),
