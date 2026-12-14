@@ -1,4 +1,4 @@
-# WebStudio backend – pending activation
+# SiteLab backend – pending activation
 
 This is source code, not a deployed backend. Keep studio-config.js enabled:false until all checks pass.
 1. Create a separate Supabase project in an organization explicitly selected by the owner. Never reuse Agency, Gift, Uredi or Nesti databases. Review schema.sql and deploy on an empty project. Check RLS, explicit grants and storage policies using different test identities; run Supabase security advisors.
