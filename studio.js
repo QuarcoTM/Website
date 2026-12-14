@@ -51,7 +51,7 @@ if(current){
  many('[data-shift]').forEach(b=>b.onclick=()=>{
   const keys=Object.keys(names);index=(index+Number(b.dataset.shift)+keys.length)%keys.length;
   const slug=keys[index];stage.href=link('portfolio/'+slug+'/');current.textContent=names[slug];
-  stage.querySelectorAll('img').forEach((el,i)=>{el.src=link('assets/screens/'+slug+(i?'-phone.jpg':'-wide.jpg'));el.alt=names[slug]+(i?' на телефон':' на компютър')});
+  stage.querySelectorAll('picture img').forEach((el,i)=>{el.closest('picture')?.querySelectorAll('source').forEach(src=>src.srcset=src.srcset.replace(/([a-z-]+)-(phone|wide)-/g,slug+'-$2-'));el.src=link('assets/screens/'+slug+(i?'-phone.jpg':'-wide.jpg'));el.alt=names[slug]+(i?' на телефон':' на компютър')});
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)stage.animate([{opacity:.55},{opacity:1}],{duration:280});
  });
 }
@@ -79,20 +79,20 @@ if(by('match')){
   if(self==='me'&&pack==='start')extras.push('admin');
   const support=self==='team'?'19.9':'0';
   const params=new URLSearchParams({paket:goal==='shop'?'other':pack,bransh:sector,extras:extras.join(','),support});
-  const price={start:99,business:199,catalog:299}[pack]+extras.reduce((v,k)=>v+({lang:15,booking:25,admin:10}[k]),0);
+  const price=SL.r[pack]+extras.reduce((v,k)=>v+SL.r[k],0);
   const title={start:'Старт',business:'Бизнес',catalog:'Каталог'}[pack];
   const why={start:'Една страница за представяне, услуги и контакти.',business:'Отделни страници, форма и включен административен панел.',catalog:'Категории, филтри, управление и въвеждане на 20 продукта.'}[pack];
-  rec.innerHTML=goal==='shop'?'<h2>Индивидуална оферта</h2><p>Кошницата, доставката и онлайн плащанията изискват отделна оценка.</p><a class="btn">Поискай оферта</a>':'<h2>'+title+'</h2><p>'+why+'</p><p>'+extras.map(k=>({booking:'Записване на часове +25 €',lang:'Допълнителен език +15 €',admin:'Административен панел +10 €'}[k])).join('<br>')+'</p><strong>От '+price+' €</strong><p>'+(support==='0'?'Без абонамент':'Разширена поддръжка 19,90 €/месец')+'</p><a class="btn">Виж конфигурацията</a>';
+  rec.innerHTML=goal==='shop'?'<h2>Индивидуална оферта</h2><p>Кошницата, доставката и онлайн плащанията изискват отделна оценка.</p><a class="btn">Поискай оферта</a>':'<h2>'+title+'</h2><p>'+why+'</p><p>'+extras.map(k=>SL.labels[k]+' +'+SL.r[k]+' €').join('<br>')+'</p><strong>От '+price+' €</strong><p>'+(support==='0'?'Без абонамент':'Разширена поддръжка '+money(SL.r.extended)+'/месец')+'</p><a class="btn">Виж конфигурацията</a>';
   if(goal==='shop')params.set('service','shop');
   rec.querySelector('a').href=link((goal==='shop'?'kontakti/':'konfigurator/')+'?'+params);
   rec.querySelector('a').onclick=()=>count('recommend');
  }
  by('sector').onchange=()=>{
   const s=by('sector').value;
-  by('goal').value=s==='magazini'?'products':!s||s==='mestni-uslugi'?'basic':'many';
+  by('goal').value=s==='magazini'?'products':!s||['saloni','avtoservizi','restoranti','mestni-uslugi'].includes(s)?'basic':'many';
   one('[value=lang]').checked=s==='restoranti';one('[value=booking]').checked=['saloni','avtoservizi'].includes(s);
  };
- form.onchange=recommend;form.onsubmit=e=>e.preventDefault();recommend();
+ window.addEventListener('rates',recommend);form.onchange=recommend;form.onsubmit=e=>e.preventDefault();recommend();
 }
 if(by('editor')){
  const defaults=[['Подаръчен комплект',29.9,'gift-cover.webp'],['Пералня',349,'uredi-cover.png']];
@@ -125,11 +125,11 @@ if(by('site-config')){
  form.addEventListener('input',update);form.addEventListener('change',()=>{update();count('change')});
  window.addEventListener('pageshow',update);update();count('start');
  const discard=document.createElement('button');discard.type='button';discard.className='quiet';discard.textContent='Изчисти конфигурацията';
- discard.onclick=()=>{save('config',null,true);location.replace(link('konfigurator/?paket=start'))};form.append(discard);
+ discard.onclick=()=>{save('config',null,true);save('brand',null);location.replace(link('konfigurator/?paket=start'))};form.append(discard);
 }
 if(by('package')){
  const calc=()=>{const a=by('calc-link'),u=new URL(a.href);for(const key of ['domain','hosting'])u.searchParams.set(key,Math.max(0,Math.min(10000,Number(by(key).value)||0)));a.href=u.href};
  ['package','maintenance','domain','hosting'].forEach(id=>['input','change'].forEach(type=>by(id).addEventListener(type,calc)));
- window.addEventListener('pageshow',()=>requestAnimationFrame(calc));calc();
+ window.addEventListener('rates',calc);window.addEventListener('pageshow',()=>requestAnimationFrame(calc));calc();
 }
 })();

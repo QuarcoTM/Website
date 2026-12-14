@@ -9,13 +9,43 @@
  const service=safe({redesign:'Редизайн',logo:'Самостоятелно лого',shop:'Онлайн магазин'},params.get('service'));
  const context=[project?'По пример на „'+project+'“':'',branch?'Бранш: '+branch:'',service||''].filter(Boolean).join(' · ');
  if(context){const hint=document.createElement('p');hint.textContent=context;hint.className='context';form.querySelector('.notice').after(hint)}
- const scope=params.get('vid')==='demo'?'demo':'site';
- const key='draft-'+scope;
+ const kind=$('request-kind');
+ const scope=params.get('vid')==='demo'?'demo':params.get('paket')==='support'?'support':['logo','redesign','shop','support'].includes(params.get('service'))?params.get('service'):'site';
+ kind.value=scope;
+ const plain=scope!=='site';
+ const prompt={demo:'Бизнес и предпочитан стил',logo:'Име за изписване в логото',redesign:'Адрес на сегашния сайт',support:'Сайт за поддръжка',shop:'Какво ще продавате?',site:'Сфера на дейност'};
+ $('brief').innerHTML='<label for="subject">'+prompt[scope]+'</label><input id="subject" maxlength="240">';
+ ids.push('subject');
+ if(plain){
+  $('request-package-fields').hidden=scope!=='support';
+  $('chosen').value=scope==='support'?'support':'other';
+  $('chosen').hidden=true;document.querySelector('[for=chosen]').hidden=true;
+  if(scope!=='support')$('support').value='0';
+  if(scope==='demo')$('request-intro').textContent='Разкажете ни за бизнеса си и какво искате да покажете на началната страница.';
+  document.querySelector('[for=message]').textContent={logo:'Цветове и идея за логото',demo:'Какво да включим във визията?',redesign:'Какво искате да променим?',support:'Каква помощ ви е нужна?',shop:'Доставка, плащания и нужни функции'}[scope]+' *';
+ }
+ kind.addEventListener('change',()=>{
+  const opt=kind.value;
+  location.assign(location.pathname+(opt==='site'?'':opt==='demo'?'?vid=demo':'?service='+opt))
+ });
+ const logo=configured&&scope==='site'?SL.logo():'';
+ if(logo)$('files-list').innerHTML='<label class="inline-label"><input id="attach-logo" type="checkbox" checked> Приложи логото от конфигуратора</label>';
+ const extraIds=configured?(params.get('extras')||'').split(',').filter(k=>SL.extras.includes(k)||k==='business'):[];
+ const key='draft-v2-'+scope+'-'+(project||'')+'-'+(branch||'')+(configured?location.search:'');
+ const pending='retry-'+key;
+ let challenge='';
+ window.addEventListener('DOMContentLoaded',()=>SL.ready.then(({siteKey})=>{
+  if(!siteKey)return;
+  const js=document.createElement('script');js.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  js.onload=()=>window.turnstile.render('#shield',{sitekey:siteKey,action:'studio_inquiry',size:'flexible',callback:value=>challenge=value,'expired-callback':()=>challenge=''});
+  js.onerror=()=>delivery.textContent='Неуспешна проверка. Презаредете страницата.';document.head.append(js);
+ }));
+
  const fields=()=>Object.fromEntries([...ids,'chosen','support','request-kind'].map(id=>[id,$(id).value]));
  const stored=()=>{try{return JSON.parse(get(key))||{}}catch{return {}}};
  const draft=stored();
  for(const id of ids)if(typeof draft[id]==='string')$(id).value=draft[id];
- if(!configured&&!location.search)for(const id of ['chosen','support','request-kind'])if(draft[id])$(id).value=draft[id];
+ if(!configured&&!plain&&!location.search)for(const id of ['chosen','support'])if(draft[id])$(id).value=draft[id];
  if(!configured&&$('request-kind').value==='demo'&&!$('chosen').value)$('chosen').value='other';
  if(!configured){
   $('support').dispatchEvent(new Event('change'));
@@ -24,18 +54,18 @@
    const u=new URL(configLink.href);
    if($('request-kind').value==='demo')u.searchParams.set('vid','demo');else u.searchParams.delete('vid');
    configLink.href=u.href;
-   configLink.hidden=['support','other'].includes($('chosen').value)&&$('request-kind').value!=='demo';
+   configLink.hidden=plain||['support','other'].includes($('chosen').value)&&$('request-kind').value!=='demo';
    if($('request-kind').value==='demo'&&!$('chosen').value)$('chosen').value='other';
   }
   for(const id of ['support','chosen','request-kind'])$(id).addEventListener('change',bind);
   bind();
  }
- const message=()=>[context,$('request-config-text').textContent.trim(),$('message').value.trim()].filter(Boolean).join('\n\n');
+ const message=()=>[context,$('subject').value.trim()?prompt[scope]+': '+$('subject').value.trim():'',$('request-config-text').textContent.trim(),$('message').value.trim()].filter(Boolean).join('\n\n');
  function currentText(){
-  return [$('request-kind').value==='demo'?'Заявка за предварителна визия':'Запитване до SiteLab','Име / Фирма: '+$('name').value.trim(),'Имейл: '+$('email').value.trim(),'Телефон: '+$('tel').value.trim(),'Пакет: '+label('chosen'),'Поддръжка: '+label('support'),message()].join('\n')
+  return [scope==='demo'?'Заявка за предварителна визия':'Запитване до SiteLab · '+label('request-kind'),'Име / Фирма: '+$('name').value.trim(),'Имейл: '+$('email').value.trim(),'Телефон: '+$('tel').value.trim(),...(plain?[]:['Пакет: '+label('chosen')]),...(!plain||scope==='support'?['Поддръжка: '+label('support')]:[]),message()].join('\n')
  }
  const persist=()=>{
-  const data=fields();save(key,JSON.stringify(data));save('draft-'+$('request-kind').value,JSON.stringify(data));
+  const data=fields();save(key,JSON.stringify(data));
   if(!result.hidden)$('draft').value=currentText();
  };
  form.addEventListener('input',()=>{persist();delivery.textContent='';});
@@ -43,7 +73,7 @@
  function clear(){
   for(const id of ids)$(id).value='';
   $('confirm').checked=false;result.hidden=true;$('draft').value='';delivery.textContent='';
-  for(const k of ['draft-site','draft-demo','pending-id'])save(k,null);
+  for(const k of [key,pending])save(k,null);$('uploads').value='';
  }
  $('clear-draft').onclick=()=>{clear();$('name').focus()};
  $('preview').onclick=()=>{result.hidden=false;$('draft').value=currentText();$('draft').focus();$('status').textContent='Черновата не е изпратена.';count('draft')};
@@ -59,23 +89,30 @@
    delivery.textContent='Проверете името, имейла и описанието.';delivery.focus();return
   }
   persist();
-  const data={event:'send',...attribution(),kind:$('request-kind').value,name:$('name').value.trim(),email:$('email').value.trim(),phone:$('tel').value.trim(),package:$('chosen').value,support:$('support').value,message:message(),website:$('website').value,confirm:$('confirm').checked};
-  const signature=JSON.stringify({...data,variant:null,source:null});let last;try{last=JSON.parse(get('pending-id'))}catch{}
-  data.id=last?.signature===signature?last.id:crypto.randomUUID();save('pending-id',JSON.stringify({signature,id:data.id}));
+  const data={event:'send',...attribution(),service:scope,extras:extraIds,kind:scope==='demo'?'demo':'site',name:$('name').value.trim(),email:$('email').value.trim(),phone:$('tel').value.trim(),package:$('chosen').value,support:$('support').value,message:message(),website:$('website').value,confirm:$('confirm').checked};
+  const files=Array.from($('uploads').files);
+  const brand=$('attach-logo')?.checked?logo:'';
+  if(files.length+Number(!!brand)>3||files.reduce((s,f)=>s+f.size,brand.length*.75)>3145728||files.some(f=>!['image/png','image/jpeg','image/webp','application/pdf'].includes(f.type))){
+   delivery.textContent='До 3 файла JPG, PNG, WebP или PDF, общо до 3 MB с логото.';delivery.focus();return
+  }
+  const signature=JSON.stringify({...data,variant:null,source:null,files:files.map(f=>[f.name,f.lastModified,f.size]),logo:brand.length});let last;try{last=JSON.parse(get(pending))}catch{}
+  const same=last?.signature===signature;
+  data.id=same?last.id:crypto.randomUUID();data.token=same?last.token:SL.token();save(pending,JSON.stringify({signature,id:data.id,token:data.token}));
   button.disabled=true;delivery.textContent='Изпращане…';
   const lock=Array.from(form.elements).filter(el=>!el.disabled);lock.forEach(el=>el.disabled=true);
-  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),16000);
   try{
-   const r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),credentials:'omit',signal:ctrl.signal});
-   if(!r.ok||!(await r.json()).ok)throw new Error(String(r.status));
-   sent=true;clear();save('config',null,true);
-   const ok=document.createElement('section');ok.className='proposal';ok.tabIndex=-1;ok.setAttribute('role','status');
-   ok.innerHTML='<h2>Получихме запитването ви.</h2><p>Ще използваме посочените данни за връзка.</p><a class="textlink" href="../">Към началната страница</a>';
-   form.replaceWith(ok);ok.focus();$('request-intro').hidden=true
+   data.files=await Promise.all(files.map(async f=>({name:f.name,content:await SL.read(f)})));
+   if(brand)data.files.push({name:'logo.'+brand.split(/[;/]/)[1],content:brand});
+   const response=await SL.call('submit',{...data,captcha:challenge});
+   if(!response.ok)throw Error();
+   sent=true;clear();if(configured){save('config',null,true);save('brand',null)}
+   save('receipt',JSON.stringify({token:data.token,reference:response.reference}));
+   location.replace('../polucheno/#'+data.token);
   }catch(err){
-   delivery.textContent=err.message==='429'?'Има много опити. Опитайте след 10 минути.':'Няма потвърждение за получаване. Данните са запазени в раздела. Опитайте отново или изтеглете черновата.';
+   window.turnstile?.reset();challenge='';
+   delivery.textContent=err.message==='403'?'Завършете проверката за сигурност.':err.message==='400'?'Проверете данните и формата на файловете.':err.message==='429'?'Има много опити. Опитайте след 10 минути.':'Няма потвърждение за получаване. Опитайте отново или изтеглете черновата.';
    button.disabled=false;delivery.focus();count('error');
-  }finally{clearTimeout(timeout);lock.forEach(el=>el.disabled=false)}
+  }finally{lock.forEach(el=>el.disabled=false)}
  });
  form.addEventListener('focusin',()=>count('form'),{once:true});
  window.addEventListener('pageshow',e=>{if(e.persisted&&!get(key)&&!sent)clear()});

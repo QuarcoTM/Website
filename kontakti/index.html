@@ -10,26 +10,27 @@
 <link rel="icon" href="../assets/favicon.svg?v=3" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=3">
 <meta property="og:site_name" content="SiteLab">
-<link rel="stylesheet" href="../styles.css?v=30">
-<script src="../script.js?v=30" defer>
+<link rel="stylesheet" href="../styles.css?v=41">
+<script src="../pricing.js?v=41" defer></script>
+<script src="../script.js?v=41" defer>
 </script>
-<script src="../features.js?v=30" defer>
+<script src="../features.js?v=41" defer>
 </script>
-<link rel="stylesheet" href="../studio.css?v=30">
-<script src="../studio.js?v=30" defer>
+<link rel="stylesheet" href="../studio.css?v=41">
+<script src="../studio.js?v=41" defer>
 </script>
-<script src="../intake.js?v=30" defer>
+<script src="../intake.js?v=41" defer>
 </script>
 <link rel="canonical" href="https://quarcotm.github.io/Website/kontakti/">
 <meta property="og:url" content="https://quarcotm.github.io/Website/kontakti/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Запитване за сайт или поддръжка | SiteLab">
 <meta property="og:description" content="Опишете проекта си, поискайте индивидуална оферта или заявете примерна визия за началната страница.">
-<meta property="og:image" content="https://quarcotm.github.io/Website/assets/screens/terasata-wide.jpg">
+<meta property="og:image" content="https://quarcotm.github.io/Website/assets/sitelab-share.jpg">
 <meta property="og:locale" content="bg_BG">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Запитване за сайт или поддръжка", "description": "Опишете проекта си, поискайте индивидуална оферта или заявете примерна визия за началната страница.", "url": "https://quarcotm.github.io/Website/kontakti/", "inLanguage": "bg-BG", "publisher": {"@type": "Organization", "name": "SiteLab", "url": "https://quarcotm.github.io/Website/", "logo": "https://quarcotm.github.io/Website/assets/sitelab-brand.svg"}, "image": "https://quarcotm.github.io/Website/assets/screens/terasata-wide.jpg"}</script>
-</head>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Запитване за сайт или поддръжка", "description": "Опишете проекта си, поискайте индивидуална оферта или заявете примерна визия за началната страница.", "url": "https://quarcotm.github.io/Website/kontakti/", "inLanguage": "bg-BG", "publisher": {"@type": "Organization", "name": "SiteLab", "url": "https://quarcotm.github.io/Website/", "logo": "https://quarcotm.github.io/Website/assets/sitelab-brand.svg"}, "image": "https://quarcotm.github.io/Website/assets/sitelab-share.jpg"}</script>
+<link rel="stylesheet" href="../refine.css?v=41"><script src="../refine.js?v=41" defer></script></head>
 <body data-section="kontakti">
 <a class="skip" href="#main">Към съдържанието</a>
 <header>
@@ -99,7 +100,7 @@
 <div id="request-kind-field">
 <label for="request-kind">Вид запитване</label>
 <select id="request-kind">
-<option value="site">Изработка или поддръжка</option>
+<option value="site">Нов сайт</option><option value="logo">Лого</option><option value="redesign">Редизайн</option><option value="support">Поддръжка</option><option value="shop">Онлайн магазин</option>
 <option value="demo">Безплатна предварителна визия</option>
 </select>
 </div>
@@ -132,11 +133,11 @@
 <a id="request-config-link" class="textlink" href="../konfigurator/">Избери допълнителни функционалности</a>
 </p>
 </div>
-<label for="message">Каква услуга ви е необходима? *</label>
+<div id="brief"></div><label for="message">Каква услуга ви е необходима? *</label>
 <textarea id="message" rows="5" required maxlength="3000">
 </textarea>
 <p class="fine">При изпращане записваме данните за отговор на запитването. <a href="../poveritelnost/">Поверителност</a>.</p>
-<div class="decoy" aria-hidden="true">
+<label for="uploads">Лого, снимки или задание</label><input id="uploads" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf"><small>До 3 файла, общо до 3 MB. JPG, PNG, WebP или PDF.</small><div id="files-list"></div><div id="shield"></div><div class="decoy" aria-hidden="true">
 <label>Оставете празно<input id="website" tabindex="-1" autocomplete="off">
 </label>
 </div>
@@ -177,17 +178,17 @@
 <p>Уеб дизайн за малкия бизнес.</p>
 </div>
 <div>
-<h3>Разгледайте</h3>
+<h3>Студио</h3>
 <a href="../uslugi/">Услуги</a>
 <a href="../portfolio/">Проекти</a>
 <a href="../ceni/">Цени</a>
-<a href="../pomoshnik/">Избор на пакет</a>
+</div><div><h3>Инструменти</h3><a href="../sravnenie/">Сравнение</a><a href="../pomoshnik/">Избор на пакет</a>
 <a href="../konfigurator/">Конфигуратор</a>
 <a href="../branshove/">По браншове</a>
 <a href="../demo-panel/">Демо панел</a>
 </div>
 <div>
-<h3>Информация</h3>
+<h3>За клиенти</h3><a href="../profil/">Клиентски панел</a><a href="../status/">Проследи запитване</a>
 <a href="../polezno/">Полезно</a>
 <a href="../kyustendil/">Сайтове в Кюстендил</a>
 <a href="../faq/">Въпроси и отговори</a>

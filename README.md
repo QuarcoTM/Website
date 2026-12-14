@@ -4,7 +4,15 @@ Bulgarian static website hosted at https://quarcotm.github.io/Website/. Serve th
 
 ## Active integration
 
-The SiteLab public form uses the sitelab-intake Supabase function and the sitelab_* tables, isolated from existing app records. backend/sitelab.sql has already been applied. Do not replay. Only the server invokes the restricted function. Dashboard operators access the inbox through Table Editor. See backend/report.sql for reporting. No SMTP delivery. The separate legacy portal, studio-config.js, studio-intake and backend/schema.sql are dormant. Do not deploy the legacy portal into this project.
+The public form, status links, CMS content and both portals use sitelab-portal. The separate sitelab-intake endpoint handles consent-based metrics. The sitelab.sql, portal-v2.sql and portal-versions.sql scripts document the installed database. Do not replay. Legacy studio-* resources are inactive.
+
+In /admin/ use the one-time activation code held in the protected database and rotate it to a personal code. Never store codes in Git. Create client access from Clients, deliver the code privately and revoke it when no longer needed. /profil/ shows client-visible records only. Use History for item version recovery, Archive for archived records and the pre-release Git branch for rollback. These are not off-site database backups.
+
+Weekly summaries appear under Анализи. Incoming inquiry alerts run every two minutes while the dashboard is open and visible. No outbound email service is configured. Reviews require permission and a verifiable source. Turnstile loads only when both turnstile_public and turnstile_private are configured in the protected sitelab_options table. Use the GitHub Pages hostname in the Cloudflare widget. Never put the secret in frontend code.
+
+## Checks
+
+Run python tools/check.py with Playwright, Chromium and Pillow installed. Set CHROME to use an installed browser. The suite intercepts Supabase calls. Review changed screenshots before deliberately updating visual references with RECORD_VISUAL=1. Use node tools/images.cjs with sharp installed when adding screenshots.
 
 ## Deployment
 

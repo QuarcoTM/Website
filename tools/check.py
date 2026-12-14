@@ -1,0 +1,115 @@
+"""Run from repository root with Python 3, Playwright Chromium and Pillow."""
+import io, json, os, re, threading
+from html.parser import HTMLParser
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urljoin,urlsplit,unquote
+from playwright.sync_api import sync_playwright
+from PIL import Image,ImageChops,ImageStat
+class Quiet(SimpleHTTPRequestHandler):
+ def log_message(self,*args):pass
+server=ThreadingHTTPServer(('127.0.0.1',0),Quiet)
+threading.Thread(target=server.serve_forever,daemon=True).start()
+root='http://127.0.0.1:%s/'%server.server_port
+missing=set()
+class Links(HTMLParser):
+ def handle_starttag(self,tag,attrs):
+  links=[]
+  for key,val in attrs:
+   if key in ['href','src'] and val:links.append(val)
+   if key=='srcset':links.extend(x.strip().split()[0] for x in val.split(','))
+  for link in links:
+   loc=urlsplit(urljoin(root+str(path),link))
+   if loc.hostname!='127.0.0.1':continue
+   dest=Path(unquote(loc.path).removeprefix('/Website/').lstrip('/'))
+   if dest.is_dir():dest=dest/'index.html'
+   if not dest.is_file():missing.add((str(path),str(dest)))
+   elif loc.fragment and dest.suffix=='.html' and 'id="'+loc.fragment+'"' not in dest.read_text():missing.add((str(path),link))
+pages=[]
+for path in Path('.').rglob('*.html'):
+ if set(path.parts)&{'node_modules','.git'}:continue
+ Links().feed(path.read_text())
+ if path.name=='index.html':pages.append(str(path)[:-10])
+assert not missing,missing
+print('Internal links OK',len(pages))
+errors=[]
+def check(route):
+ obj=route.request.post_data_json
+ if obj.get('action')=='submit':
+  submissions.append(obj)
+  if len(submissions)==1:return route.fulfill(status=503,json={})
+  return route.fulfill(json={'ok':True,'reference':'TEST'})
+ if obj.get('action')=='status':return route.fulfill(json={'status':'new','reference':'TEST'})
+ route.fulfill(json={'rows':[],'siteKey':''})
+submissions=[]
+def visual(p,key):
+ shot=Image.open(io.BytesIO(p.screenshot())).convert('RGB').resize((90,72)).convert('L')
+ file=Path('tools')/(key+'.txt')
+ if os.getenv('RECORD_VISUAL')=='1':file.write_text(shot.tobytes().hex()+'\n')
+ ref=Image.frombytes('L',shot.size,bytes.fromhex(file.read_text()))
+ diff=ImageStat.Stat(ImageChops.difference(ref,shot)).mean[0]
+ if diff>14:errors.append((key,'visual change',round(diff,2)))
+with sync_playwright() as pl:
+ b=pl.chromium.launch(executable_path=os.getenv('CHROME') or None,args=['--no-sandbox'])
+ for width,height in [(390,844),(1440,900),(320,640),(768,1024)]:
+  p=b.new_page(viewport={'width':width,'height':height},has_touch=width<1000,is_mobile=width<700,reduced_motion='reduce',locale='bg-BG')
+  p.set_default_timeout(5000)
+  p.on('pageerror',lambda e: errors.append((p.url,str(e))))
+  p.route('**/*.supabase.co/**',check)
+  for url in sorted(pages):
+   assert p.goto(root+url).ok
+   if p.locator('h1').count()!=1 or not p.title():errors.append((url,'heading/title'))
+   issues=p.evaluate('''() => [document.documentElement.scrollWidth-innerWidth, [...document.images].filter(i=>i.complete&&!i.naturalWidth&&i.src).map(i=>i.src)]''')
+   if issues!=[0,[]]:errors.append((width,url,issues))
+   if url=='sravnenie/':
+    assert p.evaluate('document.querySelector(".comparison-scroll").scrollWidth<=innerWidth')
+    p.check('#diff');assert p.locator('.comparison tr[hidden]').count()>5
+   if width in (390,1440) and url in ('','konfigurator/','ceni/','sravnenie/','portfolio/terasata/'):
+    visual(p,'visual-'+str(width)+'-'+(url.replace('/','') or 'home'))
+  print(width,'responsive',errors)
+  if width==390:
+   p.goto(root);p.click('#menu');p.click('.service-menu summary');p.keyboard.press('Escape')
+   p.click('[data-shift="1"]');assert p.inner_text('#current-project')=='Уреди за дома'
+   p.click('.scroll-shot');assert p.locator('.laptop.shifted').count()
+   for pack,price in [('start',99),('business',199),('catalog',299)]:
+    p.goto(root+'konfigurator/?paket='+pack)
+    assert p.inner_text('#cfg-total').startswith(str(price)+',00')
+    p.check('[name=extra][value=lang]');p.select_option('#config-support','9.9')
+    assert p.inner_text('#cfg-total').startswith(str(price+15)+',00')
+    assert (str(price+237)+',80') in p.inner_text('#year-estimate')
+    last=p.inner_text('#year-estimate')
+    p.click('#cfg-request');assert last==p.inner_text('#year-estimate')
+   p.goto(root+'pomoshnik/');p.select_option('#sector','saloni')
+   assert '124' in p.inner_text('#recommendation')
+   p.goto(root+'kontakti/?service=logo');p.fill('#message','Лого')
+   p.goto(root+'kontakti/?vid=demo');assert not p.is_visible('#chosen') and not p.is_visible('#support') and not p.input_value('#message')
+   p.fill('#name','Test');p.fill('#email','test@example.invalid');p.fill('#message','Demo')
+   p.set_input_files('#uploads','assets/favicon-32.png');p.check('#confirm')
+   p.click('#request button[type=submit]');p.wait_for_function('document.querySelector("#delivery").innerText.includes("потвърждение")')
+   p.click('#request button[type=submit]');p.wait_for_url('**/polucheno/**')
+   assert submissions[0]['token']==submissions[1]['token'] and submissions[0]['id']==submissions[1]['id'] and len(submissions[0]['files'])==1
+   assert submissions[0]['kind']=='demo' and submissions[0]['package']=='other'
+   p.goto(root+'404.html');assert p.locator('h1').count()==1
+  p.close()
+ p=b.new_page(viewport={'width':390,'height':844})
+ p.on('pageerror',lambda e: errors.append(str(e)))
+ def sample(route):
+  assert route.request.post_data_json['action']=='list'
+  route.fulfill(json=dict(user={'role':'admin'},rows=[dict(id='abc12345',kind='offer',title='Тест',body='Примерен текст за проверка. '*110,meta={},updated_at='2026-12-14',created_at='2026-12-14',amount=99)],inbox=[],clients=[],history=[],files=[],daily=[]))
+ p.route('**/*.supabase.co/**',sample)
+ p.goto(root+'admin/')
+ p.fill('#code','local-fixture')
+ p.click('#login button')
+ p.click('[data-id=stats]')
+ assert 'Седмични отчети' in p.inner_text('#view')
+ p.click('[data-id=docs]')
+ with p.expect_download(timeout=6000) as export:
+  p.click('[data-do=pdf]')
+ content=Path(export.value.path()).read_bytes()
+ assert content.startswith(b'%PDF-') and content.count(b'/Type /Page ')>=2 and content.endswith(b'%%EOF')
+ print('Admin dashboard and multipage PDF OK')
+ p.close()
+ b.close()
+server.shutdown()
+assert not errors,errors
+print('Checks passed')

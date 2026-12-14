@@ -1,0 +1,80 @@
+picture{display:contents}
+main .loading-shot{background:#dce7df;animation:pulse 1.4s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.55}}
+@keyframes arrival{from{opacity:.4;transform:translateY(6px)}}
+@media(prefers-reduced-motion:no-preference){
+ .hero-copy,.stage,.intro h1,#mock{animation:arrival .32s ease-out}
+ .detail-layer,.btn,.fold,.back-top,.service-menu-list a,button{transition:background .18s,color .18s,border-color .2s,transform .45s}
+ @view-transition{navigation:auto}
+ ::view-transition-group(root){animation-duration:.16s}
+}
+.service-menu-list a[aria-current]{background:#e5efdc;color:#143638;font-weight:750}
+button,a,input,select,summary{-webkit-tap-highlight-color:#38665a22;touch-action:manipulation}
+button,.fold{cursor:pointer}
+.back-top{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));background:#143638;color:white;z-index:15;border:1px solid #93b4ad;width:44px;height:44px;border-radius:50%;font:23px Arial}
+body[data-section=konfigurator] .back-top{bottom:calc(96px + env(safe-area-inset-bottom))}
+.gallery-controls .scroll-shot{border-radius:24px;width:auto;padding:0 12px;font:600 14px/1 system-ui}
+.laptop .detail-layer{position:absolute;inset:2.6% 1.75% 3.6%;overflow:hidden;pointer-events:none;clip-path:inset(0)}
+.detail-layer img{width:100%;height:100%;object-fit:cover;transform:translateY(101%);transition:transform .55s ease}
+.shifted .detail-layer img{transform:none}
+.foot{grid-template-columns:1.35fr 1fr 1fr 1fr;gap:26px}
+.fold{display:none}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.designer,.budget,.posted article{margin:20px 0;padding:18px 0;border-block:1px solid var(--rule)}
+.designer h2{font-size:23px;margin:0 0 16px}
+#mock{margin-top:16px;background:white;border:1px solid var(--rule);border-radius:14px;color:var(--tone);overflow:hidden;font-size:14px}
+#mock>div,#mock>a{display:flex;align-items:center;justify-content:space-between;padding:15px;gap:12px;flex-wrap:wrap}
+#mock .mocknav img{max-width:90px;max-height:42px}
+#mock .mockhero{background:var(--paper);min-height:145px;justify-content:center;flex-direction:column;text-align:center}
+#mock .mockhero b{font-size:24px;line-height:1.2}
+#mock .mockhero span{padding:9px 16px;background:var(--tone);color:white;border-radius:40px}
+#mock.elegant .mockhero b{font:italic 32px Georgia}
+#mock.modern .mockhero{background:var(--tone);color:white}
+#mock.modern .mockhero span{background:var(--paper);color:var(--tone)}
+#mock.corporate .mockhero{align-items:flex-start;text-align:left;border-left:5px solid var(--tone)}
+#mock.corporate .mockhero span{border-radius:2px}
+#choice,.feature-hint,#year-estimate,.designer small,.budget p{font-size:14px;line-height:1.6}
+#year-estimate{grid-column:1/-1;border-top:1px solid currentColor;padding-top:12px;margin:6px 0}
+#summary #year-estimate b{color:inherit}
+.feature-hint{margin:-3px 0 12px 5px;padding:0;border:0}
+.feature-hint summary{padding:5px;font-size:14px;color:#185e56}
+.feature-hint div{border-radius:8px;padding:12px;background:#edf2eb;font-weight:650}
+#cfg-admin-option[hidden]+details{display:none}
+.posted p{white-space:pre-line}.posted img{max-width:600px;width:100%;height:auto}
+.difference{display:flex;gap:10px;align-items:center;padding:0 0 18px;font-weight:650}
+.difference input{width:20px;height:20px;accent-color:#185e56}
+body[data-section=sravnenie] .comparison-scroll{overflow:visible}
+.comparison-scroll table.comparison{min-width:0;width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0}
+.comparison-scroll thead{position:sticky;top:68px;z-index:4;background:#143638}
+.comparison-scroll thead th{background:#143638;color:white}
+.comparison-scroll :is(td,th){overflow-wrap:anywhere;white-space:normal}
+@media(max-width:900px){.foot{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){
+ .comparison-scroll :is(table,thead,tbody){display:block}
+ .comparison-scroll tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .comparison-scroll table.comparison tr>*{display:block;width:auto;min-width:0;padding:10px 4px;font-size:clamp(12px,3.55vw,15px);line-height:1.37;text-align:center}
+ .comparison-scroll table.comparison tbody th{grid-column:1/-1;text-align:left;padding:9px;font-size:15px}
+ .comparison-scroll thead tr th:first-child{position:absolute;clip-path:inset(100%);height:1px}
+ .comparison-scroll thead{top:64px}
+ .fold{display:block;text-align:left;background:none;border:0;color:inherit;padding:12px 0;font:600 15px/1.35 inherit;text-decoration:underline;text-underline-offset:4px}
+ .price:has(.fold){min-height:0;padding:20px;gap:5px}
+ .price:has(.fold) .amount{margin:5px 0;font-size:30px}
+ .price:has(.fold) h3,.price:has(.fold) h2{margin-bottom:2px}
+ body[data-section=home] .section{padding-block:30px}
+ body[data-section=home] .showcase{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+ body[data-section=home] .showcase h3{margin:7px 0 0;font-size:17px}
+ body[data-section=home] .showcase p{font-size:14px}
+ body[data-section=home] .service-tile{min-height:0;padding:15px 0;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+ body[data-section=home] .service-tile :is(.service-icon,p){display:none}
+ body[data-section=home] .service-tile :is(h3,.service-bottom){margin:0;padding:0}
+ body[data-section=home] .service-tile h3{font-size:21px}
+ .foot{gap:20px 14px}.foot>div:first-child,.foot>div:last-child{grid-column:1/-1}
+ .foot>div:last-child{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.foot>div:last-child h3{grid-column:1/-1}
+ .foot a{font-size:14px;overflow-wrap:anywhere}
+ .mobile-total{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+ main :is(input,textarea,select){font-size:16px!important}
+ .gallery-controls{gap:6px}.gallery-controls span{font-size:14px}
+}
+@media(max-width:400px){.designer .duo{grid-template-columns:1fr}.gallery-controls .scroll-shot{font-size:12px;padding:0 7px}}
+@media(prefers-reduced-motion:reduce){.detail-layer img,main .loading-shot{transition:none;animation:none}}
+.comparison-scroll .comparison thead tr th{background:#143638!important;color:white!important}.comparison-scroll thead{top:var(--header-height,78px)}.comparison-scroll tfoot th{grid-column:1/-1}.comparison-scroll tfoot .btn{min-width:0;width:100%;padding-inline:3px}.fold{font-family:inherit;font-weight:650;font-size:15px}.comparison-scroll table.comparison{overflow:visible}

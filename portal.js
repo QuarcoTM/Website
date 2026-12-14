@@ -1,20 +1,231 @@
-"use strict";(()=>{const root=document.querySelector("[data-portal]");if(!root)return;const cfg=window.STUDIO_CONFIG||{};const $=id=>document.getElementById(id);if(!cfg.enabled||!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(cfg.url)||!cfg.publishableKey)return;
-const role=root.dataset.portal,admin=role==="admin",status=$("portal-status"),login=$("portal-login"),dash=$("portal-dashboard"),editor=$("portal-editor"),content=$("portal-content"),fileForm=$("portal-file");let session=null,kind="",editing=null,loadId=0;
-const labels={client:"Клиенти",project:"Проекти",ticket:"Заявки за промени",message:"Комуникация",payment:"Плащания и фактури",subscription:"Абонаменти",domain:"Домейни",hosting:"Хостинг",document:"Файлове и документи",stats:"Статистика",health:"Техническо състояние",lead:"Потенциални клиенти",offer:"Оферти",notification:"Известия",expense:"Разходи",inquiry:"Онлайн запитвания"};
-const states={new:"Ново",active:"Активно",pending:"В процес",done:"Завършено",overdue:"Просрочено"};
-const tabs=admin?Object.keys(labels):["project","ticket","message","payment","subscription","domain","hosting","document","stats","health","notification","offer"];
-const say=x=>status.textContent=x;
-const elem=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=String(text);if(cls)e.className=cls;return e};
-const headers=(token,extra={})=>({apikey:cfg.publishableKey,...(token?{Authorization:"Bearer "+token}:{}),...extra});
-async function req(path,opts={},token=session?.access_token){const r=await fetch(cfg.url+path,{...opts,headers:headers(token,{"Content-Type":"application/json",...(opts.headers||{})})});if(!r.ok){if(r.status===401&&session)clear();throw Error("HTTP "+r.status)}return r.status===204?null:r.json()}
-function clear(){loadId++;session=null;dash.hidden=true;login.hidden=false;editor.hidden=true;fileForm.hidden=true;content.replaceChildren();$("portal-tabs").replaceChildren();$("portal-password").value="";}
-function loading(){content.replaceChildren();const e=elem("div",null,"portal-skeleton");e.setAttribute("aria-label","Зареждане");for(let i=0;i<3;i++)e.append(elem("div",null,"skeleton-line"));content.append(e);}
-function showEditor(row=null){editing=row;editor.reset();editor.hidden=false;$("portal-editor-title").textContent=row?"Редакция":"Нов запис";$("record-title").value=row?.title||"";$("record-body").value=row?.body||"";if(admin){$("record-owner").value=row?.owner_id||"";$("record-visible").checked=Boolean(row?.client_visible);$("record-status").value=row?.status||"new";$("record-amount").value=row?.amount??"";$("record-date").value=row?.due_on||"";}$("record-title").focus()}
-async function load(next){kind=next;const id=++loadId;editor.hidden=true;fileForm.hidden=true;$("portal-heading").textContent=labels[kind];for(const b of $("portal-tabs").children)b.setAttribute("aria-pressed",String(b.dataset.kind===kind));loading();try{const endpoint=kind==="inquiry"?"/rest/v1/studio_inquiries?select=*&order=created_at.desc&limit=100":"/rest/v1/studio_records?select=*&kind=eq."+encodeURIComponent(kind)+"&order=created_at.desc&limit=100";const rows=await req(endpoint);if(id!==loadId)return;content.replaceChildren();if(admin&&kind!=="inquiry"||!admin&&["ticket","message"].includes(kind)){const add=elem("button","Нов запис","btn small");add.type="button";add.onclick=()=>showEditor();content.append(add);}if(kind==="document")fileForm.hidden=false;if(!rows.length)content.append(elem("p","Няма записи.","fine"));for(const row of rows){const a=elem("article",null,"portal-record");a.append(elem("h3",kind==="inquiry"?row.name+" · "+row.email:row.title),elem("p",kind==="inquiry"?[row.kind,row.package,row.support,row.phone,row.message].filter(Boolean).join("\n"):row.body||""));a.append(elem("p",[states[row.status]||row.status,row.amount!=null?Number(row.amount).toFixed(2)+" €":null,row.due_on?"Срок: "+row.due_on:null,admin&&row.owner_id?"Клиент: "+row.owner_id:null].filter(Boolean).join(" · "),"fine"));if(admin&&kind!=="inquiry"){const b=elem("button","Редактирай","btn outline small");b.type="button";b.onclick=()=>showEditor(row);a.append(b);}if(admin&&kind==="inquiry"&&row.status!=="done"){const b=elem("button","Отбележи като обработено","btn outline small");b.type="button";b.onclick=async()=>{try{await req("/rest/v1/studio_inquiries?id=eq."+encodeURIComponent(row.id),{method:"PATCH",body:JSON.stringify({status:"done"})});load(kind)}catch{say("Записът не беше обновен.")}};a.append(b);}if(kind==="document"&&row.file_path){const b=elem("button","Изтегли файл","btn outline small");b.type="button";b.onclick=async()=>{try{const r=await fetch(cfg.url+"/storage/v1/object/authenticated/studio-docs/"+row.file_path.split("/").map(encodeURIComponent).join("/"),{headers:headers(session.access_token)});if(!r.ok)throw Error();const u=URL.createObjectURL(await r.blob());const link=document.createElement("a");link.href=u;link.download=row.title;link.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}catch{say("Файлът не беше изтеглен.")}};a.append(b);}content.append(a);}}catch{if(id===loadId){content.replaceChildren(elem("p","Неуспешно зареждане. Проверете връзката."));}}}
-$("portal-offline").hidden=true;login.hidden=false;
-login.addEventListener("submit",async e=>{e.preventDefault();const button=login.querySelector("button");button.disabled=true;say("Вход...");try{const data=await req("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email:$("portal-email").value.trim(),password:$("portal-password").value})},null);if(!data.access_token||!data.user)throw Error();if(admin&&data.user.app_metadata?.studio_role!=="admin"){await req("/auth/v1/logout",{method:"POST"},data.access_token).catch(()=>{});throw Error()}session=data;$("portal-password").value="";login.hidden=true;dash.hidden=false;$("portal-user").textContent=data.user.email||"";const nav=$("portal-tabs");nav.replaceChildren();for(const t of tabs){const b=elem("button",labels[t],"portal-tab");b.type="button";b.dataset.kind=t;b.onclick=()=>load(t);nav.append(b)}say("");load(tabs[0]);}catch{clear();say("Неуспешен вход или недостатъчни права.")}finally{button.disabled=false}});
-$("portal-signout").onclick=async()=>{const token=session?.access_token;clear();say("Излязохте от профила.");if(token)await req("/auth/v1/logout",{method:"POST"},token).catch(()=>{})};
-$("portal-cancel").onclick=()=>{editor.hidden=true;editing=null};
-editor.addEventListener("submit",async e=>{e.preventDefault();if(!session)return;const button=editor.querySelector('button[type="submit"]');button.disabled=true;const row={kind,title:$("record-title").value.trim(),body:$("record-body").value.trim()};if(admin){const owner=$("record-owner").value.trim();if(owner&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(owner)){say("Невалиден UUID.");button.disabled=false;return}row.owner_id=owner||null;row.client_visible=$("record-visible").checked;row.status=$("record-status").value;row.amount=$("record-amount").value===""?null:Number($("record-amount").value);row.due_on=$("record-date").value||null}else{row.owner_id=session.user.id;row.client_visible=true;row.status="new"}try{await req("/rest/v1/studio_records"+(editing?"?id=eq."+encodeURIComponent(editing.id):""),{method:editing?"PATCH":"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(row)});say("Записът е запазен.");editor.hidden=true;load(kind)}catch{say("Записът не беше запазен.")}finally{button.disabled=false}});
-fileForm.addEventListener("submit",async e=>{e.preventDefault();if(!session)return;const file=$("portal-upload").files[0];if(!file||file.size>10*1024*1024||!["image/jpeg","image/png","image/webp","application/pdf","text/plain"].includes(file.type)){say("Неподдържан формат или размер.");return}const button=fileForm.querySelector("button");button.disabled=true;const path=session.user.id+"/"+crypto.randomUUID();try{const r=await fetch(cfg.url+"/storage/v1/object/studio-docs/"+path,{method:"POST",headers:headers(session.access_token,{"Content-Type":file.type,"x-upsert":"false"}),body:file});if(!r.ok)throw Error();try{await req("/rest/v1/studio_records",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({kind:"document",title:file.name.slice(0,160),body:"",owner_id:session.user.id,client_visible:true,status:"new",file_path:path})})}catch(err){await fetch(cfg.url+"/storage/v1/object/studio-docs",{method:"DELETE",headers:headers(session.access_token,{"Content-Type":"application/json"}),body:JSON.stringify({prefixes:[path]})}).catch(()=>{});throw err}say("Файлът е качен.");fileForm.reset();load("document")}catch{say("Файлът не беше качен.")}finally{button.disabled=false}});
-window.addEventListener("pagehide",()=>{clear()});})();
+'use strict';
+(()=>{
+const $=id=>document.getElementById(id),admin=document.body.dataset.portal==='admin';
+const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=v=>Number(v||0).toLocaleString('bg-BG',{style:'currency',currency:'EUR'}),today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Sofia'});
+const date=d=>d?new Date(d).toLocaleDateString('bg-BG',{timeZone:'Europe/Sofia'}):'';
+const labels={project:'Проект',task:'Задача',preview:'Визия',approval:'Решение за визия',note:'Коментар',change:'Промяна',ticket:'Заявка за помощ',message:'Съобщение',document:'Файл',order:'Допълнителна услуга',offer:'Оферта',contract:'Договор',invoice:'Фактура',payment:'Плащане',expense:'Разход',time:'Отчетени часове',subscription:'Абонамент',domain:'Домейн',hosting:'Хостинг',stats:'Статистика на сайта',work:'Портфолио',service:'Услуга',article:'Статия',review:'Отзив',prices:'Ценоразпис'};
+const states={new:'Ново',active:'Активно',design:'Дизайн',build:'Изработка',check:'За преглед',revision:'За корекция',approved:'Одобрено',done:'Завършено',advance:'Аванс',paid:'Платено',due:'За плащане',closed:'Приключено'};
+const pipeline={new:'Нови',qualified:'Обработват се',offer:'С оферта',won:'Спечелени',lost:'Загубени'};
+const cms=['work','article','service','review','prices'],privateOnly=['time','expense',...cms];
+const groups={projects:['Проекти','project','task','preview','approval','note','stats'],chat:['Кореспонденция','message','ticket','order','change'],docs:['Документи','document','offer','contract','invoice'],finance:['Финанси','payment','expense','time'],plans:['Поддръжка','subscription','domain','hosting'],cms:['Съдържание',...cms]};
+const tabs={home:'Обзор',...(admin?{leads:'Запитвания',clients:'Клиенти'}:{}),...Object.fromEntries(Object.entries(groups).filter(([k])=>admin||k!=='cms').map(([k,v])=>[k,v[0]])),calendar:'Календар',...(admin?{stats:'Анализи',log:'История',archive:'Архив'}:{})};
+const make=['ticket','document','message','order','approval','note'];
+const btn=(a,t,id='',light=false)=>'<button type="button" data-do="'+a+'" data-id="'+h(id)+'" class="'+(light?'light':'')+'">'+h(t)+'</button>';
+const options=(o,v)=>Object.entries(o).map(([k,t])=>'<option value="'+h(k)+'" '+(k===v?'selected':'')+'>'+h(t)+'</option>').join('');
+const input=(label,k,v='',type='text',attrs='')=>'<label>'+h(label)+'<input name="'+k+'" type="'+type+'" value="'+h(v)+'" '+attrs+'></label>';
+const select=(label,k,data,v)=>'<label>'+label+'<select name="'+k+'">'+options(data,v)+'</select></label>';
+const area=(label,k,v='',attrs='')=>'<label>'+label+'<textarea name="'+k+'" '+attrs+'>'+h(v)+'</textarea></label>';
+const tile=(k,v)=>'<div class="tile">'+h(k)+'<b>'+h(v)+'</b></div>';
+const join=(list,render)=>list.length?list.map(render).join(''):'<p class="empty">Няма записи.</p>';
+const sum=(list,k,field='amount')=>list.filter(x=>x.kind===k).reduce((s,x)=>s+Number(x[field]||0),0);
+let token='',data,tab='home',owner='',stage='',busy=false;
+const call=(a,p={})=>SL.call(a,{...p,token});
+const clients=()=>Object.fromEntries((data.clients||[]).map(c=>[c.id,c.label]));
+const active=()=>data.rows.filter(x=>!x.archived&&(!owner||x.owner===owner));
+const row=id=>data.rows.find(x=>x.id===id);
+const notice=t=>{$('notice').hidden=!t;$('notice').textContent=t};
+const show=html=>{$('editor').innerHTML=html;$('issue').textContent='';if(!$('modal').open)$('modal').showModal()};
+const close=()=>{$('modal').close();$('editor').replaceChildren()};
+const reveal=t=>show('<h2>Личен код</h2><p>Запазете го сега. След затваряне няма да се показва отново.</p><textarea id="new-code" aria-label="Код" readonly>'+h(t)+'</textarea>'+btn('copy','Копирай'));
+const empty=()=>{token='';data=null;owner=stage='';tab='home';close();$('login').reset();$('login').hidden=false;$('space').hidden=true;for(const k of ['view','actions','tabs','print'])$(k).replaceChildren();notice('')};
+async function refresh(){
+ const d=await call('list');
+ if(!token||d.user.role!==(admin?'admin':'client'))throw Error('403');
+ data=d;$('login').hidden=true;$('login').reset();$('space').hidden=false;
+ $('actions').innerHTML=btn('sync','Обнови')+btn('rotate','Нов код')+btn('logout','Изход');
+ render()
+}
+function finance(rows){
+ const paid=sum(rows,'payment'),agreed=sum(rows,'contract'),cost=sum(rows,'expense'),advance=sum(rows.filter(x=>x.state==='advance'),'payment');
+ return '<div class="grid">'+tile('Договори',eur(agreed))+tile('Получени аванси',eur(advance))+tile('Платено общо',eur(paid))+tile('Остатък',eur(Math.max(0,agreed-paid)))+(admin?tile('Разходи',eur(cost))+tile('Платено минус разходи',eur(paid-cost))+tile('Работни часове',(sum(rows,'time','minutes')/60).toFixed(2)):'')+'</div>'
+}
+function plan(rows){
+ return rows.filter(x=>x.kind==='subscription'&&x.state!=='closed').map(x=>{
+ const used=sum(rows.filter(y=>y.owner===x.owner&&y.meta.project===x.meta.project&&(y.meta.period||y.due||y.created_at).slice(0,7)===today().slice(0,7)),'change','minutes');
+ return '<article><h3>'+h(x.title)+' · '+h(x.meta.project)+'</h3>Този месец · '+used+' използвани от '+(x.minutes||0)+' минути. Остават '+Math.max(0,(x.minutes||0)-used)+' мин.</article>'
+ }).join('')
+}
+function card(x){
+ const m=x.meta,k=x.kind,a=admin;
+ const responses=data.rows.filter(y=>y.meta.ref===x.id&&!y.archived);
+ return '<article><div class="meta">'+h([labels[k],clients()[x.owner],m.project,states[x.state]||x.state,x.due?'Срок '+date(x.due):date(x.created_at),a&&x.visible?'Видимо за клиента':'',x.published?'Публикувано':''].filter(Boolean).join(' · '))+'</div><h3>'+h(x.title)+'</h3>'+(m.category?'<p>'+h(SL.labels[m.category]||m.category)+'</p>':'')+
+ (x.amount!=null?'<b>'+eur(x.amount)+'</b> ':'')+(x.minutes!=null?x.minutes+' мин.':'')+
+ (m.x?' · Точка '+h(m.x)+'% / '+h(m.y)+'%':'')+'<p>'+h(x.body)+'</p><p>'+h(m.items)+'</p>'+
+ (/^https:\/\//i.test(m.link||'')?'<a href="'+h(m.link)+'" rel="noopener noreferrer" target="_blank">Отвори връзката</a>':'')+
+ (k==='preview'?responses.map(y=>'<p>'+h(y.title)+' · '+h(y.body)+'</p>').join(''):'')+
+ '<div class="row">'+(m.file?btn('file','Изтегли '+m.file,x.id,true):'')+
+ (k==='preview'&&m.file?btn('shot','Виж и коментирай',x.id):'')+
+ (k==='preview'&&!a?btn('approve','Одобри',x.id)+btn('revision','Искам промяна',x.id,true):'')+
+ (k==='offer'&&a?btn('pdf','Изтегли PDF',x.id)+btn('print','Печат',x.id,true):'')+
+ (['ticket','message'].includes(k)?btn('reply','Отговор',x.id):'')+
+ (a?btn('edit','Редактирай',x.id,true)+btn('archive',x.archived?'Възстанови':'Архивирай',x.id,true):'')+'</div></article>'
+}
+function leads(){
+ const list=data.inbox.filter(x=>!owner||x.account===owner);
+ return '<div class="bar"><select id="stage" aria-label="Етап">'+options({'':'Всички етапи',...pipeline},stage)+'</select>'+Object.entries(pipeline).map(([k,v])=>h(v)+' · '+list.filter(x=>x.status===k).length).join('　')+'</div>'+
+ join(list.filter(x=>!stage||x.status===stage),x=>'<article><small>№ '+h(x.id.slice(0,12).toUpperCase())+' · '+date(x.created_at)+' · '+pipeline[x.status]+'</small><h3>'+h(x.name)+'</h3><p>'+h([x.email,x.phone,x.service,x.package,x.support,x.source].filter(Boolean).join(' · '))+'</p><p>'+h(x.message)+'</p><p>'+h(x.reason)+'</p><div class="row">'+btn('lead','Промени етап',x.id)+btn('fromlead','Подготви оферта',x.id,true)+data.files.filter(f=>f.inquiry===x.id).map(f=>btn('infile',f.label,f.id,true)).join('')+'</div></article>')
+}
+function render(){
+ const rows=active(),inbox=(data.inbox||[]).filter(x=>!owner||x.account===owner);
+ const due=rows.filter(x=>x.due&&!['done','closed','paid','approved'].includes(x.state)).sort((a,b)=>a.due.localeCompare(b.due));
+ const alerts=due.filter(x=>Date.parse(x.due)-Date.parse(today())<=30*86400000);
+ $('tabs').innerHTML=Object.entries(tabs).map(([k,v])=>btn('tab',v,k).replace('type="button"','aria-pressed="'+(k===tab)+'" type="button"')).join('');
+ let html='<div class="bar"><h2>'+h(admin?tabs[tab]:data.user.label+' · '+tabs[tab])+'</h2>'+(admin?'<select id="owner" aria-label="Клиент">'+options({'':'Всички клиенти',...clients()},owner)+'</select>':'')+'</div>';
+ if(tab==='home'){
+  html+=admin?'<div class="grid">'+tile('Клиенти',data.clients.filter(x=>x.active).length)+tile('Нови запитвания',inbox.filter(x=>x.status==='new').length)+tile('Отворени заявки',rows.filter(x=>x.kind==='ticket'&&!['done','closed'].includes(x.state)).length)+tile('Срокове до 30 дни',alerts.length)+'</div>':'';
+  if(alerts.length)html+='<p class="alert">'+alerts.map(x=>h(x.title)+' · '+date(x.due)+(x.due<today()?' · просрочено':'')).join('<br>')+'</p>';
+  html+=finance(rows)+plan(rows)+'<div class="bar">'+(admin?btn('add','Нов проект','project')+btn('add','Нова оферта','offer'):btn('add','Поискай помощ','ticket')+btn('add','Изпрати файл','document')+btn('add','Поръчай допълнение','order'))+'</div>';
+  html+='<h2>Текущи проекти и задачи</h2>'+join(rows.filter(x=>['project','task','preview'].includes(x.kind)&&!['done','closed'].includes(x.state)),card)
+ }else if(tab==='leads')html+=leads();
+ else if(tab==='clients')html+=btn('client','Добави клиент')+'<hr>'+join(data.clients.filter(c=>!owner||c.id===owner),c=>'<article><h3>'+h(c.label)+'</h3><p>'+h(rows.filter(x=>x.kind==='project'&&x.owner===c.id).map(x=>x.title).join(', '))+'</p><div class="row">'+btn('open','Досие',c.id)+btn('client',c.active?'Смяна на кода':'Активирай',c.id,true)+(c.active?btn('disable','Спри достъпа',c.id,true):'Спрян достъп')+'</div></article>');
+ else if(tab==='calendar')html+=join(due,x=>'<h3>'+date(x.due)+'</h3>'+card(x));
+ else if(tab==='archive')html+=join(data.rows.filter(x=>x.archived&&(!owner||owner===x.owner)),card);
+ else if(tab==='log')html+='<p>При редакция се пази предишната версия на данните. При подмяна запазваме и предишния файл.</p>'+join(data.history,x=>'<article>'+h(new Date(x.stamp).toLocaleString('bg-BG'))+' · '+h(x.action)+' · '+h(x.summary)+' '+(x.entity==='sitelab_items'&&x.action==='UPDATE'?btn('restore','Върни версия',x.seq,true):'')+'</article>');
+ else if(tab==='stats'){
+  html+='<h3>Седмични отчети за сайта</h3><p>Понеделник – неделя, по данни със съгласие. Текущата седмица е непълна.</p>';
+  const now=new Date(today()+'T00:00:00Z'),monday=+now-(now.getUTCDay()+6)%7*86400000;
+  for(let i=0;i<4;i++){
+   const from=monday-i*604800000,to=from+604800000;
+   const week=data.daily.filter(x=>Date.parse(x.day)>=from&&Date.parse(x.day)<to);
+   const count=event=>week.filter(x=>x.event===event).reduce((n,x)=>n+Number(x.hits),0);
+   html+='<article><b>'+date(new Date(from))+' – '+date(new Date(to-86400000))+'</b><p>'+(week.length?'Прегледи '+count('view')+' · Конфигурации '+count('start')+' · Започнати форми '+count('form')+' · Получени '+count('received')+' · Грешки '+count('error'):'Няма отчетени събития.')+'</p></article>';
+  }
+  const tally=values=>Object.entries(values.reduce((o,v)=>{o[v]=(o[v]||0)+1;return o},Object.create(null))).sort((a,b)=>b[1]-a[1]).map(([k,v])=>tile(k,v)).join('');
+  html+='<h3>Избрани допълнения в запитвания</h3><div class="grid">'+tally(inbox.flatMap(x=>x.extras.map(k=>SL.labels[k==='business'?'google':k]||k)))+'</div><h3>Причини за отказ</h3><div class="grid">'+tally(inbox.filter(x=>x.status==='lost').map(x=>x.reason||'Неуточнена'))+'</div><h3>Посещения със съгласие · последни 30 дни</h3><div class="grid">'+Object.entries({view:'Прегледи',start:'Конфигурации',form:'Започнати форми',received:'Получени',error:'Грешки'}).map(([k,v])=>tile(v,data.daily.filter(x=>x.event===k&&Date.parse(today())-Date.parse(x.day)<30*86400000).reduce((n,x)=>n+x.hits,0))).join('')+'</div>';
+  for(const p of rows.filter(x=>x.kind==='project'))html+='<h3>'+h(p.title)+'</h3>'+finance(rows.filter(x=>x.owner===p.owner&&x.meta.project===p.title))
+ }else{
+  const kinds=groups[tab].slice(1);
+  if(tab==='finance')html+=finance(rows);
+  if(tab==='plans')html+=plan(rows)+(!admin?btn('add','Заяви услуга','order'):'');
+  html+='<div class="bar">'+kinds.filter(k=>admin||make.includes(k)).map(k=>btn('add','+ '+labels[k],k)).join('')+'</div>'+join(rows.filter(x=>kinds.includes(x.kind)),card)
+ }
+ $('view').innerHTML=html;
+ if($('owner'))$('owner').onchange=e=>{owner=e.target.value;render()};
+ if($('stage'))$('stage').onchange=e=>{stage=e.target.value;render()}
+}
+let submit;
+function dialog(title,fields,save){
+ show('<h2>'+h(title)+'</h2><form id="edit">'+fields+'<div class="row"><button>Запази</button>'+btn('cancel','Отказ','',true)+'</div></form>');submit=save
+}
+function edit(k,x={},seed={}){
+ const m=x.meta||seed,content=cms.includes(k),own=x.owner||seed.owner||owner,visual=k==='preview';
+ let fields='';
+ if(!content){
+  if(admin)fields+=select('Клиент','owner',{'':'Без клиент',...clients()},own);
+  if(k!=='project')fields+=input('Проект','project',m.project||'','text','list="projects" maxlength="160"')+'<datalist id="projects">'+active().filter(x=>x.kind==='project').map(x=>'<option value="'+h(x.title)+'">').join('')+'</datalist>';
+  if(admin&&!privateOnly.includes(k))fields+='<label><input name="visible" type="checkbox" '+((x.visible||(!x.id&&['message','note'].includes(k)&&own))?'checked':'')+'> Видимо за клиента</label>';
+ }
+ if(k==='order')fields+=select('Допълнение','category',Object.fromEntries(SL.extras.map(v=>[v,SL.labels[v]+' · '+eur(SL.r[v])])),m.category);
+ const title=x.title||seed.title||(k==='prices'?'Цени на SiteLab':k==='order'?'Заявка за допълнение':'');
+ fields+=input(k==='project'?'Име на проекта':'Заглавие','title',title,'text','required maxlength="180"');
+ if(k!=='prices')fields+=area(k==='stats'?'Период, посещения, заявки и източник':'Описание','body',x.body||seed.body||'','maxlength="10000"');
+ if(k==='offer')fields+=input('Получател','client',m.client)+area('Услуги, количества и единични цени','items',m.items,'maxlength="4000"');
+ if(admin&&!content)fields+='<div class="pair">'+select('Етап','state',states,x.state||seed.state)+input(k==='offer'?'Валидна до':'Срок / дата','due',x.due,'date')+'</div>';
+ if(admin&&['contract','payment','offer','invoice','order','expense','subscription','hosting','domain'].includes(k))fields+=input('Сума (€)','amount',x.amount??'','number','min="0" step=".01" required');
+ if(admin&&['time','change','subscription'].includes(k))fields+=input(k==='subscription'?'Включени минути месечно':'Изразходвани минути','minutes',x.minutes??(k==='subscription'?30:''),'number','min="0" step="1" required');
+ if(k==='change')fields+=input('Месец за отчитане','period',m.period||today().slice(0,7),'month');
+ if(['work','article','service','review','preview','project','stats','domain','hosting'].includes(k))fields+=input(k==='review'?'Публичен източник':'Връзка','link',m.link,'url','pattern="https://.+" '+(k==='review'?'required':''));
+ if(k==='work')fields+=input('Снимка (https)','image',m.image,'url','pattern="https://.+"');
+ if(k==='review')fields+=input('Проект','project',m.project,'text','required')+'<label><input type="checkbox" name="verified" required '+(m.verified?'checked':'')+'> Проверих източника и разрешението за публикуване</label>';
+ if(k==='prices'){
+  const rates=m.rates||data.rows.find(y=>y.kind==='prices'&&y.published&&!y.archived)?.meta.rates||SL.r;
+  fields+='<div class="pair">'+Object.entries(SL.labels).map(([v,n])=>input(n+' (€)','r-'+v,rates[v]??SL.r[v],'number','required min="0.01" max="99999" step=".01"')).join('')+'</div>'
+ }
+ if(content)fields+='<label><input type="checkbox" name="published" '+(x.published?'checked':'')+'> Публикувай в сайта</label>';
+ else if(['document','preview','invoice','contract','message','ticket','offer'].includes(k))fields+='<label>'+(visual?'Екранна снимка за коментари':'Приложение')+' до 3 MB<input name="upload" type="file" accept="image/png,image/jpeg,image/webp'+(visual?'':',application/pdf')+'" '+(k==='document'&&!m.file?'required':'')+'></label>';
+ dialog(labels[k],fields,async f=>{
+  const meta={...m};
+  for(const name of ['project','category','link','items','client','image','period'])if(f.has(name))meta[name]=f.get(name);
+  if(k==='review')meta.verified='yes';
+  if(k==='prices')meta.rates=Object.fromEntries(Object.keys(SL.r).map(v=>[v,+f.get('r-'+v)]));
+  const item={id:x.id,kind:k,title:f.get('title'),body:f.get('body'),owner:f.get('owner'),meta,state:f.get('state')||seed.state||'new',due:f.get('due'),visible:f.has('visible'),published:f.has('published')};
+  if(item.visible&&!item.owner)throw Error('Изберете клиент.');
+  for(const a of ['minutes','amount'])if(f.has(a))item[a]=+f.get(a);
+  const file=f.get('upload');
+  if(file?.size){if(file.size>3145728||visual&&!file.type.startsWith('image/'))throw Error('Неподходящ файл.');item.attachment=await SL.read(file);meta.file=file.name}
+  if(k==='prices'&&item.published&&!confirm('Публикуване на цените за всички посетители?'))return;
+  await call('save',{item});close();await refresh();notice('Записано.')
+ })
+}
+function shot(x,file){
+ if(!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(file.content))throw Error('Нужна е снимка.');
+ const notes=active().filter(n=>n.meta.ref===x.id&&n.meta.x);
+ show('<h2>'+h(x.title)+'</h2><p>Натиснете върху елемента за коментар.</p><button id="point" type="button" class="shot"><img alt="Визия за коментар">'+notes.map((n,i)=>'<span class="pin" style="left:'+Number(n.meta.x)+'%;top:'+Number(n.meta.y)+'%">'+(i+1)+'</span>').join('')+'</button>'+notes.map((n,i)=>'<p>'+(i+1)+'. '+h(n.body)+'</p>').join(''));
+ $('point').querySelector('img').src=file.content;
+ $('point').onclick=e=>{
+  const rect=$('point').getBoundingClientRect();
+  const pos=(n,d)=>String(e.detail?Math.max(0,Math.min(100,Math.round(n/d*100))):50);
+  edit('note',{}, {owner:x.owner,ref:x.id,project:x.meta.project,title:'Коментар · '+x.title,x:pos(e.clientX-rect.left,rect.width),y:pos(e.clientY-rect.top,rect.height)})
+ }
+}
+function print(x){
+ const paper=$('print');
+ paper.innerHTML='<img src="../assets/sitelab-brand.svg" width="240" alt="SiteLab"><h1>Оферта № '+h(x.id.slice(0,8).toUpperCase())+'</h1><p>'+date(x.updated_at)+(x.due?' · Валидна до '+date(x.due):'')+'</p><h2>'+h(x.meta.client||clients()[x.owner])+'</h2><h3>'+h(x.title)+'</h3><p>'+h(x.body)+'</p><p>'+h(x.meta.items)+'</p><hr><h2>Общо '+eur(x.amount)+'</h2>';
+ paper.querySelector('img').decode().catch(()=>{}).then(()=>window.print())
+}
+async function action(a,id){
+ const x=row(id),lead=data.inbox?.find(l=>l.id===id);
+ if(a==='cancel')return close();
+ if(a==='logout')return empty();
+ if(a==='tab'&&['cms','log'].includes(id))owner='';
+ if(a==='tab'||a==='open'){if(a==='open')owner=id;tab=a==='tab'?id:'home';return render()}
+ if(a==='sync')return refresh();
+ if(a==='add')return edit(id);
+ if(a==='edit')return edit(x.kind,x);
+ if(a==='reply')return edit('message',{}, {ref:x.id,owner:x.owner,project:x.meta.project,title:'Отговор · '+x.title});
+ if(a==='copy'){try{await navigator.clipboard.writeText($('new-code').value);$('issue').textContent='Копирано.'}catch{$('new-code').select()}return}
+ if(a==='rotate'){
+  if(confirm('Старият ви код ще бъде спрян. Запазете новия веднага.')){
+   const next=SL.token();await call('rotate',{next});token=next;reveal(next)
+  }return
+ }
+ if(a==='client'){
+  if(id&&!confirm('Старият код ще бъде спрян. Продължавате ли?'))return;
+  const label=id?clients()[id]:prompt('Име на клиента');
+  if(label?.trim()){const c=await call('client',{label,id:id||undefined});reveal(c.token);await refresh()}return
+ }
+ if(a==='lead')return dialog('Запитване № '+id.slice(0,12),select('Статус','status',pipeline,lead.status)+select('Клиент','owner',{'':'Без клиент',...clients()},lead.account)+input('Стойност (€)','amount',lead.revenue_eur,'number','min="0" step=".01"')+input('Причина за отказ','reason',lead.reason),async f=>{
+  if(f.get('status')==='lost'&&!f.get('reason').trim())throw Error('Посочете причина.');
+  await call('lead',{...Object.fromEntries(f),id,amount:f.get('amount')?+f.get('amount'):null});close();await refresh()
+ });
+ if(a==='fromlead')return edit('offer',{}, {client:lead.name,owner:lead.account,ref:id,title:'Оферта за '+lead.name,items:lead.message});
+ if(a==='pdf'&&admin&&x.kind==='offer')return downloadOffer(x,x.meta.client||clients()[x.owner],eur(x.amount),date(x.updated_at),date(x.due));
+ if(a==='print')return print(x);
+ if(['file','infile','shot'].includes(a)){
+  const file=await call('file',{id,inbox:a==='infile'});if(a==='shot')return shot(x,file);
+  const [prefix,raw]=file.content.split(','),type=prefix.slice(5,-7);
+  const link=document.createElement('a');link.download=file.label.replace(/[^\p{L}\p{N}_. -]/gu,'_').replace(/\.[^.]*$/,'')+'.'+type.split('/')[1];
+  link.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(raw),c=>c.charCodeAt(0))],{type}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);return
+ }
+ if(a==='approve'||a==='revision')return edit('approval',{}, {ref:id,title:(a==='approve'?'Одобрение · ':'Корекции · ')+x.title,project:x.meta.project,state:a==='approve'?'approved':'revision'});
+ if(!confirm('Потвърждавате ли промяната?'))return;
+ if(a==='archive')await call('archive',{id,archive:!x.archived});
+ if(a==='disable')await call('disable',{id});
+ if(a==='restore')await call('restore',{seq:+id});
+ await refresh()
+}
+async function run(fn){
+ if(busy)return;busy=true;notice('');$('issue').textContent='';
+ try{await fn()}catch(err){
+  const msg=({'403':'Невалиден код или отказан достъп.','400':'Проверете полетата и формата на файла.','500':'Неуспешна операция. Проверете въведените данни.'})[err.message]||(/^[А-Я]/.test(err.message)?err.message:'Няма потвърждение. Обновете и проверете записа.');
+  if($('modal').open)$('issue').textContent=msg;else notice(msg)
+ }finally{busy=false}
+}
+$('login').onsubmit=e=>{e.preventDefault();token=$('code').value.trim();run(refresh)};
+document.addEventListener('submit',e=>{if(e.target.id!=='edit')return;e.preventDefault();const f=new FormData(e.target);run(()=>submit(f))});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)run(()=>action(b.dataset.do,b.dataset.id))});
+$('close').onclick=close;
+if(admin)setInterval(async()=>{
+ if(!token||!data||busy||document.hidden||$('modal').open)return;
+ const snapshot=data;
+ try{
+  const fresh=await call('list');
+  if(snapshot!==data||busy||$('modal').open)return;
+  const known=new Set(data.inbox.map(x=>x.id));
+  const count=fresh.inbox.filter(x=>!known.has(x.id)).length;
+  if(count){data=fresh;render();notice('Нови запитвания: '+count+'. Вижте „Запитвания“.')}
+ }catch(e){if(snapshot===data&&e.message==='403')empty()}
+},120000);
+window.addEventListener('pagehide',empty);
+})();
