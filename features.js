@@ -1,12 +1,12 @@
 "use strict";
 (()=>{
  const $=id=>document.getElementById(id);
- const extras={"lang":{"name":"Допълнителен език","price":49},"booking":{"name":"Система за записване на часове","price":79},"blog":{"name":"Блог или новини","price":39},"logo":{"name":"Изработка на лого","price":29},"business":{"name":"Настройка на Google Business","price":29},"email":{"name":"Настройка на фирмен имейл","price":15},"analytics":{"name":"Интеграция с Google Analytics","price":19},"calculator":{"name":"Интерактивен калкулатор","price":49},"admin":{"name":"Административен панел","price":99},"page":{"name":"Допълнителни страници","price":19}};
+ const extras={"lang":{"name":"Допълнителен език","price":15},"booking":{"name":"Система за записване на часове","price":25},"blog":{"name":"Блог или новини","price":15},"logo":{"name":"Изработка на лого","price":10},"business":{"name":"Настройка на Google Business","price":10},"email":{"name":"Настройка на фирмен имейл","price":0},"analytics":{"name":"Интеграция с Google Analytics","price":10},"calculator":{"name":"Интерактивен калкулатор","price":15},"admin":{"name":"Административен панел","price":10},"page":{"name":"Допълнителни страници","price":5}};
  const packs={start:99,business:199,catalog:299};
  const included={start:"Старт включва адаптивен едностраничен сайт, базово SEO и контакти. Административният панел е по избор.",business:"Бизнес включва административен панел за текстове, снимки, услуги и цени.",catalog:"Каталог включва административен панел за продукти, категории, цени и съдържание."};
  const money=n=>new Intl.NumberFormat("bg-BG",{style:"currency",currency:"EUR"}).format(n);
  const isExtra=(id,base)=>Object.prototype.hasOwnProperty.call(extras,id)&&(id!=="admin"||base==="start")&&(id!=="page"||["business","catalog"].includes(base));
- const pageCount=v=>{const n=Number(v);return Number.isSafeInteger(n)&&n>=1&&n<=Math.floor((Number.MAX_SAFE_INTEGER-1000)/19)?n:null;};
+ const pageCount=v=>{const n=Number(v);return Number.isSafeInteger(n)&&n>=1&&n<=Math.floor((Number.MAX_SAFE_INTEGER-1000)/extras.page.price)?n:null;};
  const config=$("site-config");
  if(config){
   const admin=$("cfg-admin"),pages=$("cfg-pages"),quantity=$("cfg-page-count"),request=$("cfg-request");
@@ -24,7 +24,7 @@
    const ids=[...config.querySelectorAll('input[name=extra]:checked')].map(x=>x.value).filter(x=>isExtra(x,base));
    const add=ids.reduce((sum,id)=>sum+extras[id].price*(id==="page"?(qty??0):1),0);
    const support=$("config-support").value;
-   $("cfg-page-subtotal").textContent=valid?money((qty??0)*19):"—";
+   $("cfg-page-subtotal").textContent=valid?money((qty??0)*extras.page.price):"—";
    $("cfg-base").textContent=money(packs[base]);$("cfg-extra").textContent=valid?money(add):"—";
    $("cfg-total").textContent=valid?money(packs[base]+add):"—";$("cfg-month").textContent=money(Number(support));
    if(valid){const params=new URLSearchParams({paket:base,support,extras:ids.join(",")});if(pageSelected)params.set("pages",String(qty));request.href="../kontakti/?"+params;request.removeAttribute("aria-disabled");}
@@ -44,7 +44,7 @@
   if(kind.value==="demo")text.push("Заявка за предварителна визия.");
   if(sector&&/^[a-z-]{1,40}$/.test(sector))text.push("Бранш: "+sector);
   if(url&&url.length<=500)text.push("Сайт: "+url);
-  if(ids.length)text.push("Допълнения: "+ids.map(id=>id==="page"?extras[id].name+" × "+qty+" ("+money(qty*19)+")":extras[id].name+" ("+money(extras[id].price)+")").join(", "));
+  if(ids.length)text.push("Допълнения: "+ids.map(id=>id==="page"?extras[id].name+" × "+qty+" ("+money(qty*extras.page.price)+")":extras[id].name+" ("+(extras[id].price===0?"Безплатно":money(extras[id].price))+")").join(", "));
   if(text.length&&!$("message").value)$("message").value=text.join("\n")+"\n";
  }
 })();
