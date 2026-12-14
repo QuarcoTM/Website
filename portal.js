@@ -26,7 +26,7 @@ const active=()=>data.rows.filter(x=>!x.archived&&(!owner||x.owner===owner));
 const row=id=>data.rows.find(x=>x.id===id);
 const notice=t=>{$('notice').hidden=!t;$('notice').textContent=t};
 const show=html=>{$('editor').innerHTML=html;$('issue').textContent='';if(!$('modal').open)$('modal').showModal()};
-const close=()=>{$('modal').close();$('editor').replaceChildren()};
+const close=()=>{submit=null;$('modal').close();$('editor').replaceChildren()};
 const reveal=t=>show('<h2>Личен код</h2><p>Запазете го сега. След затваряне няма да се показва отново.</p><textarea id="new-code" aria-label="Код" readonly>'+h(t)+'</textarea>'+btn('copy','Копирай'));
 const empty=()=>{token='';data=null;owner=stage='';tab='home';close();$('login').reset();$('login').hidden=false;$('space').hidden=true;for(const k of ['view','actions','tabs','print'])$(k).replaceChildren();notice('')};
 async function refresh(){
@@ -80,7 +80,7 @@ function render(){
  }else if(tab==='leads')html+=leads();
  else if(tab==='clients')html+=btn('client','Добави клиент')+'<hr>'+join(data.clients.filter(c=>!owner||c.id===owner),c=>'<article><h3>'+h(c.label)+'</h3><p>'+h(rows.filter(x=>x.kind==='project'&&x.owner===c.id).map(x=>x.title).join(', '))+'</p><div class="row">'+btn('open','Досие',c.id)+btn('client',c.active?'Смяна на кода':'Активирай',c.id,true)+(c.active?btn('disable','Спри достъпа',c.id,true):'Спрян достъп')+'</div></article>');
  else if(tab==='calendar')html+=join(due,x=>'<h3>'+date(x.due)+'</h3>'+card(x));
- else if(tab==='archive')html+=join(data.rows.filter(x=>x.archived&&(!owner||owner===x.owner)),card);
+ else if(tab==='archive')html+='<div class="row">'+btn('backup','Изтегли копие')+btn('import','Отвори копие')+'</div><p>Копието включва записите от панела и техните прикачени файлове.</p>'+join(data.rows.filter(x=>x.archived&&(!owner||owner===x.owner)),card);
  else if(tab==='log')html+='<p>При редакция се пази предишната версия на данните. При подмяна запазваме и предишния файл.</p>'+join(data.history,x=>'<article>'+h(new Date(x.stamp).toLocaleString('bg-BG'))+' · '+h(x.action)+' · '+h(x.summary)+' '+(x.entity==='sitelab_items'&&x.action==='UPDATE'?btn('restore','Върни версия',x.seq,true):'')+'</article>');
  else if(tab==='stats'){
   html+='<h3>Седмични отчети за сайта</h3><p>Понеделник – неделя, по данни със съгласие. Текущата седмица е непълна.</p>';
@@ -164,7 +164,61 @@ function print(x){
  paper.innerHTML='<img src="../assets/sitelab-brand.svg" width="240" alt="SiteLab"><h1>Оферта № '+h(x.id.slice(0,8).toUpperCase())+'</h1><p>'+date(x.updated_at)+(x.due?' · Валидна до '+date(x.due):'')+'</p><h2>'+h(x.meta.client||clients()[x.owner])+'</h2><h3>'+h(x.title)+'</h3><p>'+h(x.body)+'</p><p>'+h(x.meta.items)+'</p><hr><h2>Общо '+eur(x.amount)+'</h2>';
  paper.querySelector('img').decode().catch(()=>{}).then(()=>window.print())
 }
+async function snapshotKey(pass,salt){
+ const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+function snapshot(restore){
+ const fields='<p>Записи от панела с прикачените файлове, без запитвания, акаунти и кодове за достъп. Пазете паролата отделно.</p>'+
+ (restore?'<label>Копие<input type="file" name="copy" required accept=".slbak"></label>':'')+
+ input('Парола за копието','pass','','password','required minlength="12" autocomplete="new-password"')+
+ (restore?'':input('Повторете паролата','repeat','','password','required minlength="12" autocomplete="new-password"'));
+ dialog(restore?'Отваряне на копие':'Криптирано копие',fields,async f=>{
+  const pass=f.get('pass');
+  if(!restore){
+   if(pass!==f.get('repeat'))throw Error('Паролите не съвпадат.');
+   const rows=[],source=data;
+   let size=0;
+   for(const x of source.rows){
+    if(source!==data||!token)return;
+    const record={...x};
+    if(x.meta.file)record.attachment=(await call('file',{id:x.id})).content;
+    size+=JSON.stringify(record).length;
+    if(size>40000000)throw Error('Копието е твърде голямо за браузъра.');
+    rows.push(record);
+   }
+   const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+   const bytes=new TextEncoder().encode(JSON.stringify({version:1,rows}));
+   const out=await crypto.subtle.encrypt({name:'AES-GCM',iv},await snapshotKey(pass,salt),bytes);
+   if(source!==data||!token)return;
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([salt,iv,out]));a.download='SiteLab-'+today()+'.slbak';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+   close();notice('Създадено копие на '+rows.length+' записа.');return
+  }
+  const file=f.get('copy');
+  if(file.size>125000000)throw Error('Невалиден размер.');
+  let records;
+  try{
+   const bytes=new Uint8Array(await file.arrayBuffer());
+   const key=await snapshotKey(pass,bytes.slice(0,16));
+   const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(16,28)},key,bytes.slice(28));
+   const doc=JSON.parse(new TextDecoder().decode(clear));
+   if(doc.version!==1||!Array.isArray(doc.rows))throw Error();
+   records=doc.rows.filter(x=>Object.hasOwn(labels,x.kind));
+  }catch{throw Error('Невалидна парола или повредено копие.')}
+  if(!token)return;
+  if(!records.length)throw Error('Няма записи за възстановяване.');
+  dialog('Възстановяване като нов запис','<p>Записът ще е скрит от клиентите и няма да се публикува. Оригиналът се запазва.</p>'+select('Изберете запис','index',Object.fromEntries(records.map((x,i)=>[i,labels[x.kind]+' · '+x.title+' · '+date(x.updated_at)])),0),async choice=>{
+   const saved=records[Number(choice.get('index'))];
+   const item={...saved,id:undefined,owner:clients()[saved.owner]?saved.owner:null,visible:false,published:false,archived:false,meta:{...saved.meta}};
+   if(!item.attachment)delete item.meta.file;
+   if(!confirm('Създаване на отделен запис? Финансовите записи се включват веднага в сумите.'))return;
+   await call('save',{item});close();await refresh();notice('Възстановено като отделен запис.');
+  })
+ });
+ $('edit').querySelector('button').textContent=restore?'Отвори':'Изтегли копие';
+}
 async function action(a,id){
+ if(admin&&['backup','import'].includes(a))return snapshot(a==='import');
  const x=row(id),lead=data.inbox?.find(l=>l.id===id);
  if(a==='cancel')return close();
  if(a==='logout')return empty();
