@@ -1,3 +1,5 @@
+> This file describes the inactive legacy portal only. For the live SiteLab contact form see the root README and sitelab-intake.
+
 # SiteLab backend – pending activation
 
 This is source code, not a deployed backend. Keep studio-config.js enabled:false until all checks pass.

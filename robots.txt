@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /Website/
+Sitemap: https://quarcotm.github.io/Website/sitemap.xml
