@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install playwright==1.53.0 Pillow==11.3.0
-      - run: python -m playwright install --with-deps chromium
+      - run: echo "CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
       - run: npm install --prefix "$RUNNER_TEMP/images" sharp@0.34.3
       - run: NODE_PATH="$RUNNER_TEMP/images/node_modules" node tools/images.cjs
       - name: Links, pricing, layouts and simulated requests
