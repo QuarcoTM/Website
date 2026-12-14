@@ -1,7 +1,7 @@
 "use strict";
 (()=>{
  const $=id=>document.getElementById(id);
- const extras={"lang":{"name":"Допълнителен език","price":15},"booking":{"name":"Система за записване на часове","price":25},"blog":{"name":"Блог или новини","price":15},"logo":{"name":"Изработка на лого","price":10},"business":{"name":"Настройка на Google Business","price":10},"analytics":{"name":"Интеграция с Google Analytics","price":10},"calculator":{"name":"Интерактивен калкулатор","price":15},"admin":{"name":"Административен панел","price":10},"page":{"name":"Допълнителни страници","price":5}};
+ const extras={"lang":{"name":"Допълнителен език","price":15},"booking":{"name":"Система за записване на часове","price":25},"blog":{"name":"Блог или новини","price":15},"logo":{"name":"Изработка на лого","price":10},"business":{"name":"Настройка на Google Business","price":10},"analytics":{"name":"Статистика за посещенията (Google Analytics 4)","price":10},"calculator":{"name":"Интерактивен калкулатор","price":15},"admin":{"name":"Административен панел","price":10},"page":{"name":"Допълнителни страници","price":5}};
  const packs={start:99,business:199,catalog:299};
  const included={start:"Старт включва адаптивен едностраничен сайт, базово SEO и контакти. Административният панел е по избор.",business:"Бизнес включва административен панел за текстове, снимки, услуги и цени.",catalog:"Каталог включва административен панел за продукти, категории, цени и съдържание."};
  const money=n=>new Intl.NumberFormat("bg-BG",{style:"currency",currency:"EUR"}).format(n);
