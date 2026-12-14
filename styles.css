@@ -9,3 +9,11 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}.fields{
 
 /* Use the original local brand artwork on appropriate single backgrounds. */
 .project-brand.market{background:#fff;padding:22px}.project-brand.market img{max-width:170px;max-height:160px;mix-blend-mode:multiply}.project-brand.agency{background:#161616;padding:16px}.project-brand.agency img{max-width:188px;max-height:188px;object-fit:contain}.project-brand.gift{background:#fff}.project-brand.gift img{max-width:250px;max-height:135px}.project-brand img{flex:none;min-width:0;object-fit:contain}@media(max-width:680px){.project-brand.market img{max-height:145px}.project-brand.agency img{max-height:155px;max-width:155px}}
+
+/* Distinct package palettes, with readable text and buttons. */
+.price.package-start{--package-bg:#edf5ff;--package-border:#b8d2f5;--package-ink:#174d94}
+.price.package-business{--package-bg:#f2edff;--package-border:#d3c4f5;--package-ink:#5940ad}
+.price.package-catalog{--package-bg:#eaf6ef;--package-border:#b6dcc5;--package-ink:#226342}
+.price.package-technical{--package-bg:#f1f5f9;--package-border:#cbd5e1;--package-ink:#40546b}
+.price.package-extended{--package-bg:#fff4e5;--package-border:#edd2aa;--package-ink:#865013}
+.price[class*="package-"]{background:var(--package-bg);border:1px solid var(--package-border);box-shadow:none}.price[class*="package-"] h3,.price[class*="package-"] .amount,.price[class*="package-"] .checks li:before{color:var(--package-ink)}.price[class*="package-"] .amount small{color:#53576a}.price[class*="package-"] .btn{color:#fff;background:var(--package-ink);border-color:var(--package-ink)}.price[class*="package-"] .btn:hover{filter:brightness(.88)}
