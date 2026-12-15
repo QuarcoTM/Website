@@ -25,7 +25,10 @@ if(hero){
 const deck=$('.showcase');
 if(deck){
  const items=[...deck.children],n=items.length;
- let pos=0,gesture;
+ let pos=0,gesture,angle=0,target=0,frame=0;
+ const step=2*Math.PI/n;
+ const wrap=v=>((v%n)+n)%n;
+ deck.classList.add('orbital');
  deck.classList.add('carousel');
  deck.setAttribute('role','region');deck.setAttribute('aria-label','Проекти');
  const nav=document.createElement('div'),label=document.createElement('span');
@@ -42,12 +45,31 @@ if(deck){
   else addEventListener('resize',resize,{passive:true});
  }
  items.forEach((a,i)=>{
-  dots.append(button(a.querySelector('h3').textContent,'',()=>move(i-pos)));
-  a.addEventListener('click',e=>{if(i!==pos){e.preventDefault();move(i-pos)}});
+  dots.append(button(a.querySelector('h3').textContent,'',()=>go(i)));
+  a.addEventListener('click',e=>{if(i!==pos){e.preventDefault();go(i)}else if(frame){e.preventDefault()}});
   a.draggable=false;
  });
+ // All cards follow the same continuous orbit. The angle never wraps at the last project.
+ function paint(value){
+  angle=value;
+  const depth=items.map((a,i)=>{
+   const t=i*step-value,c=Math.cos(t),s=Math.sin(t);
+   const scale=.78+.22*c;
+   a.style.transform='translate3d('+54*s+'%,'+(-2*(1-c))+'%,0) scale('+scale+') rotateY('+(-32*s)+'deg)';
+   a.style.filter='brightness('+(.76+.24*c)+')';
+   a.style.opacity=String(Math.max(.12,Math.min(1,1.8+c*1.68)));
+   a.style.pointerEvents=c<-.72?'none':'';
+   return {a,c,i};
+  });
+  depth.sort((a,b)=>a.c-b.c||a.i-b.i).forEach(({a},i)=>a.style.zIndex=String(i+1));
+ }
+ function go(i){
+  let d=wrap(i-pos);if(d>n/2)d-=n;move(d);
+ }
  function move(delta){
-  pos=(pos+delta+n)%n;
+  if(!n)return;
+  target+=delta*step;
+  pos=wrap(pos+delta);
   items.forEach((a,i)=>{
    const d=(i-pos+n)%n;
    a.dataset.slot=['front','right','back','left'][d];
@@ -56,8 +78,18 @@ if(deck){
    dots.children[i].setAttribute('aria-pressed',String(!d))
   });
   const a=items[pos];label.textContent=a.querySelector('h3').textContent+' · '+a.querySelector('p').textContent;
-  if(deck.contains(document.activeElement))a.focus({preventScroll:true})
+  if(deck.contains(document.activeElement))a.focus({preventScroll:true});
+  if(frame){cancelAnimationFrame(frame);frame=0}
+  if(reduce.matches||Math.abs(target-angle)<.00001){paint(target);return}
+  const from=angle,to=target,duration=Math.min(1150,600*Math.max(1,Math.abs(to-from)/step)),start=performance.now();
+  function rotate(now){
+   const t=Math.min(1,(now-start)/duration),ease=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+   paint(from+(to-from)*ease);
+   if(t<1)frame=requestAnimationFrame(rotate);else{frame=0;paint(to)}
+  }
+  frame=requestAnimationFrame(rotate);
  }
+ reduce.addEventListener('change',()=>{if(reduce.matches&&frame){cancelAnimationFrame(frame);frame=0;paint(target)}});
  move(0);
  for(const host of [deck,nav,dots])host.onkeydown=e=>{
   if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}

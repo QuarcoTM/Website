@@ -69,6 +69,18 @@ try:
      assert p.locator(".showcase [data-slot=front] .project-functions").evaluate("""e=>{const r=e.getBoundingClientRect(),d=e.closest('.showcase').getBoundingClientRect();return r.left>=d.left-1&&r.right<=d.right+1}""")
      p.locator(".deck-nav button").last.click()
     assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+   # Check an actual intermediate animation frame, including the wrap from last to first.
+   p.emulate_media(reduced_motion="no-preference")
+   p.goto(base)
+   deck=p.locator(".showcase.carousel.orbital")
+   first=deck.locator("a").first
+   initial=first.evaluate("(e)=>e.style.transform")
+   p.locator(".deck-nav button").first.click()
+   p.wait_for_function("""initial=>{const e=document.querySelector('.showcase.carousel a');return e.style.transform!==initial && Math.abs(new DOMMatrix(getComputedStyle(e).transform).m41)>1}""",arg=initial)
+   p.wait_for_function("""()=>{const e=document.querySelector('.showcase.carousel a:first-child');return Math.abs(new DOMMatrix(getComputedStyle(e).transform).m41)>10}""")
+   p.locator(".deck-nav button").last.click()
+   p.wait_for_function("""initial=>document.querySelector('.showcase.carousel a').dataset.slot==='front'&&Math.abs(new DOMMatrix(getComputedStyle(document.querySelector('.showcase.carousel a')).transform).m41)<.1""",arg=initial)
+   p.emulate_media(reduced_motion="reduce")
    p.goto(base)
    p.locator('[aria-controls="home-pay"]').click()
    assert p.locator("#home-pay").is_visible() and not p.locator("#home-project").is_visible()
