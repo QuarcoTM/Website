@@ -32,8 +32,8 @@ const close=()=>{submit=null;$('modal').close();$('editor').replaceChildren()};
 const reveal=t=>show('<h2>Личен код</h2><p>Запазете го сега. След затваряне няма да се показва отново.</p><textarea id="new-code" aria-label="Код" readonly>'+h(t)+'</textarea>'+btn('copy','Копирай'));
 const empty=()=>{chat.clear();document.dispatchEvent(new Event('portal-clear'));token='';showInactive=false;data=null;owner=stage='';tab='home';close();$('login').reset();$('login').hidden=false;$('space').hidden=true;for(const k of ['view','actions','tabs','print'])$(k).replaceChildren();notice('')};
 async function refresh(){
- const d=await call('list');
- if(!token||d.user.role!==(admin?'admin':'client'))throw Error('403');
+ const session=token,d=await call('list');
+ if(!token||token!==session||d.user.role!==(admin?'admin':'client'))throw Error('403');
  data=d;chat.start(d.user);$('login').hidden=true;$('login').reset();$('space').hidden=false;
  $('actions').innerHTML=btn('sync','Обнови')+btn('rotate','Нов код')+btn('logout','Изход');
  render();document.dispatchEvent(new Event('portal-ready'))

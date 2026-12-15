@@ -89,7 +89,7 @@ window.createSiteLabChat=({admin,getToken,h,denied})=>{
  }
  function settled(id,messageId){
   const d=drafts.get(id);
-  if(d?.pending?.id===messageId){d.text='';d.file=null;d.pending=null;d.sending=false;d.error='';if(selected===id&&mounted()){$('sl-chat-file').value='';updateComposer()}}
+  if(d?.pending?.id===messageId){d.text='';d.file=null;d.pending=null;d.error='';if(selected===id&&mounted()){$('sl-chat-file').value='';updateComposer()}}
  }
  async function mark(){
   const id=selected,session=epoch,last=rows.at(-1);
@@ -137,7 +137,7 @@ window.createSiteLabChat=({admin,getToken,h,denied})=>{
  function choose(id){
   if(!user||!mounted())return;
   if(!admin)id=user.id;
-  if(selected===id&&loaded){status();syncList();return}
+  if(selected===id){status();syncList();return}
   selected=id;sequence++;rows=[];more=false;loaded=false;olderBusy=false;logKey='';errorText='';
   if($('sl-chat-file'))$('sl-chat-file').value='';
   status();syncList();
@@ -148,7 +148,7 @@ window.createSiteLabChat=({admin,getToken,h,denied})=>{
   try{
    const d=await api('overview');
    if(!user||epoch!==session)return;
-   threads=d.threads||[];listReady=true;overviewError=false;badge();
+   threads=d.threads||[];listReady=true;overviewError=false;if(!selected)errorText='';badge();
    if(mounted()){
     if(admin&&selected&&!threads.some(t=>t.owner===selected))choose('');
     syncList();status()
