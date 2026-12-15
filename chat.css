@@ -1,0 +1,62 @@
+
+/* SiteLab conversations: same design on both panels, a full thread view on small screens. */
+.sl-chat{display:grid;grid-template-columns:minmax(210px,290px) minmax(0,1fr);background:#fff;border:1px solid #d2ded5;border-radius:14px;overflow:hidden;min-height:500px;min-width:0;box-shadow:0 6px 24px #14363808}
+body[data-portal="profil"] .sl-chat{grid-template-columns:1fr}
+.sl-chat [hidden]{display:none!important}
+.sl-chat svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sl-chat-sidebar{display:flex;flex-direction:column;border-right:1px solid #d2ded5;background:#f8f9f5;min-width:0}
+.sl-chat-side-head{padding:17px 14px;border-bottom:1px solid #d2ded5}
+.sl-chat-side-head h2{margin:0 0 8px;font-size:23px}
+.sl-chat-side-head input{margin:0;font-size:14px}
+.sl-chat-list{overflow-y:auto;max-height: min(65dvh,700px);padding:5px 0}
+.sl-chat .sl-thread{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;text-align:left;gap:10px;width:100%;margin:0;padding:13px 10px;border:0;border-bottom:1px solid #e1e8e2;border-radius:0;background:transparent;color:#143638;min-height:78px;font-weight:400}
+.sl-chat .sl-thread:hover,.sl-chat .sl-thread[aria-current="true"]{background:#e8eee7}
+.sl-chat .sl-thread[aria-current="true"]{box-shadow:inset 4px 0 #185e56}
+.sl-avatar{width:40px;height:40px;display:grid;place-items:center;background:#dce7dc;color:#143638;font-weight:750;border-radius:50%;font-size:19px}
+.sl-thread-main,.sl-thread-side{display:flex;flex-direction:column;min-width:0;gap:2px}
+.sl-thread-main>b,.sl-thread-main>small,.sl-thread-preview{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.sl-thread-main>b{font-size:14px}.sl-thread-main>small,.sl-thread-side>small{font-size:11px;color:#546a65}.sl-thread-preview{font-size:13px;color:#546a65}
+.sl-thread-side{align-items:flex-end;align-self:start;gap:6px;max-width:70px}
+.sl-unread,.chat-unread{background:#185e56;color:#fff!important;display:inline-flex!important;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;font-size:11px;font-weight:750;line-height:1;flex:none}
+#tabs button .chat-unread{margin-left:auto;background:#185e56;color:#fff!important}
+.sl-chat-main{display:flex;flex-direction:column;min-width:0;position:relative}
+.sl-chat-empty,.sl-chat-placeholder{display:grid;align-content:center;justify-items:center;flex:1;text-align:center;padding:40px 18px;color:#52666a;min-height:320px}
+.sl-chat-empty svg{width:48px;height:48px;color:#185e56;margin-bottom:12px}
+.sl-chat-empty h2{color:#143638;margin:0 0 8px}.sl-chat-empty p{margin:0}
+.sl-conversation{display:flex;flex-direction:column;position:relative;min-width:0;height:min(70dvh,760px);min-height:450px}
+.sl-chat-top{display:flex;align-items:center;gap:10px;padding:13px 17px;border-bottom:1px solid #d2ded5;min-height:65px;background:#fff}
+.sl-chat-person{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.35}
+.sl-chat-person b{font-size:17px;overflow-wrap:anywhere}.sl-chat-person small{font-size:12px;min-height:0}
+.sl-chat .sl-chat-icon,.sl-chat .sl-chat-back{display:grid;place-items:center;width:42px;min-width:42px;height:42px;min-height:42px;padding:8px;flex:none;border-color:#c8d6cc;border-radius:9px}
+.sl-chat .sl-chat-back{display:none}
+.sl-chat-log{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 18px;background:#f1f5ef;scrollbar-color:#b8c8be transparent;scrollbar-width:thin}
+.sl-chat-placeholder{height:100%;min-height:130px;font-size:14px}
+.sl-message-day{display:flex;align-items:center;justify-content:center;margin:14px 0 12px}
+.sl-message-day span{padding:4px 11px;background:#e1e9e0;color:#46605c;border-radius:14px;font-size:11px;font-weight:650}
+.sl-message{display:flex;margin:6px 0 10px;justify-content:flex-start}
+.sl-message.mine{justify-content:flex-end}
+.sl-message-bubble{border:1px solid #d6e0d7;background:#fff;border-radius:13px 13px 13px 3px;padding:10px 13px;max-width:min(82%,540px);min-width:75px;overflow-wrap:anywhere}
+.sl-message.mine .sl-message-bubble{background:#dceadf;border-color:#b9d1c0;border-radius:13px 13px 3px 13px}
+.sl-message-author{display:block;color:#185e56;font-size:11px;font-weight:750;margin-bottom:4px}
+.sl-message-title{font-size:13px;font-weight:700;margin-bottom:4px}
+.sl-message-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:14px;color:#143638}
+.sl-message-bubble time{display:block;text-align:right;font-size:11px;color:#52666a;margin-top:5px}
+.sl-chat .sl-message-file{display:flex;align-items:center;text-align:left;gap:7px;min-height:40px;width:100%;padding:8px;margin-top:7px;background:#f8f9f5;border:1px solid #b9cbbf;color:#143638;border-radius:7px;font-size:13px;font-weight:600}
+.sl-message-file span{flex:1;overflow-wrap:anywhere;min-width:0}.sl-message-file svg{width:18px;height:18px}
+.sl-chat-composer{margin:0;padding:12px 14px;border-top:1px solid #d2ded5;background:#fff}
+.sl-compose-row{display:flex;align-items:flex-end;gap:8px}
+.sl-compose-row textarea{flex:1;min-height:44px;max-height:160px;resize:vertical;margin:0;line-height:1.45;font-size:15px;padding:10px 12px;min-width:0;field-sizing:content}
+.sl-compose-row>button:last-child{flex:none;min-height:44px;border-radius:9px}
+.sl-attachment{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;padding:6px 9px;border:1px solid #d2ded5;border-radius:8px;margin-bottom:8px;background:#f3f6f1;overflow-wrap:anywhere}
+.sl-attachment button{min-height:32px;padding:4px 10px}
+.sl-send-error,.sl-chat-status,.sl-chat-notice{margin:0;color:#892a28;font-size:13px}
+.sl-send-error:not(:empty),.sl-chat-status:not(:empty){padding:8px 0 0}
+.sl-chat-status:not(:empty){padding:8px 12px;border-top:1px solid #d2ded5}
+.sl-chat-notice{padding:9px 14px;background:#fff4e5;color:#664b18}
+.sl-chat .sl-chat-jump{position:absolute;bottom:115px;right:16px;box-shadow:0 2px 8px #14363818;border-radius:20px;min-height:38px;font-size:12px}
+.sl-older{display:flex;justify-content:center;margin:0 0 8px}.sl-older button{font-size:12px;min-height:36px}
+.sl-chat-blank{padding:16px 12px;color:#52666a;font-size:14px;margin:0}
+.sl-chat button:focus-visible,.sl-chat textarea:focus-visible,.sl-chat input:focus-visible{outline:2px solid #185e56;outline-offset:2px}
+@media(max-width:760px){.sl-chat{grid-template-columns:1fr;min-height:0;border-radius:10px}.sl-chat-sidebar{border-right:0}.sl-chat-list{max-height:70dvh}.sl-chat.has-thread .sl-chat-sidebar{display:none}.sl-chat:not(.has-thread) .sl-chat-main{min-height:0}.sl-chat:not(.has-thread) .sl-chat-empty{display:none}.sl-chat .sl-chat-back{display:grid}.sl-conversation{height: min(68dvh,680px);min-height:340px}.sl-chat-top{padding:10px}.sl-chat-log{padding:10px}.sl-message-bubble{max-width:88%;padding:9px 10px}.sl-chat-composer{padding:9px}.sl-compose-row{gap:6px}.sl-compose-row textarea{font-size:16px;padding:8px;min-height:44px}.sl-compose-row>button:last-child{padding:9px 10px}.sl-chat .sl-chat-icon,.sl-chat .sl-chat-back{width:38px;min-width:38px;height:42px}.sl-chat .sl-thread{padding:14px;min-height:84px}.sl-chat .sl-chat-jump{right:10px;bottom:110px}.sl-chat-person b{font-size:15px}}
+@media(max-width:360px){.sl-compose-row>button:last-child{padding-inline:7px;font-size:12px}.sl-chat .sl-chat-icon{width:34px;min-width:34px}}
+@media print{.sl-chat{display:none!important}}
