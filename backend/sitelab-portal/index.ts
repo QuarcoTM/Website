@@ -149,6 +149,11 @@ Deno.serve(async req=>{
    const [file]=await db('sitelab_items?id=eq.'+p.id+'&select=attachment,title,meta'+(admin?'':'&archived=eq.false&owner=eq.'+uid+'&visible=eq.true&kind=not.in.('+privateKinds.join(',')+')'))
    return file?.attachment?reply({content:file.attachment,label:file.meta.file||file.title}):deny()
   }
+  if(act==='feedback'&&uuid(p.id)){
+   if(admin||!Number.isInteger(p.rating)||p.rating<1||p.rating>5||typeof p.comment!=='string'||p.comment.length>3000)return bad()
+   const ok=await db('rpc/sitelab_client_feedback',{actor:uid,target:p.id,rating:p.rating,comment:p.comment})
+   return ok?reply({ok:true}):deny()
+  }
   if(act==='decide'&&uuid(p.id)){
    if(admin||typeof p.version!=='string'||p.version.length>64||!Number.isFinite(Date.parse(p.version))||!['accept','approve','revision','complete'].includes(p.decision))return bad()
    const result=await db('rpc/sitelab_client_decide',{actor:uid,target:p.id,version_stamp:p.version,decision:p.decision,explanation:txt(p.explanation,3000)})

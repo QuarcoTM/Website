@@ -4,11 +4,11 @@ const $=id=>document.getElementById(id),admin=document.body.dataset.portal==='ad
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=v=>Number(v||0).toLocaleString('bg-BG',{style:'currency',currency:'EUR'}),today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Sofia'});
 const date=d=>d?new Date(d).toLocaleDateString('bg-BG',{timeZone:'Europe/Sofia'}):'';
-const labels={project:'Проект',task:'Задача',preview:'Визия',approval:'Решение за визия',note:'Коментар',change:'Промяна',ticket:'Заявка за помощ',message:'Съобщение',document:'Файл',order:'Допълнителна услуга',offer:'Оферта',contract:'Договор',invoice:'Фактура',payment:'Плащане',expense:'Разход',time:'Отчетени часове',subscription:'Абонамент',domain:'Домейн',hosting:'Хостинг',stats:'Статистика на сайта',work:'Портфолио',service:'Услуга',article:'Статия',review:'Отзив',prices:'Ценоразпис'};
+const labels={project:'Проект',task:'Задача',preview:'Визия',approval:'Решение за визия',note:'Коментар',change:'Промяна',ticket:'Заявка за помощ',message:'Съобщение',document:'Файл',order:'Допълнителна услуга',offer:'Оферта',contract:'Договор',invoice:'Фактура',payment:'Плащане',expense:'Разход',time:'Отчетени часове',subscription:'Абонамент',domain:'Домейн',hosting:'Хостинг',stats:'Статистика на сайта',feedback:'Клиентска оценка',work:'Портфолио',service:'Услуга',article:'Статия',review:'Отзив',prices:'Ценоразпис'};
 const states={new:'Ново',active:'Активно',design:'Дизайн',build:'Изработка',check:'За преглед',revision:'За корекция',approved:'Одобрено',done:'Завършено',advance:'Аванс',paid:'Платено',due:'За плащане',closed:'Приключено'};
 const pipeline={new:'Нови',qualified:'Обработват се',offer:'С оферта',won:'Спечелени',lost:'Загубени'};
 const cms=['work','article','service','review','prices'],privateOnly=['time','expense',...cms];
-const groups={projects:['Проекти','project','task','preview','approval','note','stats'],chat:['Чат','message'],requests:['Заявки и промени','ticket','order','change'],docs:['Документи','document','offer','contract','invoice'],finance:['Финанси','payment','expense','time'],plans:['Поддръжка','subscription','domain','hosting'],cms:['Съдържание',...cms]};
+const groups={projects:['Проекти','project','task','preview','approval','note','stats','feedback'],chat:['Чат','message'],requests:['Заявки и промени','ticket','order','change'],docs:['Документи','document','offer','contract','invoice'],finance:['Финанси','payment','expense','time'],plans:['Поддръжка','subscription','domain','hosting'],cms:['Съдържание',...cms]};
 const tabs={home:'Обзор',...(admin?{leads:'Запитвания',clients:'Клиенти'}:{}),...Object.fromEntries(Object.entries(groups).filter(([k])=>admin||k!=='cms').map(([k,v])=>[k,v[0]])),calendar:'Календар',...(admin?{stats:'Анализи',log:'История',archive:'Архив'}:{})};
 const make=['ticket','document','message','order','note'];
 const btn=(a,t,id='',light=false)=>'<button type="button" data-do="'+a+'" data-id="'+h(id)+'" class="'+(light?'light':'')+'">'+h(t)+'</button>';
@@ -52,6 +52,7 @@ function card(x){
  const m=x.meta,k=x.kind,a=admin;
  const responses=data.rows.filter(y=>y.meta.ref===x.id&&!y.archived);
  const actionable=!['closed','done','approved','paid','revision'].includes(x.state);
+ const feedback=responses.find(y=>y.kind==='feedback');
  const validOffer=k==='offer'&&actionable&&(!x.due||x.due>=today());
  return '<article><div class="meta">'+h([labels[k],clients()[x.owner],m.project,states[x.state]||x.state,x.due?'Срок '+date(x.due):date(x.created_at),a&&x.visible?'Видимо за клиента':'',x.published?'Публикувано':''].filter(Boolean).join(' · '))+'</div><h3>'+h(x.title)+'</h3>'+(m.category&&m.category!=='monthly-auto'?'<p>'+h(SL.labels[m.category]||({'materials':'Материали','extended':'Разширена поддръжка','tech':'Техническа поддръжка'}[m.category]||m.category))+'</p>':'')+
  (k==='subscription'&&m.expires?'<p>Платено до '+date(m.expires)+(m.report_enabled==='yes'?' · Месечен отчет':'')+'</p>':'')+
@@ -63,12 +64,14 @@ function card(x){
  '<div class="row">'+(m.file?btn('file','Изтегли '+m.file,x.id,true):'')+
  (k==='preview'&&m.file?btn('shot','Виж и коментирай',x.id):'')+
  (k==='preview'&&!a&&actionable?btn('approve','Одобри',x.id)+btn('revision','Искам промяна',x.id,true):'')+
+ (k==='feedback'?'<p aria-label="Оценка">'+h(m.rating)+' / 5</p>':'')+
+ (k==='project'&&['approved','done'].includes(x.state)&&!a?btn('feedback',feedback?'Промени оценката':'Оцени проекта',x.id,true):'')+
  (k==='project'&&x.state==='check'&&!a?btn('approveSite','Одобри готовия сайт',x.id):'')+
  (validOffer&&!a?btn('acceptOffer','Приеми офертата',x.id):'')+
  (k==='task'&&m.category==='materials'&&!a&&actionable?btn('completeMaterials','Материалите са изпратени',x.id):'')+
  (k==='offer'&&a?btn('pdf','Изтегли PDF',x.id)+btn('print','Печат',x.id,true):'')+
  (['ticket','message'].includes(k)?btn('reply','Отговор',x.id):'')+
- (a?(m.category==='monthly-auto'?'':btn('edit','Редактирай',x.id,true))+btn('archive',x.archived?'Възстанови':'Архивирай',x.id,true):'')+'</div></article>'
+ (a?(m.category==='monthly-auto'||k==='feedback'?'':btn('edit','Редактирай',x.id,true))+btn('archive',x.archived?'Възстанови':'Архивирай',x.id,true):'')+'</div></article>'
 }
 const desk=admin?window.createDesk({h,btn,eur,labels,states,pipeline,today,date,sum}):null;
 function leads(){
@@ -127,7 +130,7 @@ function render(){
   const kinds=groups[tab].slice(1);
   if(tab==='finance')html+=finance(rows);
   if(tab==='plans')html+=plan(rows)+(!admin?btn('add','Заяви услуга','order'):'');
-  html+='<div class="bar">'+kinds.filter(k=>admin||make.includes(k)).map(k=>btn('add','+ '+labels[k],k)).join('')+'</div>'+join(rows.filter(x=>kinds.includes(x.kind)),card);
+  html+='<div class="bar">'+kinds.filter(k=>k!=='feedback'&&(admin||make.includes(k))).map(k=>btn('add','+ '+labels[k],k)).join('')+'</div>'+join(rows.filter(x=>kinds.includes(x.kind)),card);
   if(admin&&tab==='requests'){const internal=rows.filter(x=>x.kind==='message'&&!x.visible);if(internal.length)html+='<h3>Вътрешни съобщения</h3>'+join(internal,card)}
  }
  $('view').innerHTML=html;
@@ -345,6 +348,12 @@ async function action(a,id){
   const [prefix,raw]=file.content.split(','),type=prefix.slice(5,-7);
   const link=document.createElement('a');link.download=file.label.replace(/[^\p{L}\p{N}_. -]/gu,'_').replace(/\.[^.]*$/,'')+'.'+type.split('/')[1];
   link.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(raw),c=>c.charCodeAt(0))],{type}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);return
+ }
+ if(!admin&&a==='feedback'&&x){
+  const old=data.rows.find(y=>y.kind==='feedback'&&y.meta.ref===id&&!y.archived);
+  dialog('Оценка на проекта','<p>Оценката остава в клиентския панел. Не я публикуваме автоматично.</p>'+select('Оценка','rating',{'5':'5 – Отлично','4':'4 – Много добре','3':'3 – Добре','2':'2 – Незадоволително','1':'1 – Лошо'},String(old?.meta.rating||5))+area('Коментар (по избор)','comment',old?.body||'','maxlength="3000"'),async f=>{
+   await call('feedback',{id,rating:Number(f.get('rating')),comment:f.get('comment')});close();await refresh();notice('Оценката е записана.')
+  });return
  }
  if(!admin&&['approve','approveSite','revision','acceptOffer','completeMaterials'].includes(a)&&x){
   const decision={approve:'approve',approveSite:'approve',revision:'revision',acceptOffer:'accept',completeMaterials:'complete'}[a];

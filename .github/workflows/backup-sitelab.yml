@@ -31,7 +31,7 @@ jobs:
           umask 077
           dest="$(mktemp "$RUNNER_TEMP/sitelab-XXXXXX.dump.age")"
           trap 'rm -f -- "$dest"' EXIT
-          docker run --rm -e SITELAB_DB_URL postgres:17-alpine sh -c 'pg_dump --dbname="$SITELAB_DB_URL" --format=custom --no-owner --no-acl --table=public.sitelab_*' | age -r "$SITELAB_BACKUP_RECIPIENT" -o "$dest"
+          docker run --rm -e SITELAB_DB_URL postgres:17-alpine sh -c 'pg_dump --dbname="$SITELAB_DB_URL" --format=custom --no-owner --no-acl --table=public.sitelab_*' | age -r "$SITELAB_BACKUP_RECIPIENT" > "$dest"
           test -s "$dest"
           filename="sitelab-$(date -u +%Y%m%dT%H%M%SZ).dump.age"
           if [ -n "$SITELAB_BACKUP_ENDPOINT" ]; then

@@ -176,7 +176,7 @@ if(by('site-config')){
  form.addEventListener('input',update);form.addEventListener('change',()=>{update();count('change');if(!optionRecorded&&permitted()){optionRecorded=true;count('config_options')}});
  document.addEventListener('click',e=>{const el=e.target.closest('#cfg-request,.mobile-total a');if(el&&by('cfg-request').hasAttribute('href')&&!continueRecorded&&permitted()){continueRecorded=true;count('config_continue')}});
  window.addEventListener('pageshow',update);update();count('start');
- const discard=document.createElement('button');discard.type='button';discard.className='quiet';discard.textContent='Изчисти конфигурацията';
- discard.onclick=()=>{save('config',null,true);save('brand',null);location.replace(link('konfigurator/?paket=start'))};form.append(discard);
+ const discard=by('discard-config')||document.createElement('button');discard.type='button';discard.className='quiet';discard.textContent='Изчисти конфигурацията';
+ discard.onclick=()=>{save('config',null,true);save('brand',null);location.replace(link('konfigurator/?paket=start'))};if(!discard.isConnected)form.append(discard);
 }
 })();

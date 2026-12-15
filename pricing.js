@@ -30,6 +30,7 @@ window.SL=(()=>{
   $('remove-logo').onclick=()=>{sessionStorage.removeItem('sitelab:brand');$('remove-logo').hidden=true;$('ownlogo').value='';$('brand-info').textContent='';form.dispatchEvent(new Event('input'))};
   for(const input of form.querySelectorAll('[name=extra]')){
    const k=input.value;
+   if(input.closest('label').nextElementSibling?.classList.contains('feature-hint'))continue;
    input.closest('label').insertAdjacentHTML('afterend','<details class="feature-hint"><summary>Как работи?</summary><p>'+demos[k]+'</p><div>'+sample[k]+'</div></details>');
   }
  }

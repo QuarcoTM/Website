@@ -11,13 +11,13 @@
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=3">
 <meta property="og:site_name" content="SiteLab">
 <link rel="stylesheet" href="../styles.css?v=41">
-<script src="../pricing.js?v=48" defer></script>
+<script src="../pricing.js?v=53" defer></script>
 <script src="../script.js?v=48" defer>
 </script>
 <script src="../features.js?v=49" defer>
 </script>
 <link rel="stylesheet" href="../studio.css?v=42">
-<script src="../studio.js?v=52" defer>
+<script src="../studio.js?v=53" defer>
 </script>
 <link rel="canonical" href="https://quarcotm.github.io/Website/konfigurator/">
 <meta property="og:url" content="https://quarcotm.github.io/Website/konfigurator/">
@@ -98,22 +98,22 @@
 <strong>От 299 €</strong>
 </label>
 </div>
-<p id="cfg-included" class="fine" aria-live="polite">Старт включва адаптивен едностраничен сайт, базово SEO и контакти.</p>
+<p id="cfg-included" class="fine" aria-live="polite">Старт включва една страница с базово SEO и контакти без форма за запитване. Административният панел е по избор.</p>
 </fieldset>
 <fieldset>
 <legend>Допълнения</legend>
 <p class="config-help">Всички допълнения са по избор.</p>
-<label class="extra-option" id="cfg-admin-option">
+<div id="cfg-admin-option"><label class="extra-option">
 <input id="cfg-admin" type="checkbox" name="extra" value="admin">
 <span>Административен панел</span>
 <strong>+10 €</strong>
-</label>
+</label><details class="feature-hint"><summary>Как работи?</summary><p>Редактирате снимки, текстове и цени през панел.</p><div>Услуги / Редактирай / Запази</div></details></div>
 <div id="cfg-pages-option" hidden>
 <label class="extra-option">
 <input id="cfg-pages" type="checkbox" name="extra" value="page" disabled>
 <span>Добави страница</span>
 <strong>+5 €/бр.</strong>
-</label>
+</label><details class="feature-hint"><summary>Как работи?</summary><p>Например самостоятелна страница за екипа.</p><div>Начало / Екип / Контакт</div></details>
 <div id="cfg-pages-details" class="config-page-details" hidden>
 <label for="cfg-page-count">Брой допълнителни страници</label>
 <input id="cfg-page-count" type="number" inputmode="numeric" min="1" step="1" value="1" disabled>
@@ -128,38 +128,38 @@
 <input type="checkbox" name="extra" value="lang">
 <span>Допълнителен език</span>
 <strong>+15 €</strong>
-</label>
+</label><details class="feature-hint"><summary>Как работи?</summary><p>Езиково меню за втори език. Преводите се уточняват отделно.</p><div>Начало · Услуги · БГ / EN</div></details>
 <label class="extra-option">
 <input type="checkbox" name="extra" value="booking">
 <span>Система за записване на часове</span>
 <strong>+25 €</strong>
-</label>
+</label><details class="feature-hint"><summary>Как работи?</summary><p>Клиентът избира свободен ден и час за услуга.</p><div>Сряда, 10 юни · 10:00 · 11:30</div></details>
 <label class="extra-option">
 <input type="checkbox" name="extra" value="blog">
 <span>Блог или новини</span>
 <strong>+15 €</strong>
-</label>
+</label><details class="feature-hint"><summary>Как работи?</summary><p>Подреждате новини или полезни статии по дата.</p><div>Новини / Откриваме втори обект</div></details>
 <label class="extra-option">
 <input type="checkbox" name="extra" value="logo">
 <span>Изработка на лого</span>
 <strong>+10 €</strong>
-</label>
+</label><details class="feature-hint"><summary>Как работи?</summary><p>Знак за сайта и профилите на бизнеса.</p><div>◆ Студио</div></details>
 <label class="extra-option">
 <input type="checkbox" name="extra" value="business">
 <span>Настройка на Google Business</span>
 <strong>+10 €</strong>
-</label>
+</label><details class="feature-hint"><summary>Как работи?</summary><p>Профил с работно време и местоположение в Google.</p><div>Студио · Отворено до 18:00 · Маршрут</div></details>
 <label class="extra-option">
 <input type="checkbox" name="extra" value="analytics">
 <span>Статистика за посещенията (Google Analytics 4)</span>
 <strong>+10 €</strong>
-</label>
+</label><details class="feature-hint"><summary>Как работи?</summary><p>Преглед на посещенията и най-търсените страници.</p><div>Днес · 25 посещения · 4 запитвания</div></details>
 <p class="fine" style="margin:0 0 12px">Посещения, популярни страници, източници на трафик и устройства.</p>
 <label class="extra-option">
 <input type="checkbox" name="extra" value="calculator">
 <span>Интерактивен калкулатор</span>
 <strong>+15 €</strong>
-</label>
+</label><details class="feature-hint"><summary>Как работи?</summary><p>Посетителят изчислява ориентировъчна цена по количество.</p><div>3 броя × 10 € = 30 €</div></details>
 </fieldset>
 <details id="preferences">
 <summary>Цветове и лого по желание</summary>
@@ -180,6 +180,7 @@
 <p class="fine">
 <a class="textlink" href="../poddrazhka/">Какво включват пакетите за поддръжка?</a>
 </p>
+<button type="button" class="quiet" id="discard-config">Изчисти конфигурацията</button>
 </form>
 <aside id="summary" class="estimate config-estimate" aria-live="polite">
 <h2 class="flow-summary-heading">Вашата конфигурация</h2>
@@ -195,6 +196,7 @@
 <strong id="cfg-total" class="big">99,00 €</strong>
 <span>Поддръжка месечно</span>
 <strong id="cfg-month">0,00 €</strong>
+<div id="year-estimate">Срок: около 3–5 работни дни след получаване на материалите.</div>
 <a class="btn" id="cfg-request" aria-disabled="true">Продължи към запитване</a>
 <noscript>
 <p>За изчисляване и продължаване е необходимо да включите JavaScript.</p>
