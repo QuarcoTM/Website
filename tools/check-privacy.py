@@ -29,6 +29,9 @@ try:
   p.locator(".consent").wait_for()
   assert not events,"analytics before consent"
   assert p.locator(".consent").evaluate("(e)=>getComputedStyle(e).position")=="fixed"
+  assert p.locator(".consent").evaluate("(e)=>getComputedStyle(e).backgroundColor")=="rgb(16, 28, 32)"
+  assert p.locator(".consent span").evaluate("(e)=>getComputedStyle(e).color")=="rgb(255, 255, 255)"
+  assert "Настройки на бисквитките" in p.locator(".consent").inner_text()
   assert p.locator('.consent [data-stats="no"]').inner_text()=="Само необходими"
   assert p.locator('.consent [data-stats="yes"]').inner_text()=="Приемам всички"
   assert p.evaluate("window.siteLabConsent.get()")=={"necessary":True,"preferences":False,"analytics":False,"marketing":False}

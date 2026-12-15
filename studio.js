@@ -62,7 +62,7 @@ function renderConsent(){
  if(effective()||section==='poveritelnost'){one('.consent')?.remove();return}
  if(one('.consent'))return;
  const box=document.createElement('aside');box.className='consent';box.setAttribute('aria-label','Настройки за бисквитки');
- box.innerHTML='<span>Използваме необходими бисквитки и локални записи. Незадължителните се активират само с вашето съгласие. <a class="textlink">Настройки</a></span><button type="button" data-stats="no">Само необходими</button><button type="button" data-stats="yes">Приемам всички</button>';
+ box.innerHTML='<span>Използваме бисквитки и сходни технологии за функционирането на сайта. Управлявайте съгласието си за аналитични, функционални и рекламни цели. <a class="textlink">Настройки на бисквитките</a></span><button type="button" data-stats="no">Само необходими</button><button type="button" data-stats="yes">Приемам всички</button>';
  box.querySelector('a').href=link('poveritelnost/#cookies');
  box.querySelectorAll('button').forEach(b=>b.onclick=()=>preference(b.dataset.stats));
  document.body.append(box);
