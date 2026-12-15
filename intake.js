@@ -136,6 +136,7 @@
   const signature=JSON.stringify({...data,variant:null,source:null,files:files.map(f=>[f.name,f.lastModified,f.size]),logo:brand.length});let last;try{last=JSON.parse(get(pending))}catch{}
   const same=last?.signature===signature;
   data.id=same?last.id:crypto.randomUUID();data.token=same?last.token:SL.token();save(pending,JSON.stringify({signature,id:data.id,token:data.token}));
+  if(!privacy)count('form_submit');
   button.disabled=true;delivery.textContent='Изпращане…';
   const lock=Array.from(form.elements).filter(el=>!el.disabled);lock.forEach(el=>el.disabled=true);
   try{

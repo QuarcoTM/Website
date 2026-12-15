@@ -21,19 +21,10 @@ Deno.serve(async(req)=>{
   }
   const p=JSON.parse(raw+decoder.decode())
   const {event,page,source,variant}=p
-  if(!['send','view','start','main','recommend','change','form','error','draft','example'].includes(event))return reply(400)
+  if(!['view','start','main','recommend','change','form','error','draft','example','config_options','config_continue','form_submit'].includes(event))return reply(400)
   if(!['home','services','prices','cases','guide','config','contact','demo','article','sector','other'].includes(page))return reply(400)
-  if(event!=='send'||variant!==null){
-   if(!['A','B','none'].includes(variant)||!['direct','facebook','instagram','google','other'].includes(source))return reply(400)
-  }else if(source!==null)return reply(400)
+  if(!['A','B','none'].includes(variant)||!['direct','facebook','instagram','google','other'].includes(source))return reply(400)
   const data:Record<string,unknown>={event,page,variant,source}
-  if(event==='send'){
-   const {id,kind,name,email,phone,package:pack,support,message}=p
-   if(p.website!==''||p.confirm!==true||!valid(id,36)||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(id)||
-    !valid(name,120)||!valid(email,150)||!/^\S+@\S+\.\S+$/.test(email)||typeof phone!=='string'||phone.length>40||
-    !['site','demo'].includes(kind)||!['start','business','catalog','support','other'].includes(pack)||!['0','9.9','19.9'].includes(support)||!valid(message,4500))return reply(400)
-   Object.assign(data,{id,kind,name,email,phone,package:pack,support,message})
-  }
   const key=JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')||'{}').default||Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
   if(!key)return reply(503)
   const ip=req.headers.get('x-forwarded-for')?.split(',')[0].trim()||'unknown'

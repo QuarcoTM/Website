@@ -27,7 +27,7 @@ function attribution(){
  return {page,source,variant:variant||'none'};
 }
 function count(event){
- if(permitted())fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event,...attribution()}),keepalive:true,credentials:'omit'}).catch(()=>{});
+ if(permitted()&&q.get('privacy')!=='1')fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event,...attribution()}),keepalive:true,credentials:'omit'}).catch(()=>{});
 }
 window.siteLab={get,save,api,attribution,count,names,sectorNames};
 function refresh(){
@@ -172,7 +172,9 @@ if(by('site-config')){
   if(by('cfg-request').hasAttribute('href'))save('config',JSON.stringify({time:Date.now(),query:location.search}),true);
  }
  bar.hidden=false;new IntersectionObserver(([entry])=>bar.hidden=entry.isIntersecting).observe(by('summary'));
- form.addEventListener('input',update);form.addEventListener('change',()=>{update();count('change')});
+ let optionRecorded=false,continueRecorded=false;
+ form.addEventListener('input',update);form.addEventListener('change',()=>{update();count('change');if(!optionRecorded&&permitted()){optionRecorded=true;count('config_options')}});
+ document.addEventListener('click',e=>{const el=e.target.closest('#cfg-request,.mobile-total a');if(el&&by('cfg-request').hasAttribute('href')&&!continueRecorded&&permitted()){continueRecorded=true;count('config_continue')}});
  window.addEventListener('pageshow',update);update();count('start');
  const discard=document.createElement('button');discard.type='button';discard.className='quiet';discard.textContent='Изчисти конфигурацията';
  discard.onclick=()=>{save('config',null,true);save('brand',null);location.replace(link('konfigurator/?paket=start'))};form.append(discard);

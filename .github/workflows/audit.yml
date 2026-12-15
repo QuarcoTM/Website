@@ -1,0 +1,48 @@
+name: SiteLab accessibility and speed
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '35 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audits:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: pip install playwright==1.53.0
+      - run: npm install --prefix "$RUNNER_TEMP/audits" axe-core@4.14.1 lighthouse@13.8.0
+      - name: Accessibility audit
+        run: |
+          export CHROME="$(command -v google-chrome)"
+          export AXE_PATH="$RUNNER_TEMP/audits/node_modules/axe-core/axe.min.js"
+          export AUDIT_DIR="$RUNNER_TEMP/reports"
+          python -u tools/check-accessibility.py
+      - name: Lighthouse lab on published site
+        run: |
+          mkdir -p "$RUNNER_TEMP/reports"
+          export CHROME_PATH="$(command -v google-chrome)"
+          for page in home configurator portfolio; do
+            case "$page" in
+              home) path="" ;;
+              configurator) path="konfigurator/" ;;
+              portfolio) path="portfolio/terasata/" ;;
+            esac
+            "$RUNNER_TEMP/audits/node_modules/.bin/lighthouse" "https://quarcotm.github.io/Website/$path" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="$RUNNER_TEMP/reports/$page.json" --chrome-flags="--headless --no-sandbox" --quiet
+          done
+          python tools/lighthouse-summary.py "$RUNNER_TEMP/reports"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-audit
+          path: ${{ runner.temp }}/reports/
+          retention-days: 7
