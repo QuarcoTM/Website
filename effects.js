@@ -74,22 +74,59 @@
  all('#cfg-total,#cfg-base,#cfg-extra,#cfg-month,#quick-price,#quick-month,#cfg-page-subtotal,#build,#supporttotal,#total').forEach(installRoller);
  const stopRolls=()=>{if(rollFrame)cancelAnimationFrame(rollFrame);rollFrame=0;rollers.forEach(r=>r.stop())};
  reduce.addEventListener('change',stopRolls);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopRolls()});
- // Draw the process line one stage at a time even when several stages enter together.
+ // The line reaches the centre of each dot, then holds there before proceeding.
  for(const journey of all('.journey')){
   if(!('IntersectionObserver' in window))continue;
-  const steps=[...journey.children];journey.classList.add('motion-journey');
-  let wanted=-1,done=-1,timer=0,visible=false;
-  const finish=()=>{clearTimeout(timer);timer=0;done=steps.length-1;steps.forEach(s=>s.classList.add('is-reached'));journey.style.setProperty('--journey-progress','1')};
+  const steps=[...journey.children];if(!steps.length)continue;
+  journey.classList.add('motion-journey');
+  let wanted=-1,done=-1,target=-1,timer=0,visible=false,positions=[];
+  function measure(){
+   positions=steps.map(step=>{
+    const dot=getComputedStyle(step,'::before');
+    const height=parseFloat(dot.height)||10;
+    const borders=dot.boxSizing==='border-box'?0:(parseFloat(dot.borderTopWidth)||0)+(parseFloat(dot.borderBottomWidth)||0);
+    return step.offsetTop+(parseFloat(dot.top)||0)+(height+borders)/2;
+   });
+   journey.style.setProperty('--journey-line-height',positions.at(-1)+'px');
+   draw(target);
+  }
+  function draw(i){journey.style.setProperty('--journey-progress',String(i<0?0:positions[i]/positions.at(-1)))}
+  function finish(){clearTimeout(timer);timer=0;done=target=steps.length-1;steps.forEach(s=>s.classList.add('is-reached'));journey.dataset.journeyPhase='complete';draw(target)}
+  function reset(){
+   clearTimeout(timer);timer=0;wanted=done=target=-1;
+   journey.dataset.journeyPhase='idle';
+   steps.forEach(s=>s.classList.remove('is-reached'));draw(-1);
+  }
   function next(){
    if(timer||!visible||done>=wanted)return;
    if(reduce.matches){finish();return}
-   const i=done+1,step=steps[i];
-   const progress=i===steps.length-1?1:Math.min(1,(step.offsetTop+Math.min(22,step.offsetHeight/2))/journey.offsetHeight);
-   journey.style.setProperty('--journey-progress',String(progress));
-   timer=setTimeout(()=>{timer=0;done=i;step.classList.add('is-reached');if(done<wanted)timer=setTimeout(()=>{timer=0;next()},240)},i===0?550:900);
+   target=done+1;
+   const duration=target===0?350:760;
+   journey.style.setProperty('--journey-duration',duration+'ms');
+   journey.dataset.journeyPhase='moving';
+   draw(target);
+   timer=setTimeout(()=>{
+    done=target;steps[done].classList.add('is-reached');
+    journey.dataset.journeyPhase='paused';
+    // Hold the line on the centre of the dot for a full 650 ms.
+    timer=setTimeout(()=>{
+     timer=0;
+     journey.dataset.journeyPhase=done===steps.length-1?'complete':'waiting';
+     next();
+    },650);
+   },duration+34);
   }
-  const io=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting)wanted=Math.max(wanted,steps.indexOf(e.target));next()},{threshold:.2,rootMargin:'0px 0px -8% 0px'});
-  const visibility=new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)next();else if(done<steps.length-1){clearTimeout(timer);timer=0;done=-1;wanted=-1;steps.forEach(s=>s.classList.remove('is-reached'));journey.style.setProperty('--journey-progress','0')}});
+  measure();
+  if('ResizeObserver' in window)new ResizeObserver(measure).observe(journey);
+  else addEventListener('resize',measure,{passive:true});
+  const io=new IntersectionObserver(entries=>{
+   for(const e of entries)if(e.isIntersecting)wanted=Math.max(wanted,steps.indexOf(e.target));
+   next();
+  },{threshold:.2,rootMargin:'0px 0px -8% 0px'});
+  const visibility=new IntersectionObserver(([e])=>{
+   visible=e.isIntersecting;
+   if(visible)next();else if(done<steps.length-1&&!reduce.matches)reset();
+  });
   steps.forEach(s=>io.observe(s));visibility.observe(journey);
   reduce.addEventListener('change',()=>{if(reduce.matches)finish()});
   if(reduce.matches)finish();

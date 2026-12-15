@@ -12,7 +12,7 @@
 .redesign-labels{display:flex;justify-content:space-between;font-size:14px;font-weight:650;color:#143638;margin-top:8px}
 .redesign-demo .fine{margin-top:8px}
 .journey.motion-journey{position:relative}
-.motion-journey:after{content:'';position:absolute;left:-2px;top:0;bottom:0;width:2px;background:#185e56;transform:scaleY(var(--journey-progress,0));transform-origin:top;pointer-events:none}
+.motion-journey:after{content:'';position:absolute;left:-2px;top:0;height:var(--journey-line-height,100%);width:2px;background:#185e56;transform:scaleY(var(--journey-progress,0));transform-origin:top;pointer-events:none}
 .motion-journey>div:before{z-index:1}
 .motion-journey>div.is-reached:before{background:#185e56;box-shadow:0 0 0 3px #ddec9d}
 .motion-journey>div.is-reached h3{color:#185e56}
@@ -30,7 +30,7 @@
  .hero .product-view .laptop{translate:0 var(--laptop-scroll,0px)}
  .hero .product-view .handset{translate:0 var(--phone-scroll,0px)}
  .price.motion-price{transition:translate .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s,border-color .2s}
- .motion-journey:after{transition:transform .9s cubic-bezier(.22,.65,.25,1)}
+ .motion-journey:after{transition:transform var(--journey-duration,760ms) cubic-bezier(.22,.65,.25,1)}
  .motion-journey>div:before{transition:background .3s,box-shadow .3s}
  .motion-journey>div h3{transition:color .3s}
  .btn.motion-magnet{translate:var(--mag-x,0px) var(--mag-y,0px);transition:translate .22s ease-out,background-color .2s,border-color .2s,color .2s,transform .2s}
@@ -60,3 +60,5 @@
 .feature-hint .feature-expand{display:flow-root;padding:0;background:transparent;border-radius:0;font-weight:inherit}
 .feature-hint .feature-expand>p{margin-top:8px;margin-bottom:8px}
 .feature-hint[data-expanding=close] .feature-expand *{animation:none!important}
+
+.motion-journey[data-journey-phase=idle]:after{transition:none!important}

@@ -91,9 +91,20 @@ try:
    assert p.locator(".price.motion-price").count()==3
    p.locator('.product-view').scroll_into_view_if_needed()
    p.wait_for_function("document.querySelector('.product-view').style.getPropertyValue('--laptop-scroll')!==''")
-   p.locator(".journey > div").last.scroll_into_view_if_needed()
-   p.wait_for_function("document.querySelector('.journey').style.getPropertyValue('--journey-progress')==='1'")
-   p.wait_for_function("document.querySelectorAll('.journey > div.is-reached').length===document.querySelectorAll('.journey > div').length")
+   p.locator(".journey").scroll_into_view_if_needed()
+   # Each visible dot is reached in turn and the line holds at its centre.
+   for i in range(3):
+    p.locator(".journey > div").nth(i).scroll_into_view_if_needed()
+    p.wait_for_function("""i=>{const j=document.querySelector('.journey');return j.dataset.journeyPhase==='paused'&&j.querySelectorAll('.is-reached').length===i+1}""",arg=i)
+    assert p.locator(".journey").evaluate("""(j,i)=>{
+     const step=j.children[i],dot=getComputedStyle(step,'::before'),line=getComputedStyle(j,'::after');
+     const centre=step.offsetTop+parseFloat(dot.top)+parseFloat(dot.height)/2;
+     const end=parseFloat(line.height)*new DOMMatrix(line.transform).m22;
+     return Math.abs(centre-end)<1.5
+    }""",i)
+    p.wait_for_timeout(250)
+    assert p.locator(".journey").get_attribute("data-journey-phase")=="paused"
+   p.wait_for_function("document.querySelector('.journey').dataset.journeyPhase==='complete'")
    p.locator('[aria-controls="home-chat"]').click()
    p.wait_for_selector("#home-chat.chat-playing")
    p.wait_for_function("!document.querySelector('#home-chat').classList.contains('chat-playing')")
