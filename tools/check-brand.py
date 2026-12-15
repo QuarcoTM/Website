@@ -98,7 +98,8 @@ try:
     p.wait_for_function("""i=>{const j=document.querySelector('.journey');return j.dataset.journeyPhase==='paused'&&j.querySelectorAll('.is-reached').length===i+1}""",arg=i)
     assert p.locator(".journey").evaluate("""(j,i)=>{
      const step=j.children[i],dot=getComputedStyle(step,'::before'),line=getComputedStyle(j,'::after');
-     const centre=step.offsetTop+parseFloat(dot.top)+parseFloat(dot.height)/2;
+     const borders=dot.boxSizing==='border-box'?0:parseFloat(dot.borderTopWidth)+parseFloat(dot.borderBottomWidth);
+     const centre=step.offsetTop+parseFloat(dot.top)+(parseFloat(dot.height)+borders)/2;
      const end=parseFloat(line.height)*new DOMMatrix(line.transform).m22;
      return Math.abs(centre-end)<1.5
     }""",i)
