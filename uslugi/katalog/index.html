@@ -26,7 +26,9 @@
 <meta property="og:locale" content="bg_BG">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Продуктов каталог", "description": "Изработка на продуктов каталог от 299 € без онлайн плащания.", "url": "https://quarcotm.github.io/Website/uslugi/katalog/", "inLanguage": "bg-BG", "publisher": {"@type": "Organization", "name": "SiteLab", "url": "https://quarcotm.github.io/Website/", "logo": "https://quarcotm.github.io/Website/assets/sitelab-brand.svg"}, "image": "https://quarcotm.github.io/Website/assets/sitelab-share.jpg", "mainEntity": {"@type": "Service", "name": "Продуктов каталог", "provider": {"@type": "Organization", "name": "SiteLab", "url": "https://quarcotm.github.io/Website/", "logo": "https://quarcotm.github.io/Website/assets/sitelab-brand.svg"}, "areaServed": "България"}}</script>
-<link rel="stylesheet" href="../../refine.css?v=41"><script src="../../refine.js?v=41" defer></script></head>
+<link rel="stylesheet" href="../../refine.css?v=41"><script src="../../refine.js?v=41" defer></script><link rel="stylesheet" href="search.css?v=1">
+<script defer src="search.js?v=1"></script>
+</head>
 <body data-section="uslugi/katalog">
 <a class="skip" href="#main">Към съдържанието</a>
 <header>
@@ -87,14 +89,24 @@
 <a class="textlink" href="../../demo-panel/">Демо на админ панел за магазин</a>
 </div>
 </section>
-<section class="wrap section split">
+<section class="wrap section" id="catalog-example">
 <h2>Пример за търсене и филтри</h2>
-<div>
-<a class="example-project" href="../../portfolio/uredi/">
-<picture><source type="image/avif" sizes="(max-width:680px) 96vw, 900px" srcset="../../assets/optimized/uredi-wide-640.avif 640w, ../../assets/optimized/uredi-wide-1200.avif 1200w"><source type="image/webp" sizes="(max-width:680px) 96vw, 900px" srcset="../../assets/optimized/uredi-wide-640.webp 640w, ../../assets/optimized/uredi-wide-1200.webp 1200w"><img src="../../assets/screens/uredi-wide.jpg" width="1360" height="900" alt="Начална страница на Уреди за дома" loading="lazy" decoding="async"></picture>
-<span>Виж проекта „Уреди за дома“</span>
-</a>
-</div>
+<p>Пробвайте с „пералня“ или „Bosch“. Уредите и цените са примерни.</p>
+<form id="appliance-search" role="search" aria-label="Търсене в примерния каталог">
+<label>Търсене<input type="search" name="query" placeholder="Уред или марка" autocomplete="off"></label>
+<label>Категория<select name="group"><option value="">Всички</option><option>Перални</option><option>Хладилници</option><option>Фурни</option></select></label>
+<label>Цена до<select name="limit"><option value="">Без лимит</option><option value="300">300 €</option><option value="400">400 €</option><option value="500">500 €</option></select></label>
+<div class="results-info"><span id="match-count" role="status">Показани уреди: 6 от 6</span><button type="reset">Изчисти</button></div>
+</form>
+<ul id="appliance-list">
+<li data-group="Перални" data-price="389" data-alias="бош"><svg viewBox="0 0 32 36" aria-hidden="true"><rect x="4" y="3" width="24" height="30" rx="3"/><circle cx="16" cy="21" r="8"/><path d="M4 10h24M8 7h3m12 0h1M9 21q4-3 7 0t7 0"/></svg><span>Пералня Bosch<small>8 кг</small></span><strong>389 €</strong></li>
+<li data-group="Хладилници" data-price="549" data-alias="самсунг"><svg viewBox="0 0 32 36" aria-hidden="true"><rect x="4" y="3" width="24" height="30" rx="3"/><path d="M4 22h24M8 10v6m0 10v3"/></svg><span>Хладилник Samsung<small>340 л</small></span><strong>549 €</strong></li>
+<li data-group="Фурни" data-price="269" data-alias="беко"><svg viewBox="0 0 32 36" aria-hidden="true"><rect x="4" y="3" width="24" height="30" rx="3"/><path d="M4 11h24M8 7h1m6 0h2m6 0h1M9 16h14M9 20h14v9H9z"/></svg><span>Фурна Beko<small>72 л</small></span><strong>269 €</strong></li>
+<li data-group="Перални" data-price="289" data-alias="беко"><svg viewBox="0 0 32 36" aria-hidden="true"><rect x="4" y="3" width="24" height="30" rx="3"/><circle cx="16" cy="21" r="8"/><path d="M4 10h24M8 7h3m12 0h1M9 21q4-3 7 0t7 0"/></svg><span>Пералня Beko<small>7 кг</small></span><strong>289 €</strong></li>
+<li data-group="Хладилници" data-price="479" data-alias="бош"><svg viewBox="0 0 32 36" aria-hidden="true"><rect x="4" y="3" width="24" height="30" rx="3"/><path d="M4 22h24M8 10v6m0 10v3"/></svg><span>Хладилник Bosch<small>310 л</small></span><strong>479 €</strong></li>
+<li data-group="Фурни" data-price="359" data-alias="електролукс"><svg viewBox="0 0 32 36" aria-hidden="true"><rect x="4" y="3" width="24" height="30" rx="3"/><path d="M4 11h24M8 7h1m6 0h2m6 0h1M9 16h14M9 20h14v9H9z"/></svg><span>Фурна Electrolux<small>65 л</small></span><strong>359 €</strong></li>
+</ul>
+<a class="textlink" href="../../portfolio/uredi/">Виж проекта „Уреди за дома“</a>
 </section>
 </main>
 <footer>
