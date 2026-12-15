@@ -69,7 +69,7 @@
    if(valid&&validExternal){
     // Dynamic delivery window is shown in the summary.
     SL.annual(request.parentElement,p,packs[base]+add,support,ids,base,qty);
-    const params=new URLSearchParams({paket:base,support,extras:ids.join(",")});if(pageSelected)params.set("pages",String(qty));context(params);try{history.replaceState(history.state,"",location.pathname+"?"+params.toString());}catch{}params.set("configured","1");request.href="../kontakti/?"+params;request.removeAttribute("aria-disabled");}
+    const params=new URLSearchParams({paket:base,support,extras:ids.join(",")});if(pageSelected)params.set("pages",String(qty));context(params);try{history.replaceState(history.state,"",location.pathname+"?"+params.toString());}catch{}params.set("configured","1");request.href="../zapitvane/?"+params;request.removeAttribute("aria-disabled");}
    else{$("year-estimate")?.remove();request.removeAttribute("href");request.setAttribute("aria-disabled","true");}
   };
   config.addEventListener("input",calc);config.addEventListener("change",calc);config.addEventListener("submit",e=>e.preventDefault());

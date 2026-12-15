@@ -138,7 +138,7 @@ if(by('match')){
   const why={start:'Една страница за представяне, услуги и контакти.',business:'Отделни страници, форма и включен административен панел.',catalog:'Категории, филтри, управление и въвеждане на 20 продукта.'}[pack];
   rec.innerHTML=goal==='shop'?'<h2>Индивидуална оферта</h2><p>Кошницата, доставката и онлайн плащанията изискват отделна оценка.</p><a class="btn">Поискай оферта</a>':'<h2>'+title+'</h2><p>'+why+'</p><p>'+extras.map(k=>SL.labels[k]+' +'+SL.r[k]+' €').join('<br>')+'</p><strong>От '+price+' €</strong><p>'+(support==='0'?'Без абонамент':'Разширена поддръжка '+money(SL.r.extended)+'/месец')+'</p><a class="btn">Виж конфигурацията</a>';
   if(goal==='shop')params.set('service','shop');
-  rec.querySelector('a').href=link((goal==='shop'?'kontakti/':'konfigurator/')+'?'+params);
+  rec.querySelector('a').href=link((goal==='shop'?'zapitvane/':'konfigurator/')+'?'+params);
   rec.querySelector('a').onclick=()=>count('recommend');
  }
  by('sector').onchange=()=>{

@@ -3,8 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Запитване за сайт или поддръжка | SiteLab</title>
-<meta name="description" content="Опишете проекта си, поискайте индивидуална оферта или заявете примерна визия за началната страница.">
+<script>
+{
+ const params=new URLSearchParams(location.search);
+ if(['paket','service','vid','configured','project','bransh','extras','support'].some(key=>params.has(key))){
+  location.replace('../zapitvane/'+location.search+location.hash);
+ }
+}
+</script>
+<style>
+#contact-info{min-height:48vh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+#contact-info h1{margin:0 0 32px}
+#contact-info p{margin:0 0 6px;color:var(--muted)}
+#contact-info strong{font-size:clamp(20px,4vw,44px);color:var(--accent);font-weight:650;letter-spacing:-.025em;line-height:1.3;overflow-wrap:anywhere;max-width:100%}
+</style>
+<title>Контакти | SiteLab</title>
+<meta name="description" content="Контакти на SiteLab.">
 <meta name="theme-color" content="#143638">
 <link rel="icon" href="../assets/favicon-32.png?v=3" sizes="32x32" type="image/png">
 <link rel="icon" href="../assets/favicon.svg?v=3" type="image/svg+xml">
@@ -14,22 +28,20 @@
 <script src="../pricing.js?v=41" defer></script>
 <script src="../script.js?v=41" defer>
 </script>
-<script src="../features.js?v=41" defer>
-</script>
+
 <link rel="stylesheet" href="../studio.css?v=41">
 <script src="../studio.js?v=41" defer>
 </script>
-<script src="../intake.js?v=41" defer>
-</script>
+
 <link rel="canonical" href="https://quarcotm.github.io/Website/kontakti/">
 <meta property="og:url" content="https://quarcotm.github.io/Website/kontakti/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Запитване за сайт или поддръжка | SiteLab">
-<meta property="og:description" content="Опишете проекта си, поискайте индивидуална оферта или заявете примерна визия за началната страница.">
+<meta property="og:title" content="Контакти | SiteLab">
+<meta property="og:description" content="Контакти на SiteLab.">
 <meta property="og:image" content="https://quarcotm.github.io/Website/assets/sitelab-share.jpg">
 <meta property="og:locale" content="bg_BG">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Запитване за сайт или поддръжка", "description": "Опишете проекта си, поискайте индивидуална оферта или заявете примерна визия за началната страница.", "url": "https://quarcotm.github.io/Website/kontakti/", "inLanguage": "bg-BG", "publisher": {"@type": "Organization", "name": "SiteLab", "url": "https://quarcotm.github.io/Website/", "logo": "https://quarcotm.github.io/Website/assets/sitelab-brand.svg"}, "image": "https://quarcotm.github.io/Website/assets/sitelab-share.jpg"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ContactPage", "name": "Контакти", "description": "Контакти на SiteLab.", "url": "https://quarcotm.github.io/Website/kontakti/", "inLanguage": "bg-BG", "publisher": {"@type": "Organization", "name": "SiteLab", "url": "https://quarcotm.github.io/Website/", "logo": "https://quarcotm.github.io/Website/assets/sitelab-brand.svg"}, "image": "https://quarcotm.github.io/Website/assets/sitelab-share.jpg"}</script>
 <link rel="stylesheet" href="../refine.css?v=41"><script src="../refine.js?v=41" defer></script></head>
 <body data-section="kontakti">
 <a class="skip" href="#main">Към съдържанието</a>
@@ -49,124 +61,15 @@
 <a href="../portfolio/" >Проекти</a>
 <a href="../ceni/" >Цени</a>
 <a href="../za-nas/" >За нас</a>
-<a class="btn small" href="../kontakti/">Запитване</a>
+<a class="btn small" href="../zapitvane/">Запитване</a>
 </nav>
 </div>
 </header>
 <main id="main" tabindex="-1">
-<section class="intro">
-<div class="wrap">
-<h1>Запитване за сайт</h1>
-<p id="request-intro">Изберете пакет и опишете какво ви е необходимо.</p>
-</div>
-</section>
-<div id="configured-steps" class="wrap request-step-wrap" hidden>
-<ol class="request-steps" aria-label="Стъпки за запитване">
-<li>
-<span>1</span> Конфигурация на сайта</li>
-<li aria-current="step">
-<span>2</span> Запитване и контакти</li>
-</ol>
-</div>
-<section class="wrap section calc request-flow">
-<form id="request" class="fields">
-<noscript>За подготовка на запитване е необходимо да включите JavaScript.</noscript>
-<div class="notice">Тестова версия с работеща форма. Изпратените запитвания се записват в SiteLab.</div>
-<section id="request-config-summary" class="request-config-summary" hidden aria-labelledby="request-config-heading">
-<div class="request-config-top">
-<h2 id="request-config-heading">Избрана конфигурация</h2>
-<a id="request-config-edit" class="textlink" href="../konfigurator/">Промени</a>
-</div>
-<p id="request-config-package">
-</p>
-<ul id="request-config-items" class="flow-items">
-</ul>
-<div class="request-config-totals">
-<div>
-<span>Изработка (ориентировъчно)</span>
-<strong id="request-config-total">
-</strong>
-</div>
-<div>
-<span>Поддръжка месечно</span>
-<strong id="request-config-month">
-</strong>
-</div>
-</div>
-<p>Домейнът и хостингът се заплащат отделно.</p>
-</section>
-<div id="request-config-text" hidden>
-</div>
-<div id="request-kind-field">
-<label for="request-kind">Вид запитване</label>
-<select id="request-kind">
-<option value="site">Нов сайт</option><option value="logo">Лого</option><option value="redesign">Редизайн</option><option value="support">Поддръжка</option><option value="shop">Онлайн магазин</option>
-<option value="demo">Безплатна предварителна визия</option>
-</select>
-</div>
-<label for="name">Име / Фирма *</label>
-<input id="name" autocomplete="organization" required maxlength="120">
-<label for="email">Имейл *</label>
-<input id="email" autocomplete="email" type="email" required maxlength="150">
-<label for="tel">Телефон</label>
-<input id="tel" autocomplete="tel" type="tel" maxlength="40">
-<div id="request-package-fields">
-<label for="chosen">Пакет *</label>
-<select id="chosen" required>
-<option value="">Изберете</option>
-<option value="start">Старт — 99 €</option>
-<option value="business">Бизнес — от 199 €</option>
-<option value="catalog">Каталог — от 299 €</option>
-<option value="support">Поддръжка на съществуващ сайт</option>
-<option value="other">Друго / не съм решил</option>
-</select>
-<label for="support">Поддръжка</label>
-<select id="support">
-<option value="0">Без абонамент</option>
-<option value="9.9">Техническа поддръжка – 9,90 €/месец</option>
-<option value="19.9">Разширена поддръжка – 19,90 €/месец</option>
-</select>
-<p class="fine">
-<a class="textlink" href="../poddrazhka/">Какво включват пакетите за поддръжка?</a>
-</p>
-<p>
-<a id="request-config-link" class="textlink" href="../konfigurator/">Избери допълнителни функционалности</a>
-</p>
-</div>
-<div id="brief"></div><label for="message">Каква услуга ви е необходима? *</label>
-<textarea id="message" rows="5" required maxlength="3000">
-</textarea>
-<p class="fine">При изпращане записваме данните за отговор на запитването. <a href="../poveritelnost/">Поверителност</a>.</p>
-<label for="uploads">Лого, снимки или задание</label><input id="uploads" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf"><small>До 3 файла, общо до 3 MB. JPG, PNG, WebP или PDF.</small><div id="files-list"></div><div id="shield"></div><div class="decoy" aria-hidden="true">
-<label>Оставете празно<input id="website" tabindex="-1" autocomplete="off">
-</label>
-</div>
-<label class="inline-label">
-<input id="confirm" type="checkbox" required> Запознах се с информацията за поверителност.</label>
-<button class="btn" type="submit" disabled>Изпрати запитване</button>
-<p id="delivery" role="status" tabindex="-1">
-</p>
-<div class="actions">
-<button type="button" class="btn outline" id="preview">Преглед на черновата</button>
-<button type="button" class="quiet" id="clear-draft">Изчисти данните</button>
-</div>
-<div id="result" hidden>
-<label for="draft">Вашето запитване</label>
-<textarea id="draft" readonly rows="9">
-</textarea>
-<div class="actions">
-<button type="button" class="btn outline" id="copy">Копирай</button>
-<button type="button" class="btn outline" id="download">Изтегли</button>
-</div>
-<p id="status" role="status">
-</p>
-</div>
-</form>
-<aside class="estimate">
-<h2>Как протича поръчката</h2>
-<p>1. Уточняваме функционалностите.<br>2. Потвърждаваме цена и срок.<br>3. Започваме след договор и аванс.</p>
-<a class="textlink" href="../konfigurator/">Конфигуратор на сайта</a>
-</aside>
+<section class="wrap section" id="contact-info">
+<h1>Контакти</h1>
+<p>Примерен имейл</p>
+<strong>sitelab@example.com</strong>
 </section>
 </main>
 <footer>
@@ -190,7 +93,6 @@
 <div>
 <h3>За клиенти</h3><a href="../profil/">Клиентски панел</a><a href="../status/">Проследи запитване</a>
 <a href="../polezno/">Полезно</a>
-<a href="../kyustendil/">Сайтове в Кюстендил</a>
 <a href="../faq/">Въпроси и отговори</a>
 <a href="../kontakti/">Контакти</a>
 <a href="../poveritelnost/">Поверителност</a>
