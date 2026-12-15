@@ -100,7 +100,8 @@ main .showcase.carousel:has(.project-functions),body[data-section=home] main .sh
 .carousel a .project-functions{display:block;position:static;width:auto;height:auto;white-space:normal;overflow:visible;clip-path:none;pointer-events:none}
 
 /* An unbroken circular path, calculated from one shared angle in motion.js. */
-.carousel.orbital a{transition:none!important;will-change:transform,opacity}
+.carousel.orbital a{transition:none!important}
+.carousel.orbital.orbit-moving a{will-change:transform,opacity}
 
 @media(prefers-reduced-motion:no-preference){
  .bezel{transform-origin:center;backface-visibility:hidden}

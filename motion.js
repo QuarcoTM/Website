@@ -80,16 +80,19 @@ if(deck){
   const a=items[pos];label.textContent=a.querySelector('h3').textContent+' · '+a.querySelector('p').textContent;
   if(deck.contains(document.activeElement))a.focus({preventScroll:true});
   if(frame){cancelAnimationFrame(frame);frame=0}
-  if(reduce.matches||Math.abs(target-angle)<.00001){paint(target);return}
+  if(reduce.matches||document.hidden||Math.abs(target-angle)<.00001){paint(target);deck.classList.remove('orbit-moving');return}
+  deck.classList.add('orbit-moving');
   const from=angle,to=target,duration=Math.min(1150,600*Math.max(1,Math.abs(to-from)/step)),start=performance.now();
   function rotate(now){
    const t=Math.min(1,(now-start)/duration),ease=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
    paint(from+(to-from)*ease);
-   if(t<1)frame=requestAnimationFrame(rotate);else{frame=0;paint(to)}
+   if(t<1)frame=requestAnimationFrame(rotate);else{frame=0;deck.classList.remove('orbit-moving')}
   }
   frame=requestAnimationFrame(rotate);
  }
- reduce.addEventListener('change',()=>{if(reduce.matches&&frame){cancelAnimationFrame(frame);frame=0;paint(target)}});
+ const finishOrbit=()=>{if(frame){cancelAnimationFrame(frame);frame=0;paint(target)}deck.classList.remove('orbit-moving')};
+ reduce.addEventListener('change',()=>{if(reduce.matches)finishOrbit()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)finishOrbit()});
  move(0);
  for(const host of [deck,nav,dots])host.onkeydown=e=>{
   if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}
