@@ -14,8 +14,8 @@
    heading.textContent='Проследяване на запитване';
    host.replaceChildren(create('h2',invalid?'Връзката е невалидна':'Отворете личната връзка за проследяване'));
    host.append(create('p','Ще я намерите на страницата за потвърждение, която се отваря веднага след изпращане на запитването. За проследяване не е нужен клиентски профил.'));
-   const contact=create('a','Свържете се със SiteLab','textlink');contact.href='../kontakti/?service=support';
-   host.append(create('p','Ако сте изгубили връзката, посочете във формата за контакт същия имейл, с който изпратихте запитването.'),contact);
+   const contact=create('a','Поискай връзка за проследяване','btn');contact.href='../dostap/?type=link';
+   host.append(create('p','Ако сте изгубили връзката, поискайте помощ с имейла от запитването.'),contact);
   }
   if(!/^[a-f0-9]{64}$/.test(key||''))help(Boolean(token));
   else{

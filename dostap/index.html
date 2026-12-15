@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Помощ с достъпа | SiteLab</title>
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../portal.css?v=41">
+<style>
+main{max-width:620px;margin:0 auto;padding:24px 18px 48px}
+h1{font-size:clamp(28px,4vw,36px);line-height:1.15}
+form{background:white;border:1px solid #d2dcd4;border-radius:14px;padding:clamp(14px,4vw,28px)}
+label:first-child{margin-top:0}
+p{color:#415e5f}
+button{width:100%;margin-top:8px}
+a{color:#165c54;font-weight:600;text-underline-offset:3px}
+.check{display:flex;align-items:flex-start;gap:8px;font-size:15px;font-weight:400}
+.check input{flex:none;margin:2px 0}
+#feedback{margin-top:14px}
+#return{display:inline-block;margin-top:20px}
+</style>
+<script src="../pricing.js?v=41" defer></script>
+<script defer src="help.js?v=1"></script>
+</head>
+<body>
+<header><a href="../"><img src="../assets/sitelab-brand-dark.svg" width="190" alt="SiteLab – Начало"></a></header>
+<main>
+<h1>Помощ с достъпа</h1>
+<noscript>Включете JavaScript, за да изпратите заявка за помощ.</noscript>
+<form id="help" method="post">
+<label>Какво ви е необходимо?
+<select id="reason">
+<option value="code">Нов код за достъп</option>
+<option value="link">Връзка за проследяване</option>
+</select></label>
+<p id="guide"></p>
+<label>Име или фирма<input id="client" required maxlength="120" autocomplete="name" pattern=".*\S.*"></label>
+<label><span id="email-label">Имейл</span><input id="email" type="email" required maxlength="150" autocomplete="email"></label>
+<label hidden style="display:none">Оставете празно<input id="website" autocomplete="off" tabindex="-1"></label>
+<label class="check"><input id="agree" type="checkbox" required><span>Запознах се с <a href="../poveritelnost/" target="_blank" rel="noopener">информацията за поверителност</a>.</span></label>
+<div id="shield"></div>
+<button id="send" disabled>Изпрати заявка за помощ</button>
+</form>
+<p id="feedback" role="status" tabindex="-1"></p>
+<a id="return" href="../profil/">Към клиентския панел</a>
+</main></body></html>
