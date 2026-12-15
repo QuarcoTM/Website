@@ -95,9 +95,9 @@
   for(const id of ['support','chosen','request-kind'])$(id).addEventListener('change',bind);
   bind();
  }
- const message=()=>[privacy?'ИСКАНЕ ЗА ЛИЧНИ ДАННИ (GDPR)':'',context,!privacy&&$('subject').value.trim()?prompt[scope]+': '+$('subject').value.trim():'',$('request-config-text').textContent.trim(),$('message').value.trim()].filter(Boolean).join('\n\n');
+ const message=()=>[privacy?'ИСКАНЕ ЗА ЛИЧНИ ДАННИ (GDPR)':'',privacy?'':context,!privacy&&$('subject').value.trim()?prompt[scope]+': '+$('subject').value.trim():'',privacy?'':$('request-config-text').textContent.trim(),$('message').value.trim()].filter(Boolean).join('\n\n');
  function currentText(){
-  return [scope==='demo'?'Заявка за предварителна визия':'Запитване до SiteLab · '+label('request-kind'),'Име / Фирма: '+$('name').value.trim(),'Имейл: '+$('email').value.trim(),'Телефон: '+$('tel').value.trim(),...(plain?[]:['Пакет: '+label('chosen')]),...(!plain||scope==='support'?['Поддръжка: '+label('support')]:[]),message()].join('\n')
+  return [privacy?'Искане за лични данни':scope==='demo'?'Заявка за предварителна визия':'Запитване до SiteLab · '+label('request-kind'),'Име / Фирма: '+$('name').value.trim(),'Имейл: '+$('email').value.trim(),'Телефон: '+$('tel').value.trim(),...(plain||privacy?[]:['Пакет: '+label('chosen')]),...(!privacy&&(!plain||scope==='support')?['Поддръжка: '+label('support')]:[]),message()].join('\n')
  }
  const persist=()=>{
   const data=fields();save(key,JSON.stringify(data));

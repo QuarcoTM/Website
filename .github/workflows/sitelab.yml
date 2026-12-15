@@ -21,6 +21,10 @@ jobs:
       - run: echo "CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
       - run: npm install --prefix "$RUNNER_TEMP/images" sharp@0.34.3
       - run: NODE_PATH="$RUNNER_TEMP/images/node_modules" node tools/images.cjs
+      - name: SEO and privacy regressions
+        run: |
+          python tools/check-seo.py
+          python tools/check-privacy.py
       - name: Links, pricing, layouts and simulated requests
         run: |
           set -o pipefail
