@@ -37,6 +37,11 @@ async function sent(row:unknown,owner:string){
  if(runtime?.waitUntil)runtime.waitUntil(work);else await work
  return reply({row})
 }
+async function guard(req:Request,scope:string,actor?:string){
+ const ip=req.headers.get('x-forwarded-for')?.split(',')[0].trim()||'unknown'
+ const fingerprint=await hash(key+'|sitelab-guard|'+scope+'|'+Math.floor(Date.now()/600000)+'|'+(actor||ip))
+ return await db('rpc/sitelab_request_gate',{scope,fingerprint})===true
+}
 Deno.serve(async req=>{
  if(req.headers.get('origin')!==origin)return deny()
  if(req.method==='OPTIONS')return reply({ok:true})
@@ -48,6 +53,7 @@ Deno.serve(async req=>{
   let raw='',n=0;const decoder=new TextDecoder()
   while(true){const {value,done}=await reader.read();if(done)break;n+=value.length;if(n>4400000){await reader.cancel();return reply({},413)}raw+=decoder.decode(value,{stream:true})}
   const p=JSON.parse(raw+decoder.decode())
+  if(!await guard(req,'chat'))return reply({error:'rate_limit'},429)
   if(typeof p.token!=='string')return deny()
   const t=p.token.trim()
   const cond=code(t)?'token_hash=eq.'+await hash('portal:'+t):/^[0-9a-f-]{72}$/.test(t)?'activation_code=eq.'+t:null
@@ -86,6 +92,7 @@ Deno.serve(async req=>{
    return ok?reply({ok:true}):deny()
   }
   if(p.action==='send'){
+   if(!await guard(req,'chat_send',actor.id))return reply({error:'rate_limit'},429)
    if(!client.active||!uuid(p.id)||typeof p.body!=='string'||p.body.length>10000)return bad()
    const body=p.body.trim(),file=p.file
    if(!body&&!file)return bad()

@@ -184,7 +184,7 @@ window.createSiteLabChat=({admin,getToken,h,denied})=>{
    void poll(true)
   }catch(e){
    if(epoch!==session)return;
-   d.error=e.message==='400'||e.message==='413'?'Файлът или съобщението не отговаря на изискванията.':e.message==='403'?'Достъпът е прекратен.':'Изпращането не е потвърдено. Опитайте отново.';
+   d.error=e.message==='429'?'Твърде много съобщения. Опитайте отново след няколко минути.':e.message==='400'||e.message==='413'?'Файлът или съобщението не отговаря на изискванията.':e.message==='403'?'Достъпът е прекратен.':'Изпращането не е потвърдено. Опитайте отново.';
    if(['400','413','403'].includes(e.message))d.pending=null
   }finally{if(epoch===session){d.sending=false;if(alive(id,session))updateComposer()}}
  }

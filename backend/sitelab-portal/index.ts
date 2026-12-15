@@ -67,6 +67,11 @@ async function advance(id:string,actor:string,paid:number|null,total:number|null
  }
  return reply({number,state,message})
 }
+async function guard(req:Request,scope:string,actor?:string){
+ const ip=req.headers.get('x-forwarded-for')?.split(',')[0].trim()||'unknown'
+ const fingerprint=await hash(key+'|sitelab-guard|'+scope+'|'+Math.floor(Date.now()/600000)+'|'+(actor||ip))
+ return await db('rpc/sitelab_request_gate',{scope,fingerprint})===true
+}
 Deno.serve(async req=>{
  if(req.headers.get('origin')!==origin)return deny()
  if(req.method==='OPTIONS')return reply({ok:true})
@@ -79,10 +84,12 @@ Deno.serve(async req=>{
   while(true){const {value,done}=await reader.read();if(done)break;n+=value.length;if(n>4500000){await reader.cancel();return reply({},413)}raw+=decoder.decode(value,{stream:true})}
   const p=JSON.parse(raw+decoder.decode()),act=p.action
   if(act==='content'){
+   if(!await guard(req,'content'))return reply({error:'rate_limit'},429)
    const [rows,opt]=await Promise.all([db('sitelab_items?published=eq.true&archived=eq.false&kind=in.('+cms.join(',')+')&select=id,kind,title,body,meta,updated_at&order=updated_at.desc&limit=200'),settings()])
    return reply({rows,siteKey:opt.turnstile_private&&opt.turnstile_public||''})
   }
   if(act==='status'){
+   if(!await guard(req,'status'))return reply({error:'rate_limit'},429)
    if(!code(p.token))return bad()
    const [s]=await db('sitelab_inquiries?tracking=eq.'+await hash('tracking:'+p.token)+'&select=id,status,created_at')
    return s?reply({status:s.status,reference:s.id.slice(0,12).toUpperCase(),date:s.created_at}):deny()
@@ -107,6 +114,7 @@ Deno.serve(async req=>{
    const outcome=await db('rpc/sitelab_submit',{payload,fingerprint,attachments})
    return outcome==='ok'?reply({ok:true,reference:id.slice(0,12).toUpperCase()}):reply({},outcome==='limit'?429:400)
   }
+  if(!await guard(req,'portal'))return reply({error:'rate_limit'},429)
   if(typeof p.token!=='string')return deny()
   const token=p.token.trim()
   const cond=code(token)?'token_hash=eq.'+await hash('portal:'+token):/^[0-9a-f-]{72}$/.test(token)?'activation_code=eq.'+token:null
