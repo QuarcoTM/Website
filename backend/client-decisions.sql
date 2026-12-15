@@ -11,14 +11,17 @@ begin
  elsif item.kind='preview' and decision in ('approve','revision') then
   new_state:=case when decision='approve' then 'approved' else 'revision' end;
   title_prefix:=case when decision='approve' then 'Одобрена визия · ' else 'Искане за корекция · ' end;
+ elsif item.kind='project' and decision='approve' then
+  new_state:='approved';title_prefix:='Одобрен сайт · ';
  elsif item.kind='task' and item.meta->>'category'='materials' and decision='complete' then
   new_state:='done';title_prefix:='Предадени материали · ';
  else return 'denied';end if;
  if exists(select from public.sitelab_items where owner=actor and author=actor and kind='approval' and not archived
-   and meta->>'ref'=target::text and meta->>'decision'=decision and (meta->>'decision_version')::timestamptz=version_stamp) then return 'ok';end if;
+   and meta->>'ref'=target::text and meta->>'decision'=decision and meta->'decision_version'=to_jsonb(version_stamp)) then return 'ok';end if;
  if version_stamp is null or item.updated_at is distinct from version_stamp then return 'stale';end if;
  if item.state in ('closed','done','approved','paid') then return 'stale';end if;
  if item.kind='preview' and item.state='revision' then return 'stale';end if;
+ if item.kind='project' and item.state<>'check' then return 'stale';end if;
  if item.kind='offer' and (item.state='revision' or item.due is not null and item.due<(now() at time zone 'Europe/Sofia')::date) then return 'stale';end if;
  if decision='revision' and nullif(btrim(coalesce(explanation,'')),'') is null then return 'invalid';end if;
  update public.sitelab_items set state=new_state,updated_at=now() where id=target;

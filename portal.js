@@ -57,10 +57,11 @@ function card(x){
  (x.amount!=null?'<b>'+eur(x.amount)+'</b> ':'')+(x.minutes!=null?x.minutes+' мин.':'')+
  (m.x?' · Точка '+h(m.x)+'% / '+h(m.y)+'%':'')+'<p>'+h(x.body)+'</p><p>'+h(m.items)+'</p>'+
  (/^https:\/\//i.test(m.link||'')?'<a href="'+h(m.link)+'" rel="noopener noreferrer" target="_blank">Отвори връзката</a>':'')+
- (['preview','offer','task'].includes(k)?responses.filter(y=>['approval','note'].includes(y.kind)).map(y=>'<p>'+h(y.title)+' · '+h(y.body)+'</p>').join(''):'')+
+ (['preview','offer','task','project'].includes(k)?responses.filter(y=>['approval','note'].includes(y.kind)).map(y=>'<p>'+h(y.title)+' · '+h(y.body)+'</p>').join(''):'')+
  '<div class="row">'+(m.file?btn('file','Изтегли '+m.file,x.id,true):'')+
  (k==='preview'&&m.file?btn('shot','Виж и коментирай',x.id):'')+
  (k==='preview'&&!a&&actionable?btn('approve','Одобри',x.id)+btn('revision','Искам промяна',x.id,true):'')+
+ (k==='project'&&x.state==='check'&&!a?btn('approveSite','Одобри готовия сайт',x.id):'')+
  (validOffer&&!a?btn('acceptOffer','Приеми офертата',x.id):'')+
  (k==='task'&&m.category==='materials'&&!a&&actionable?btn('completeMaterials','Материалите са изпратени',x.id):'')+
  (k==='offer'&&a?btn('pdf','Изтегли PDF',x.id)+btn('print','Печат',x.id,true):'')+
@@ -337,11 +338,12 @@ async function action(a,id){
   const link=document.createElement('a');link.download=file.label.replace(/[^\p{L}\p{N}_. -]/gu,'_').replace(/\.[^.]*$/,'')+'.'+type.split('/')[1];
   link.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(raw),c=>c.charCodeAt(0))],{type}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);return
  }
- if(!admin&&['approve','revision','acceptOffer','completeMaterials'].includes(a)&&x){
-  const decision={approve:'approve',revision:'revision',acceptOffer:'accept',completeMaterials:'complete'}[a];
-  const title={approve:'Одобряване на визия',revision:'Искане за корекция',acceptOffer:'Приемане на оферта',completeMaterials:'Предадени материали'}[a];
+ if(!admin&&['approve','approveSite','revision','acceptOffer','completeMaterials'].includes(a)&&x){
+  const decision={approve:'approve',approveSite:'approve',revision:'revision',acceptOffer:'accept',completeMaterials:'complete'}[a];
+  const title={approve:'Одобряване на визия',approveSite:'Одобряване на готовия сайт',revision:'Искане за корекция',acceptOffer:'Приемане на оферта',completeMaterials:'Предадени материали'}[a];
   const details='<p><b>'+h(x.title)+'</b>'+(a==='acceptOffer'&&x.amount!=null?' · '+eur(x.amount):'')+'</p>'+
    (a==='acceptOffer'?'<p>Записваме потвърждението ви в историята на проекта. Не се извършва плащане.</p>':'')+
+   (a==='approveSite'?'<p>Потвърдете, че сте прегледали готовия сайт. Решението остава в историята на проекта.</p>':'')+
    (a==='completeMaterials'?'<p>Потвърдете, след като сте изпратили материалите през чата или раздел „Документи“.</p>':'')+
    area(a==='revision'?'Какво да променим?':'Коментар (по избор)','explanation','',a==='revision'?'required maxlength="3000"':'maxlength="3000"');
   dialog(title,details,async f=>{await call('decide',{id,version:x.updated_at,decision,explanation:f.get('explanation')});close();await refresh();notice('Потвърждението е записано.')});
