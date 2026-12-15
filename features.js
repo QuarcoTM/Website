@@ -7,7 +7,7 @@
   for(const k of SL.extras){const id=k==='google'?'business':k;extras[id]={name:SL.labels[k],price:SL.r[k]}}
  }
  prices();window.addEventListener('rates',prices);
- const included={start:"Старт включва адаптивен едностраничен сайт, базово SEO и контакти. Административният панел е по избор.",business:"Бизнес включва административен панел за текстове, снимки, услуги и цени.",catalog:"Каталог включва административен панел за продукти, категории, цени и съдържание."};
+ const included={start:"Старт включва една страница с базово SEO и контакти без форма за запитване. Административният панел е по избор.",business:"Бизнес включва до 5 основни страници, контактна форма и административен панел.",catalog:"Каталог включва до 5 основни страници, административен панел и въвеждане на до 20 продукта. За повече продукти правим индивидуална оферта. Кошницата и онлайн плащанията са отделна услуга."};
  const money=n=>new Intl.NumberFormat("bg-BG",{style:"currency",currency:"EUR"}).format(n);
  const isExtra=(id,base)=>Object.prototype.hasOwnProperty.call(extras,id)&&(id!=="admin"||base==="start")&&(id!=="page"||["business","catalog"].includes(base));
  const pageCount=v=>{const n=Number(v);return Number.isSafeInteger(n)&&n>=1&&n<=Math.floor((Number.MAX_SAFE_INTEGER-1000)/extras.page.price)?n:null;};

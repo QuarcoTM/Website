@@ -10,18 +10,36 @@
  const context=[project?'По пример на „'+project+'“':'',branch?'Бранш: '+branch:'',service||''].filter(Boolean).join(' · ');
  if(context){const hint=document.createElement('p');hint.textContent=context;hint.className='context';form.querySelector('.notice').after(hint)}
  const kind=$('request-kind');
- const scope=params.get('vid')==='demo'?'demo':params.get('paket')==='support'?'support':['logo','redesign','shop','support'].includes(params.get('service'))?params.get('service'):'site';
+ const scope=configured?'site':params.get('vid')==='demo'?'demo':params.get('paket')==='support'?'support':['logo','redesign','shop','support'].includes(params.get('service'))?params.get('service'):'site';
  kind.value=scope;
  const plain=scope!=='site';
+ const copy={
+  logo:['Запитване за лого','Посочете името, цветовете и къде ще използвате логото.'],
+  support:['Поддръжка на сайт','Посочете адреса на сайта и опишете проблема или желаните промени.'],
+  redesign:['Редизайн на сайт','Изпратете адреса на сайта и опишете какво искате да променим.'],
+  shop:['Оферта за онлайн магазин','Опишете продуктите, начина на плащане и доставката. Ще подготвим индивидуална оферта.'],
+  demo:['Безплатна предварителна визия','Опишете бизнеса си и предпочитания стил. Ще подготвим визията до 3 работни дни след получаване на материалите.']
+ };
+ if(plain){
+  document.querySelector('main h1').textContent=copy[scope][0];
+  document.title=copy[scope][0]+' | SiteLab';
+  $('request-intro').textContent=copy[scope][1];
+  const aside=document.querySelector('.request-flow aside');
+  aside.querySelector('h2').textContent='След изпращане';
+  aside.querySelector('p').textContent='Ще видите номер на запитването и лична връзка за проследяване. Запазете я, за да проверите статуса по-късно.';
+  aside.querySelector('a').remove();
+  document.querySelector('[for=uploads]').textContent=scope==='support'?'Снимки на проблема или документи':'Снимки, примери или задание';
+ }
  const prompt={demo:'Бизнес и предпочитан стил',logo:'Име за изписване в логото',redesign:'Адрес на сегашния сайт',support:'Сайт за поддръжка',shop:'Какво ще продавате?',site:'Сфера на дейност'};
  $('brief').innerHTML='<label for="subject">'+prompt[scope]+'</label><input id="subject" maxlength="240">';
  ids.push('subject');
  if(plain){
   $('request-package-fields').hidden=scope!=='support';
+  if(scope==='support')$('chosen').add(new Option('Поддръжка на съществуващ сайт','support'));
   $('chosen').value=scope==='support'?'support':'other';
   $('chosen').hidden=true;document.querySelector('[for=chosen]').hidden=true;
   if(scope!=='support')$('support').value='0';
-  if(scope==='demo')$('request-intro').textContent='Разкажете ни за бизнеса си и какво искате да покажете на началната страница.';
+  if(scope==='support')document.querySelector('[for=support]').textContent='План за поддръжка';
   document.querySelector('[for=message]').textContent={logo:'Цветове и идея за логото',demo:'Какво да включим във визията?',redesign:'Какво искате да променим?',support:'Каква помощ ви е нужна?',shop:'Доставка, плащания и нужни функции'}[scope]+' *';
  }
  kind.addEventListener('change',()=>{
@@ -31,7 +49,8 @@
  const logo=configured&&scope==='site'?SL.logo():'';
  if(logo)$('files-list').innerHTML='<label class="inline-label"><input id="attach-logo" type="checkbox" checked> Приложи логото от конфигуратора</label>';
  const extraIds=configured?(params.get('extras')||'').split(',').filter(k=>SL.extras.includes(k)||k==='business'):[];
- const key='draft-v2-'+scope+'-'+(project||'')+'-'+(branch||'')+(configured?location.search:'');
+ const key='draft-v2-'+scope+'-'+(project||'')+'-'+(branch||'');
+ const previousKey=configured?key+location.search:null;
  const pending='retry-'+key;
  let challenge='';
  window.addEventListener('DOMContentLoaded',()=>SL.ready.then(({siteKey})=>{
@@ -44,8 +63,11 @@
  const fields=()=>Object.fromEntries([...ids,'chosen','support','request-kind'].map(id=>[id,$(id).value]));
  const stored=()=>{try{return JSON.parse(get(key))||{}}catch{return {}}};
  const draft=stored();
+ if(previousKey&&get(previousKey)){
+  try{if(!get(key))Object.assign(draft,JSON.parse(get(previousKey)));save(key,JSON.stringify(draft));save(previousKey,null);save('retry-'+previousKey,null)}catch{}
+ }
  for(const id of ids)if(typeof draft[id]==='string')$(id).value=draft[id];
- if(!configured&&!plain&&!location.search)for(const id of ['chosen','support'])if(draft[id])$(id).value=draft[id];
+ if(!configured&&!plain&&!location.search)for(const id of ['chosen','support'])if(draft[id]&&[...$(id).options].some(o=>o.value===draft[id]))$(id).value=draft[id];
  if(!configured&&$('request-kind').value==='demo'&&!$('chosen').value)$('chosen').value='other';
  if(!configured){
   $('support').dispatchEvent(new Event('change'));
@@ -70,6 +92,7 @@
  };
  form.addEventListener('input',()=>{persist();delivery.textContent='';});
  form.addEventListener('change',persist);
+ for(const id of ['request-config-edit','request-config-link'])$(id).addEventListener('click',persist);
  function clear(){
   for(const id of ids)$(id).value='';
   $('confirm').checked=false;result.hidden=true;$('draft').value='';delivery.textContent='';
@@ -115,5 +138,11 @@
   }finally{lock.forEach(el=>el.disabled=false)}
  });
  form.addEventListener('focusin',()=>count('form'),{once:true});
- window.addEventListener('pageshow',e=>{if(e.persisted&&!get(key)&&!sent)clear()});
+ window.addEventListener('pageshow',e=>{
+  if(!e.persisted||sent)return;
+  if(!get(key)){clear();return}
+  const latest=stored();
+  for(const id of ids)if(typeof latest[id]==='string')$(id).value=latest[id];
+  if(!result.hidden)$('draft').value=currentText();
+ });
 })();

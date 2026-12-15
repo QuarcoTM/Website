@@ -8,7 +8,7 @@ The public form, status links, CMS content and both portals use sitelab-portal. 
 
 In /admin/ use the one-time activation code held in the protected database and rotate it to a personal code. Never store codes in Git. Create client access from Clients, deliver the code privately and revoke it when no longer needed. /profil/ shows client-visible records only. Use History for item version recovery, Archive for archived records and the pre-release Git branch for rollback. Use Archive to export encrypted item snapshots and recover selected records as private copies. Snapshots exclude accounts and the inquiry inbox. Financial copies count toward totals. Keep the passphrase separate. These are not full database backups.
 
-Weekly summaries appear under Анализи. Incoming inquiry alerts run every two minutes while the dashboard is open and visible. No outbound email service is configured. Reviews require permission and a verifiable source. Turnstile loads only when both turnstile_public and turnstile_private are configured in the protected sitelab_options table. Use the GitHub Pages hostname in the Cloudflare widget. Never put the secret in frontend code.
+Weekly summaries appear under Анализи. The admin tab shows the new inquiry count. With browser notifications enabled in the admin header, polling also runs in a background tab while signed in. Browser throttling or suspension can delay notifications. Polling stops on logout. No outbound email service is configured. Reviews require permission and a verifiable source. Turnstile loads only when both turnstile_public and turnstile_private are configured in the protected sitelab_options table. Use the GitHub Pages hostname in the Cloudflare widget. Never put the secret in frontend code.
 
 ## Checks
 

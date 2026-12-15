@@ -118,7 +118,29 @@ with sync_playwright() as pl:
    p.click('#request button[type=submit]');p.wait_for_url('**/polucheno/**')
    assert submissions[0]['token']==submissions[1]['token'] and submissions[0]['id']==submissions[1]['id'] and len(submissions[0]['files'])==1
    assert submissions[0]['kind']=='demo' and submissions[0]['package']=='other'
+   with p.expect_download(timeout=4000) as receipt:
+    p.get_by_text('Изтегли потвърждение',exact=True).click()
+   assert submissions[1]['token'] in Path(receipt.value.path()).read_text()
    p.goto(root+'404.html');assert p.locator('h1').count()==1
+  if width==390:
+   p.goto(root+'zapitvane/')
+   assert not p.locator('#chosen option[value=support]').count()
+   for service,title in [('logo','Запитване за лого'),('shop','Оферта за онлайн магазин'),('support','Поддръжка на сайт'),('redesign','Редизайн на сайт')]:
+    p.goto(root+'zapitvane/?service='+service)
+    assert p.inner_text('h1')==title and 'Изберете пакет' not in p.inner_text('#request-intro')
+    assert not p.is_visible('#chosen')
+   p.goto(root+'konfigurator/?paket=business')
+   p.click('#cfg-request')
+   for field,value in [('name','Fixture'),('email','fixture@example.invalid'),('tel','123'),('subject','Test'),('message','Draft')]:p.fill('#'+field,value)
+   p.click('#request-config-edit')
+   p.check('[name=extra][value=lang]')
+   p.click('#cfg-request')
+   assert [p.input_value('#'+field) for field in ('name','email','tel','subject','message')]==['Fixture','fixture@example.invalid','123','Test','Draft']
+   assert '214,00' in p.inner_text('#request-config-total')
+   p.click('#clear-draft')
+   p.reload()
+   assert not p.input_value('#message')
+   print('Service selection and configuration drafts OK')
   p.close()
  p=b.new_page(viewport={'width':390,'height':844})
  p.on('pageerror',lambda e: errors.append(str(e)))

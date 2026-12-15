@@ -23,15 +23,25 @@
    const copy=create('button','Копирай връзката за проследяване','btn');
    copy.onclick=async()=>{try{await navigator.clipboard.writeText(a.href);copy.textContent='Връзката е копирана'}catch{const t=create('input');t.value=a.href;t.readOnly=true;t.setAttribute('aria-label','Връзка за проследяване');host.append(t);t.select()}};
    const status=create('p','Проверяваме статуса…');host.append(status);
-   function links(){
+   function links(reference){
     if(copy.isConnected)return;
     host.append(create('p','Запазете личната връзка, за да проверите статуса по-късно. Не я споделяйте с други хора.'),copy);
-    if(received){const line=create('p');line.append(a);host.append(line)}
+    if(received){
+     const download=create('button','Изтегли потвърждение','btn outline');
+     download.type='button';
+     download.onclick=()=>{
+      const text=['SiteLab','Получено запитване № '+reference,'Срок за отговор: до 1 работен ден.','Лична връзка за проследяване:',a.href,'Не споделяйте връзката с други хора.'].join('\n');
+      const file=create('a','');file.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));file.download='SiteLab-confirmation.txt';file.click();setTimeout(()=>URL.revokeObjectURL(file.href),2000);
+     };
+     const line=create('p');line.append(a);
+     host.append(document.createTextNode(' '),download,line);
+     host.prepend(create('p','Ще ви отговорим до 1 работен ден. Потвърждението е достъпно тук. Не се изпраща автоматичен имейл.'));
+    }
    }
-   if(receipt?.token===key){status.textContent='Запитване № '+receipt.reference;links()}
+   if(receipt?.token===key){status.textContent='Запитване № '+receipt.reference;links(receipt.reference)}
    SL.call('status',{token:key}).then(s=>{
     status.textContent='Запитване № '+s.reference+' · '+({new:'Получено',qualified:'Обработва се',offer:'Подготвена оферта',won:'Прието',lost:'Приключено'}[s.status]||'В процес на обработка');
-    links()
+    links(s.reference)
    }).catch(err=>{
     if(!copy.isConnected&&['400','403','404'].includes(err.message)){help(true);return}
     if(!copy.isConnected)heading.textContent='Проследяване на запитване';

@@ -28,13 +28,13 @@ const notice=t=>{$('notice').hidden=!t;$('notice').textContent=t};
 const show=html=>{$('editor').innerHTML=html;$('issue').textContent='';if(!$('modal').open)$('modal').showModal()};
 const close=()=>{submit=null;$('modal').close();$('editor').replaceChildren()};
 const reveal=t=>show('<h2>Личен код</h2><p>Запазете го сега. След затваряне няма да се показва отново.</p><textarea id="new-code" aria-label="Код" readonly>'+h(t)+'</textarea>'+btn('copy','Копирай'));
-const empty=()=>{token='';data=null;owner=stage='';tab='home';close();$('login').reset();$('login').hidden=false;$('space').hidden=true;for(const k of ['view','actions','tabs','print'])$(k).replaceChildren();notice('')};
+const empty=()=>{document.dispatchEvent(new Event('portal-clear'));token='';data=null;owner=stage='';tab='home';close();$('login').reset();$('login').hidden=false;$('space').hidden=true;for(const k of ['view','actions','tabs','print'])$(k).replaceChildren();notice('')};
 async function refresh(){
  const d=await call('list');
  if(!token||d.user.role!==(admin?'admin':'client'))throw Error('403');
  data=d;$('login').hidden=true;$('login').reset();$('space').hidden=false;
  $('actions').innerHTML=btn('sync','Обнови')+btn('rotate','Нов код')+btn('logout','Изход');
- render()
+ render();document.dispatchEvent(new Event('portal-ready'))
 }
 function finance(rows){
  const paid=sum(rows,'payment'),agreed=sum(rows,'contract'),cost=sum(rows,'expense'),advance=sum(rows.filter(x=>x.state==='advance'),'payment');
@@ -270,16 +270,63 @@ $('login').onsubmit=e=>{e.preventDefault();token=$('code').value.trim();run(refr
 document.addEventListener('submit',e=>{if(e.target.id!=='edit')return;e.preventDefault();const f=new FormData(e.target);run(()=>submit(f))});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)run(()=>action(b.dataset.do,b.dataset.id))});
 $('close').onclick=close;
-if(admin)setInterval(async()=>{
- if(!token||!data||busy||document.hidden||$('modal').open)return;
- const snapshot=data;
- try{
-  const fresh=await call('list');
-  if(snapshot!==data||busy||$('modal').open)return;
-  const known=new Set(data.inbox.map(x=>x.id));
-  const count=fresh.inbox.filter(x=>!known.has(x.id)).length;
-  if(count){data=fresh;render();notice('Нови запитвания: '+count+'. Вижте „Запитвания“.')}
- }catch(e){if(snapshot===data&&e.message==='403')empty()}
-},120000);
+if(admin){
+ const originalTitle=document.title;
+ const canNotify='Notification' in window&&window.isSecureContext;
+ let watching=false,checking=false,lastAlert=null;
+ function stop(){
+  watching=false;document.title=originalTitle;
+  lastAlert?.close();lastAlert=null;
+ }
+ function indicate(){
+  const count=data?.inbox?.filter(item=>item.status==='new').length||0;
+  document.title=(count?'('+count+') ':'')+originalTitle;
+  if(!canNotify)return;
+  let toggle=$('alert-toggle');
+  if(!toggle){
+   toggle=document.createElement('button');toggle.type='button';toggle.id='alert-toggle';
+   $('actions').append(toggle);
+   toggle.onclick=async()=>{
+    if(watching){
+     stop();indicate();notice('Известията са изключени.');return
+    }
+    const session=token;
+    try{
+     const permission=await Notification.requestPermission();
+     if(!session||session!==token||!data)return;
+     if(permission!=='granted'){notice('Не е дадено разрешение за известия от браузъра.');return}
+     lastAlert=new Notification('SiteLab',{body:'Известията са активни, докато панелът е отворен.',tag:'sitelab-inbox'});
+     watching=true;indicate();notice('Проверяваме за нови запитвания на всеки 2 минути, докато сте в панела.');
+    }catch{notice('Този браузър не поддържа известия от отворен раздел.')}
+   };
+  }
+  toggle.textContent=watching?'Изключи известията':'Включи известията';
+  toggle.setAttribute('aria-pressed',String(watching));
+ }
+ document.addEventListener('portal-ready',indicate);
+ document.addEventListener('portal-clear',stop);
+ async function poll(){
+  if(!token||!data||busy||checking||(!watching&&document.hidden)||$('modal').open)return;
+  const snapshot=data;
+  checking=true;
+  try{
+   const fresh=await call('list');
+   if(snapshot!==data||busy||$('modal').open)return;
+   const known=new Set(data.inbox.map(x=>x.id));
+   const count=fresh.inbox.filter(x=>!known.has(x.id)).length;
+   if(!count)return;
+   data=fresh;render();indicate();notice('Нови запитвания: '+count+'. Вижте „Запитвания“.');
+   if(watching){
+    try{
+     lastAlert=new Notification('SiteLab',{body:'Нови запитвания: '+count,tag:'sitelab-inbox'});
+     lastAlert.onclick=()=>{window.focus();if(data&&!busy&&!$('modal').open){owner=stage='';tab='leads';render()}};
+    }catch{watching=false;indicate()}
+   }
+  }catch(e){if(snapshot===data&&e.message==='403')empty()}
+  finally{checking=false}
+ }
+ setInterval(poll,120000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+}
 window.addEventListener('pagehide',empty);
 })();
