@@ -35,10 +35,10 @@
  .price.motion-price{transition:translate .3s cubic-bezier(.2,.7,.2,1),border-color .2s}
  /* Prepare below-fold content before it enters the viewport. Never fade backwards. */
  html.price-reveal-boot .price:is(.package-start,.package-business,.package-catalog):not([data-price-reveal]),
- .price.motion-price[data-price-reveal=pending]{opacity:0;transform:translate3d(0,34px,0);transition:none!important}
- .price.motion-price[data-price-reveal=playing]{animation:price-fade-up 1200ms cubic-bezier(.24,.62,.35,1) var(--price-delay,0ms) both;will-change:transform,opacity;translate:none!important;transition:none!important}
+ .price.motion-price[data-price-reveal=pending]{opacity:0;transition:none!important}
+ .price.motion-price[data-price-reveal=playing]{animation:price-fade-up 650ms cubic-bezier(.25,.46,.45,.94) var(--price-delay,0ms) both;will-change:transform,opacity;translate:none!important;transition:none!important}
  @keyframes price-fade-up{
-  0%{opacity:0;transform:translate3d(0,34px,0)}
+  0%{opacity:0;transform:translate3d(0,20px,0)}
   100%{opacity:1;transform:translate3d(0,0,0)}
  }
  .motion-journey:after{transition:transform var(--journey-duration,760ms) cubic-bezier(.22,.65,.25,1)}

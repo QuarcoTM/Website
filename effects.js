@@ -42,13 +42,15 @@
   };
   if(!reduce.matches&&'IntersectionObserver' in window&&!document.hidden){
    observer=new IntersectionObserver(entries=>{
-    const incoming=entries.filter(e=>e.isIntersecting&&e.target.dataset.priceReveal==='pending').sort((a,b)=>prices.indexOf(a.target)-prices.indexOf(b.target));
+    const incoming=entries.filter(e=>e.isIntersecting&&e.intersectionRatio>=.1&&e.target.dataset.priceReveal==='pending').sort((a,b)=>prices.indexOf(a.target)-prices.indexOf(b.target));
     incoming.forEach((e,i)=>{
      const p=e.target;observer.unobserve(p);
-     p.style.setProperty('--price-delay',i*220+'ms');
+     // Cards entering together on desktop have only a short stagger; mobile cards reveal individually.
+     p.style.setProperty('--price-delay',i*90+'ms');
      p.dataset.priceReveal='playing';
+     setTimeout(()=>{if(p.dataset.priceReveal==='playing')complete(p)},900+i*90);
     });
-   },{threshold:0,rootMargin:'0px 0px 0px 0px'});
+   },{threshold:.1});
    // At restored scroll positions do not hide cards whose heading is already above the screen.
    const header=$('header')?.getBoundingClientRect().bottom||0;
    const above=prices.map(p=>(p.querySelector('h3')||p).getBoundingClientRect().bottom<header);
