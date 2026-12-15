@@ -38,7 +38,10 @@ Deno.serve(async req=>{
    const [channel]=await db('sitelab_chat_channels?account=eq.'+actor.id+'&select=topic')
    const publicKey=Deno.env.get('SUPABASE_ANON_KEY')||JSON.parse(Deno.env.get('SUPABASE_PUBLISHABLE_KEYS')||'{}').default
    // Only the public API key and this account's private capability are returned.
-   if(!channel?.topic||typeof publicKey!=='string'||publicKey.startsWith('sb_secret_')||publicKey===key)return reply({available:false})
+   if(!channel?.topic||typeof publicKey!=='string'||publicKey===key)return reply({available:false})
+   if(!publicKey.startsWith('sb_publishable_')){
+    try{const role=JSON.parse(atob(publicKey.split('.')[1].replaceAll('-','+').replaceAll('_','/'))).role;if(role!=='anon')return reply({available:false})}catch{return reply({available:false})}
+   }
    return reply({available:true,topic:channel.topic,publicKey})
   }
   if(p.action==='overview')return reply({threads:await db('rpc/sitelab_chat_overview',{actor:actor.id})})

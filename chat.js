@@ -3,6 +3,8 @@ window.createSiteLabChat=({admin,getToken,h,denied})=>{
  const endpoint='https://ufppcglkodrrgsiwcekh.supabase.co/functions/v1/sitelab-chat';
  const $=id=>document.getElementById(id);
  const drafts=new Map(),controllers=new Set(),marked=new Map(),marking=new Set();
+ let pendingWake=false,signalToken='';
+ const signal=window.createChatSignal({authorize:()=>api('signal'),onWake:()=>{pendingWake=true;void poll(true)},onState:connected=>{if(!connected&&user&&!document.hidden)void poll(true)},active:()=>!!user&&!document.hidden});
  const accepted=['image/png','image/jpeg','image/webp','application/pdf'];
  let user=null,epoch=0,threads=[],selected='',root=null,rows=[],more=false,loaded=false,checking=false,sequence=0,olderBusy=false,lastOverview=0,logKey='',errorText='',listReady=false,overviewError=false;
  const time=v=>v?new Date(v).toLocaleTimeString('bg-BG',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Sofia'}):'';
@@ -156,11 +158,14 @@ window.createSiteLabChat=({admin,getToken,h,denied})=>{
   }catch(e){if(!user||epoch!==session)return;overviewError=true;if(e.message==='403'){denied();return}if(mounted()){syncList();if(!selected){errorText='Няма връзка с чата. Ще опитаме отново.';status()}}}
  }
  async function poll(force=false){
-  if(!user||checking||document.hidden)return;
-  if(!force&&!mounted()&&Date.now()-lastOverview<30000)return;
+  if(!user||document.hidden)return;
+  if(checking){if(force)pendingWake=true;return}
+  const interval=signal.connected()?45000:mounted()?4000:30000;
+  if(!force&&!pendingWake&&Date.now()-lastOverview<interval)return;
+  pendingWake=false;
   const session=epoch;checking=true;lastOverview=Date.now();
   try{await overview();if(epoch===session&&mounted()&&selected&&!olderBusy)await newest()}
-  finally{if(epoch===session)checking=false}
+  finally{if(epoch===session){checking=false;if(pendingWake&&!document.hidden){pendingWake=false;void poll(true)}}}
  }
  async function send(){
   if(!selected||!user)return;
@@ -215,11 +220,12 @@ window.createSiteLabChat=({admin,getToken,h,denied})=>{
  }
  function leave(){if(root){sequence++;root=null;rows=[];loaded=false;more=false;olderBusy=false;logKey=''}}
  function clear(){
-  epoch++;sequence++;for(const c of controllers)c.abort();controllers.clear();
+  epoch++;sequence++;user=null;signal.stop();signalToken='';pendingWake=false;for(const c of controllers)c.abort();controllers.clear();
   user=null;root=null;threads=[];selected='';rows=[];more=false;loaded=false;checking=false;olderBusy=false;lastOverview=0;logKey='';errorText='';listReady=false;overviewError=false;drafts.clear();marked.clear();marking.clear();badge()
  }
- function start(account){if(user?.id===account.id){user=account;badge();return}clear();user=account;void poll(true)}
- setInterval(()=>{void poll()},8000);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden){void poll(true);void mark()}});
+ function startSignal(){if(!user||document.hidden)return;const t=getToken();if(t!==signalToken){signalToken=t;signal.start(t)}}
+ function start(account){if(user?.id===account.id){user=account;startSignal();badge();return}clear();user=account;startSignal();void poll(true)}
+ setInterval(()=>{startSignal();void poll()},2000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){signalToken='';signal.stop()}else{startSignal();void poll(true);void mark()}});
  return {mount,mounted,leave,clear,start,badge,choose}
 };
