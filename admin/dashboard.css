@@ -33,7 +33,9 @@ svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;strok
 .bar h2{font-size:clamp(24px,2.2vw,34px);letter-spacing:-.04em;margin:0}
 .bar select,.pane select{margin:0;padding:9px 12px;min-height:44px}
 .quick,.stages,.contacts,.lead-head,.pane-title,.desk-search{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.quick,.stages,.desk-search{margin-bottom:16px}
+.quick,.stages,.desk-search,.client-tabs{margin-bottom:16px}
+button.light[data-do=deleteClient]{color:#932f2b;border-color:#deb5b3}
+button.light[data-do=deleteClient]:hover{background:#fff1f0}
 .metrics,.overview-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
 .overview-grid{grid-template-columns:1fr 1fr}
 .metric,.pane,article,.tile{padding:20px;border:1px solid var(--line);background:white;color:var(--ink);border-radius:14px;text-align:left}

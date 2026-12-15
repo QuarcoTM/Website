@@ -182,6 +182,14 @@ Deno.serve(async req=>{
    const [client]=await db('sitelab_accounts?select=id'+(uuid(p.id)?'&role=eq.client&id=eq.'+p.id:''),data,uuid(p.id)?'PATCH':'POST')
    return client?reply({id:client.id,token:t}):bad()
   }
+  if(act==='deleteClient'&&uuid(p.id)&&p.confirm===true){
+   // Non-cascading foreign keys prevent removal even if a record is linked during confirmation.
+   const url=Deno.env.get('SUPABASE_URL')+'/rest/v1/sitelab_accounts?role=eq.client&id=eq.'+p.id+'&select=id'
+   const removed=await fetch(url,{headers:secret,method:'DELETE'})
+   if(removed.status===409)return reply({error:'linked'},409)
+   if(!removed.ok)throw Error('db')
+   return (await removed.json()).length===1?reply({ok:true}):reply({},409)
+  }
   if(act==='disable'&&uuid(p.id)){
    await db('sitelab_accounts?role=eq.client&id=eq.'+p.id,{active:false,token_hash:null},'PATCH');return reply({ok:true})
   }
