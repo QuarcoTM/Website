@@ -66,9 +66,9 @@ function card(x){
 const desk=admin?window.createDesk({h,btn,eur,labels,states,pipeline,today,date,sum}):null;
 function leads(){
  const list=data.inbox.filter(x=>!owner||x.account===owner);
- const stages={'':'Всички',...pipeline};
- return '<div class="stages">'+Object.entries(stages).map(([k,v])=>'<button type="button" data-do="stage" data-id="'+k+'" aria-pressed="'+(stage===k)+'">'+h(v)+' <b>'+list.filter(x=>!k||x.status===k).length+'</b></button>').join('')+'</div>'+
- join(list.filter(x=>!stage||x.status===stage),x=>desk.leadCard(x,data.files))
+ const stages={'':'Всички',privacy:'Лични данни',...pipeline};
+ return '<div class="stages">'+Object.entries(stages).map(([k,v])=>'<button type="button" data-do="stage" data-id="'+k+'" aria-pressed="'+(stage===k)+'">'+h(v)+' <b>'+list.filter(x=>!k||(k==='privacy'?x.message?.startsWith('ИСКАНЕ ЗА ЛИЧНИ ДАННИ (GDPR)'):x.status===k)).length+'</b></button>').join('')+'</div>'+
+ join(list.filter(x=>!stage||(stage==='privacy'?x.message?.startsWith('ИСКАНЕ ЗА ЛИЧНИ ДАННИ (GDPR)'):x.status===stage)),x=>desk.leadCard(x,data.files))
 }
 function render(){
  const rows=active(),inbox=(data.inbox||[]).filter(x=>!owner||x.account===owner);

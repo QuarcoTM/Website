@@ -19,7 +19,7 @@ window.createDesk=({h,btn,eur,labels,states,pipeline,today,date,sum})=>{
  const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+glyphs[k]+'"/></svg>';
  const services={site:'Нов сайт',support:'Поддръжка',demo:'Предварителна визия',logo:'Лого',redesign:'Редизайн',shop:'Онлайн магазин'};
  const packs={start:'Старт',business:'Бизнес',catalog:'Каталог'};
- const service=x=>x.message?.startsWith('Помощ с достъпа')?'Помощ с достъпа':[services[x.service]||x.service||services[x.kind],packs[x.package]||x.package].filter(Boolean).join(' · ')||'Запитване';
+ const service=x=>x.message?.startsWith('ИСКАНЕ ЗА ЛИЧНИ ДАННИ (GDPR)')?'Искане за лични данни':x.message?.startsWith('Помощ с достъпа')?'Помощ с достъпа':[services[x.service]||x.service||services[x.kind],packs[x.package]||x.package].filter(Boolean).join(' · ')||'Запитване';
  const navGroups=[['Работа',['home','leads','clients','projects','chat','requests','calendar']],['Управление',['docs','finance','plans','cms','stats']],['Система',['log','archive']]];
  const short={home:'Обзор',leads:'Заявки',clients:'Клиенти',projects:'Проекти',chat:'Чат',requests:'Промени',calendar:'Срокове',docs:'Файлове',finance:'Финанси',plans:'Услуги',cms:'Сайт',stats:'Анализи',log:'История',archive:'Архив'};
  const navigation=(tabs,tab,n)=>navGroups.map(([title,keys])=>'<div class="nav-group"><span>'+title+'</span>'+keys.map(k=>'<button type="button" data-do="tab" data-id="'+k+'" title="'+tabs[k]+'" aria-label="'+tabs[k]+'" aria-pressed="'+(tab===k)+'">'+icon(k)+'<span>'+tabs[k]+'</span><small>'+short[k]+'</small>'+(k==='leads'&&n?'<b>'+n+'</b>':'')+'</button>').join('')+'</div>').join('');
@@ -32,7 +32,8 @@ window.createDesk=({h,btn,eur,labels,states,pipeline,today,date,sum})=>{
  const statusName={new:'Ново',qualified:'Обработва се',offer:'С оферта',won:'Спечелено',lost:'Загубено'};
  const badge=x=>state(statusName[x.status]||x.status,h(x.status));
  function leadCard(x,files){
-  const controls=x.advance_eur?
+  const privacy=x.message?.startsWith('ИСКАНЕ ЗА ЛИЧНИ ДАННИ (GDPR)');
+  const controls=privacy?btn('lead','Промени етап',x.id,true):x.advance_eur?
    '<p>Аванс '+h(eur(x.advance_eur))+' · '+(x.welcome_state==='sent'?'Писмото е изпратено':'Няма потвърждение за изпратен имейл')+'</p>'+btn('welcome','Съобщение до клиента',x.id):
    (!x.account?btn('advance','Получен аванс',x.id):'')+btn('lead','Промени етап',x.id,true)+btn('fromlead','Подготви оферта',x.id,true);
   const shortcuts=x.account?'<div class="row">'+btn('open','Досие',x.account)+btn('clientProjects','Проекти',x.account,true)+btn('clientDocs','Документи',x.account,true)+btn('clientFinance','Финанси',x.account,true)+btn('clientChat','Чат',x.account,true)+'</div>':'';

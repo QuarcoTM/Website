@@ -56,6 +56,7 @@ with sync_playwright() as pl:
   p.set_default_timeout(5000)
   p.on('pageerror',lambda e: errors.append((p.url,str(e))))
   p.route('**/*.supabase.co/**',check)
+  p.add_init_script("localStorage.setItem('sitelab:stats-v2', JSON.stringify({value:'no',time:Date.now()}))")
   for url in sorted(pages):
    assert p.goto(root+url).ok
    if p.locator('h1').count()!=1 or not p.title():errors.append((url,'heading/title'))
@@ -145,14 +146,18 @@ with sync_playwright() as pl:
  p=b.new_page(viewport={'width':390,'height':844})
  p.on('pageerror',lambda e: errors.append(str(e)))
  def sample(route):
-  assert route.request.post_data_json['action']=='list'
-  route.fulfill(json=dict(user={'role':'admin'},rows=[dict(id='abc12345',kind='offer',title='Тест',body='Примерен текст за проверка. '*110,meta={},updated_at='2026-12-14',created_at='2026-12-14',amount=99)],inbox=[],clients=[],history=[],files=[],daily=[]))
+  action=route.request.post_data_json['action']
+  if action=='signal':return route.fulfill(json={'available':False})
+  if action=='overview':return route.fulfill(json={'threads':[]})
+  if action=='thread':return route.fulfill(json={'rows':[],'more':False,'active':True})
+  assert action=='list'
+  route.fulfill(json=dict(user={'role':'admin','id':'11111111-1111-4111-8111-111111111111'},rows=[dict(id='abc12345',kind='offer',title='Тест',body='Примерен текст за проверка. '*110,meta={},updated_at='2026-12-14',created_at='2026-12-14',amount=99)],inbox=[],clients=[],history=[],files=[],daily=[]))
  p.route('**/*.supabase.co/**',sample)
  p.goto(root+'admin/')
  p.fill('#code','local-fixture')
  p.click('#login button')
  p.wait_for_selector('#desk-period')
- assert p.locator('#tabs button').count()==13 and p.locator('.metric').count()==4
+ assert p.locator('#tabs button').count()==14 and p.locator('.metric').count()==4
  p.select_option('#desk-period','30')
  assert p.locator('.column').count()==30
  p.click('.metric[data-id=leads]')

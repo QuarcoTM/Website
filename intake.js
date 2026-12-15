@@ -2,7 +2,7 @@
 (()=>{
  const {get,save,api,attribution,count,names,sectorNames}=window.siteLab;
  const form=$('request'),button=form.querySelector('button[type=submit]'),result=$('result'),delivery=$('delivery');
- const params=new URLSearchParams(location.search),privacy=params.get('privacy')==='1',ids=['name','tel','email','message'],configured=!$('request-config-summary').hidden;
+ const params=new URLSearchParams(location.search),privacy=params.get('privacy')==='1',ids=['name','tel','email','message'],configured=!privacy&&!$('request-config-summary').hidden;
  const label=id=>$(id).selectedOptions[0]?.textContent.trim()||'';
  const safe=(obj,key)=>Object.hasOwn(obj,key)?obj[key]:null;
  const project=safe(names,params.get('project')),branch=safe(sectorNames,params.get('bransh'));
@@ -66,8 +66,12 @@
   document.title='Искане за лични данни | SiteLab';
   $('request-intro').textContent='Опишете искането си за достъп, поправка, изтриване или друго право. Не прикачвайте документ за самоличност, освен ако не е поискан по сигурен канал.';
   $('request-package-fields').hidden=true;$('chosen').value='other';$('support').value='0';
-  $('request-kind').closest('label')?.setAttribute('hidden','');$('request-kind').hidden=true;
+  $('request-kind-field').hidden=true;$('request-config-summary').hidden=true;
   $('brief').hidden=true;document.querySelector('[for=message]').textContent='Вашето искане *';
+  document.querySelector('[for=uploads]').textContent='Приложения, ако са необходими';
+  button.textContent='Изпрати искане';
+  form.querySelector('.notice').textContent='Искането ще бъде разгледано по реда на GDPR.';
+  const aside=document.querySelector('.request-flow aside');if(aside){aside.hidden=true;}
   $('request-config-link').hidden=true;
  }
  const stored=()=>{try{return JSON.parse(get(key))||{}}catch{return {}}};
@@ -76,7 +80,7 @@
   try{if(!get(key))Object.assign(draft,JSON.parse(get(previousKey)));save(key,JSON.stringify(draft));save(previousKey,null);save('retry-'+previousKey,null)}catch{}
  }
  for(const id of ids)if(typeof draft[id]==='string')$(id).value=draft[id];
- if(!configured&&!plain&&!location.search)for(const id of ['chosen','support'])if(draft[id]&&[...$(id).options].some(o=>o.value===draft[id]))$(id).value=draft[id];
+ if(!privacy&&!configured&&!plain&&!location.search)for(const id of ['chosen','support'])if(draft[id]&&[...$(id).options].some(o=>o.value===draft[id]))$(id).value=draft[id];
  if(!configured&&$('request-kind').value==='demo'&&!$('chosen').value)$('chosen').value='other';
  if(!configured){
   $('support').dispatchEvent(new Event('change'));
@@ -85,13 +89,13 @@
    const u=new URL(configLink.href);
    if($('request-kind').value==='demo')u.searchParams.set('vid','demo');else u.searchParams.delete('vid');
    configLink.href=u.href;
-   configLink.hidden=plain||['support','other'].includes($('chosen').value)&&$('request-kind').value!=='demo';
+   configLink.hidden=privacy||plain||['support','other'].includes($('chosen').value)&&$('request-kind').value!=='demo';
    if($('request-kind').value==='demo'&&!$('chosen').value)$('chosen').value='other';
   }
   for(const id of ['support','chosen','request-kind'])$(id).addEventListener('change',bind);
   bind();
  }
- const message=()=>[privacy?'ИСКАНЕ ЗА ЛИЧНИ ДАННИ (GDPR)':'',context,$('subject').value.trim()?prompt[scope]+': '+$('subject').value.trim():'',$('request-config-text').textContent.trim(),$('message').value.trim()].filter(Boolean).join('\n\n');
+ const message=()=>[privacy?'ИСКАНЕ ЗА ЛИЧНИ ДАННИ (GDPR)':'',context,!privacy&&$('subject').value.trim()?prompt[scope]+': '+$('subject').value.trim():'',$('request-config-text').textContent.trim(),$('message').value.trim()].filter(Boolean).join('\n\n');
  function currentText(){
   return [scope==='demo'?'Заявка за предварителна визия':'Запитване до SiteLab · '+label('request-kind'),'Име / Фирма: '+$('name').value.trim(),'Имейл: '+$('email').value.trim(),'Телефон: '+$('tel').value.trim(),...(plain?[]:['Пакет: '+label('chosen')]),...(!plain||scope==='support'?['Поддръжка: '+label('support')]:[]),message()].join('\n')
  }
@@ -121,7 +125,7 @@
    delivery.textContent='Проверете името, имейла и описанието.';delivery.focus();return
   }
   persist();
-  const data={event:'send',...attribution(),service:scope,extras:extraIds,kind:scope==='demo'?'demo':'site',name:$('name').value.trim(),email:$('email').value.trim(),phone:$('tel').value.trim(),package:$('chosen').value,support:$('support').value,message:message(),website:$('website').value,confirm:$('confirm').checked};
+  const data={event:'send',...attribution(),...(privacy?{source:null,variant:null,page:'contact'}:{}),service:scope,extras:extraIds,kind:scope==='demo'?'demo':'site',name:$('name').value.trim(),email:$('email').value.trim(),phone:$('tel').value.trim(),package:$('chosen').value,support:$('support').value,message:message(),website:$('website').value,confirm:$('confirm').checked};
   const files=Array.from($('uploads').files);
   const brand=$('attach-logo')?.checked?logo:'';
   if(files.length+Number(!!brand)>3||files.reduce((s,f)=>s+f.size,brand.length*.75)>3145728||files.some(f=>!['image/png','image/jpeg','image/webp','application/pdf'].includes(f.type))){

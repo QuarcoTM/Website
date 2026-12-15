@@ -11,9 +11,8 @@ const api='https://ufppcglkodrrgsiwcekh.supabase.co/functions/v1/sitelab-intake'
 const page=({home:'home',uslugi:'services',portfolio:'cases',ceni:'prices',konfigurator:'config',kontakti:'contact',branshove:'sector',pomoshnik:'guide',polezno:'article','demo-zayavka':'demo','demo-panel':'demo'})[section.split('/')[0]]||'other';
 const consentMax=180*86400000;
 function choice(){try{const p=JSON.parse(get('stats-v2',true));return ['yes','no'].includes(p?.value)&&Number.isFinite(p.time)&&p.time<=Date.now()&&Date.now()-p.time<consentMax?p.value:null}catch{return null}}
-const enabled=()=>choice()==='yes';
 let viewed=false,sessionConsent=null;
-const effective=()=>choice()||sessionConsent;
+const effective=()=>choice()||(sessionConsent&&Date.now()-sessionConsent.time<consentMax?sessionConsent.value:null);
 const permitted=()=>effective()==='yes';
 function attribution(){
  if(!permitted())return {source:null,variant:null,page};
@@ -38,7 +37,7 @@ function refresh(){
 function viewOnce(){if(permitted()&&!viewed){viewed=true;count('view')}}
 function preference(v){
  if(!['yes','no'].includes(v))return;
- sessionConsent=v;save('stats-v2',JSON.stringify({value:v,time:Date.now()}),true);save('stats',null,true);
+ const value={value:v,time:Date.now()};save('stats-v2',JSON.stringify(value),true);sessionConsent=choice()?null:value;save('stats',null,true);
  if(v==='no'){save('source',null);save('variant',null)}
  one('.consent')?.remove();refresh();viewOnce();
 }
@@ -55,7 +54,7 @@ if(!effective()){save('source',null);save('variant',null)}
 many('[data-stats]').forEach(b=>b.onclick=()=>preference(b.dataset.stats));
 renderConsent();refresh();viewOnce();
 window.addEventListener('storage',e=>{if(e.key==='sitelab:stats-v2'||e.key===null){sessionConsent=null;if(!permitted()){save('source',null);save('variant',null)}if(effective())one('.consent')?.remove();else renderConsent();refresh();viewOnce()}});
-window.addEventListener('pageshow',()=>{if(!permitted()){save('source',null);save('variant',null)}renderConsent();refresh();viewOnce()});
+window.addEventListener('pageshow',()=>{if(choice())sessionConsent=null;if(!permitted()){save('source',null);save('variant',null)}renderConsent();refresh();viewOnce()});
 one('[data-main-action]')?.addEventListener('click',()=>count('main'));
 const cached=get('config',true);
  if(cached){try{if(Date.now()-JSON.parse(cached).time>=2592000000)save('config',null,true)}catch{save('config',null,true)}}
