@@ -3,25 +3,26 @@
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://ufppcglkodrrgsiwcekh.supabase.co; img-src 'self' data:; form-action 'none'; object-src 'none'">
 <title>Клиентски панел | SiteLab</title><link rel="icon" href="../assets/favicon.svg"><link rel="stylesheet" href="../portal.css?v=41">
-<script src="../pricing.js?v=41" defer></script><script src="../portal.js?v=43" defer></script><link rel="stylesheet" href="client.css?v=1">
+<script src="../pricing.js?v=41" defer></script><script src="../portal.js?v=43" defer></script><link rel="stylesheet" href="client.css?v=2">
 <script src="client.js?v=1" defer></script></head>
 <body data-portal="profil"><header><a href="../"><img src="../assets/sitelab-brand-dark.svg" width="190" alt="SiteLab – Начало"></a><div id="actions"></div></header>
 <main><h1>Клиентски панел</h1><p id="notice" role="status" hidden></p>
 <div class="entry">
 <form id="login">
-<h2>Вход в проекта</h2>
-<p>Въведете личния код, който сте получили от SiteLab за вашия проект.</p>
+<h2>Вход за настоящи клиенти</h2>
+<p>Когато започнем работа по сайта ви, ще получите личен код от SiteLab. С него отваряте своя проект.</p>
 <label for="code">Личен код за достъп</label>
 <div class="field"><input type="password" id="code" autocomplete="current-password" maxlength="80" required><button type="button" id="reveal-code" hidden>Покажи</button></div>
-<button type="submit" id="enter">Вход</button>
-<a href="../kontakti/">Нямам код или съм го изгубил</a>
-<div class="tracking"><h3>Изпратили сте запитване?</h3>
-<p>За статуса му използвайте личната връзка от потвърждението. Не ви е нужен код за вход.</p>
-<a href="../status/">Проследи запитване</a></div>
+<button type="submit" id="enter">Отвори моя проект</button>
+<details class="access-help">
+<summary>Не сте получили кода или сте го изгубили?</summary>
+<p>Във формата за контакт въведете имейла за проекта и името на фирмата или адреса на сайта. Поискайте нов код за достъп.</p>
+<a href="../kontakti/?service=support">Свържете се със SiteLab</a>
+</details>
 </form>
 <section class="sample" aria-label="Примерен проект">
-<h2>Какво ще виждате в панела</h2>
-<p>Следете работата по сайта си, преглеждайте документи и обсъждайте промени с екипа.</p>
+<h2>Разгледайте примерен проект</h2>
+<p>Вижте как да следите етапите на проекта, да обсъждате промени и да преглеждате документи.</p>
 <div class="board">
 <div class="project-name">Фирмен сайт <span>Примерни данни</span></div>
 <div class="switches" role="group" aria-label="Раздели на примерния проект" hidden>

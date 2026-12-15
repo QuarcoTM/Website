@@ -8,18 +8,35 @@
   const host=$('tracking'),token=location.hash.slice(1);
   let receipt;try{receipt=JSON.parse(get('receipt'))}catch{}
   const key=token||receipt?.token;
-  if(!/^[a-f0-9]{64}$/.test(key||''))host.textContent='Отворете личната връзка, която получихте след изпращането.';
+  const received=section==='polucheno';
+  const heading=one('main h1');
+  function help(invalid){
+   heading.textContent='Проследяване на запитване';
+   host.replaceChildren(create('h2',invalid?'Връзката е невалидна':'Отворете личната връзка за проследяване'));
+   host.append(create('p','Ще я намерите на страницата за потвърждение, която се отваря веднага след изпращане на запитването. За проследяване не е нужен клиентски профил.'));
+   const contact=create('a','Свържете се със SiteLab','textlink');contact.href='../kontakti/?service=support';
+   host.append(create('p','Ако сте изгубили връзката, посочете във формата за контакт същия имейл, с който изпратихте запитването.'),contact);
+  }
+  if(!/^[a-f0-9]{64}$/.test(key||''))help(Boolean(token));
   else{
-   const a=create('a','Лична връзка за проследяване','textlink');a.href='../status/#'+key;
-   const copy=create('button','Копирай връзката','btn');
-   copy.onclick=async()=>{try{await navigator.clipboard.writeText(a.href);copy.textContent='Копирано'}catch{const t=create('input');t.value=a.href;t.readOnly=true;t.setAttribute('aria-label','Лична връзка');host.append(t);t.select()}};
-   const status=create('p','Проверка…');host.append(status);
-   function links(){host.append(create('p','Запазете връзката само за себе си.'),a,create('p'),copy)}
+   const a=create('a','Проследи запитването','textlink');a.href='../status/#'+key;
+   const copy=create('button','Копирай връзката за проследяване','btn');
+   copy.onclick=async()=>{try{await navigator.clipboard.writeText(a.href);copy.textContent='Връзката е копирана'}catch{const t=create('input');t.value=a.href;t.readOnly=true;t.setAttribute('aria-label','Връзка за проследяване');host.append(t);t.select()}};
+   const status=create('p','Проверяваме статуса…');host.append(status);
+   function links(){
+    if(copy.isConnected)return;
+    host.append(create('p','Запазете личната връзка, за да проверите статуса по-късно. Не я споделяйте с други хора.'),copy);
+    if(received){const line=create('p');line.append(a);host.append(line)}
+   }
    if(receipt?.token===key){status.textContent='Запитване № '+receipt.reference;links()}
    SL.call('status',{token:key}).then(s=>{
-    status.textContent='Запитване № '+s.reference+' · '+({new:'Получено',qualified:'Обработва се',offer:'Подготвена оферта',won:'Прието',lost:'Приключено'}[s.status]);
-    if(!a.isConnected)links()
-   }).catch(()=>{if(!a.isConnected)status.textContent='Връзката е невалидна или услугата временно е недостъпна.'})
+    status.textContent='Запитване № '+s.reference+' · '+({new:'Получено',qualified:'Обработва се',offer:'Подготвена оферта',won:'Прието',lost:'Приключено'}[s.status]||'В процес на обработка');
+    links()
+   }).catch(err=>{
+    if(!copy.isConnected&&['400','403','404'].includes(err.message)){help(true);return}
+    if(!copy.isConnected)heading.textContent='Проследяване на запитване';
+    status.textContent=(copy.isConnected?'Запитване № '+receipt.reference+' · ':'')+'Не успяхме да проверим статуса. Опитайте отново след малко.';
+   })
   }
  }
  if($('diff')&&window.ResizeObserver)new ResizeObserver(([e])=>document.documentElement.style.setProperty('--header-height',e.target.offsetHeight+'px')).observe(one('header'));

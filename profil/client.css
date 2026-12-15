@@ -11,8 +11,9 @@
 .field input{margin:0;border:none;outline:none}
 #login #reveal-code{flex:none;margin:0;background:transparent;color:#185e56;border:none;font-size:14px}
 #login #enter{display:block;width:100%;margin:16px 0;min-height:48px}
-.tracking{border-top:1px solid #d5ded8;padding-top:20px;margin-top:24px}
-.tracking h3{margin:0 0 8px}
+.access-help{border:0;border-top:1px solid #d5ded8;border-radius:0;margin:20px 0 0;padding:16px 0 0}
+.access-help summary{color:#165c54;font-weight:600;line-height:1.45}
+.access-help p{margin:12px 0}
 .sample{padding-top:10px}
 .board{background:white;border:1px solid #d2dcd4;border-radius:14px;overflow:hidden;margin-top:22px}
 .project-name,.sample li,.switches{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
