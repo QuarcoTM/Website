@@ -66,3 +66,14 @@ revoke all on function public.sitelab_chat_wakeup() from public,anon,authenticat
 grant execute on function public.sitelab_chat_wakeup() to service_role;
 create trigger sitelab_chat_wakeup_item after insert or update or delete on public.sitelab_items
  for each row execute function public.sitelab_chat_wakeup();
+
+-- Final delivery transport: HTTP broadcast after committed insert, not WAL-trigger broadcast.
+drop trigger if exists sitelab_chat_wakeup_item on public.sitelab_items;
+drop function if exists public.sitelab_chat_wakeup();
+create or replace function public.sitelab_chat_recipients(client uuid)
+returns table(topic text) language sql stable security invoker set search_path='' as $$
+ select c.topic from public.sitelab_chat_channels c join public.sitelab_accounts a on a.id=c.account
+ where a.active and (a.role='admin' or (a.role='client' and a.id=client))
+$$;
+revoke all on function public.sitelab_chat_recipients(uuid) from public,anon,authenticated;
+grant execute on function public.sitelab_chat_recipients(uuid) to service_role;

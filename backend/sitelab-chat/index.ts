@@ -17,6 +17,25 @@ async function db(path:string,body?:unknown,prefer='return=representation'){
  if(!r.ok)throw Error('db')
  return await r.json()
 }
+async function wake(owner:string){
+ try{
+  const topics=await db('rpc/sitelab_chat_recipients',{client:owner})
+  if(!topics.length)return
+  const headers:Record<string,string>={apikey:key,'Content-Type':'application/json'}
+  if(key&&!key.startsWith('sb_secret_'))headers.Authorization='Bearer '+key
+  const response=await fetch(Deno.env.get('SUPABASE_URL')+'/realtime/v1/api/broadcast',{
+   method:'POST',headers,signal:AbortSignal.timeout(2500),
+   body:JSON.stringify({messages:topics.map((x:{topic:string})=>({topic:x.topic,event:'changed',payload:{},private:true}))})
+  })
+  if(!response.ok)console.warn('SiteLab realtime wake status',response.status)
+ }catch{console.warn('SiteLab realtime wake unavailable')}
+}
+async function sent(row:unknown,owner:string){
+ const work=wake(owner)
+ const runtime=(globalThis as any).EdgeRuntime
+ if(runtime?.waitUntil)runtime.waitUntil(work);else await work
+ return reply({row})
+}
 Deno.serve(async req=>{
  if(req.headers.get('origin')!==origin)return deny()
  if(req.method==='OPTIONS')return reply({ok:true})
@@ -72,11 +91,11 @@ Deno.serve(async req=>{
    if(file&&(!validFile(file.content)||typeof file.name!=='string'||!file.name.trim()||file.name.length>180))return bad()
    const item={id:p.id,owner,author:actor.id,kind:'message',title:'Съобщение',body,state:'new',visible:true,published:false,meta:file?{file:file.name.trim()}: {},...(file?{attachment:file.content}:{})}
    const [existing]=await db(scope(owner)+'&id=eq.'+p.id+'&author=eq.'+actor.id+'&select='+fields)
-   if(existing)return existing.body===body&&(existing.meta.file||'')===(item.meta.file||'')?reply({row:existing}):reply({},409)
+   if(existing)return existing.body===body&&(existing.meta.file||'')===(item.meta.file||'')?await sent(existing,owner):reply({},409)
    const rows=await db('sitelab_items?on_conflict=id&select='+fields,item,'resolution=ignore-duplicates,return=representation')
-   if(rows.length)return reply({row:rows[0]})
+   if(rows.length)return await sent(rows[0],owner)
    const [saved]=await db(scope(owner)+'&id=eq.'+p.id+'&author=eq.'+actor.id+'&select='+fields)
-   return saved&&saved.body===body&&(saved.meta.file||'')===(item.meta.file||'')?reply({row:saved}):reply({},409)
+   return saved&&saved.body===body&&(saved.meta.file||'')===(item.meta.file||'')?await sent(saved,owner):reply({},409)
   }
   return bad()
  }catch{return reply({error:'request'},500)}
