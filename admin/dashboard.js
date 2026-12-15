@@ -1,5 +1,5 @@
 'use strict';
-window.createDesk=({h,btn,eur,labels,states,pipeline,today,date,sum})=>{
+window.createDesk=({h,btn,eur,labels,states,pipeline,today,date,sum,received})=>{
  const glyphs={
  home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  leads:'M3 5h18v14H3z M3 6l9 7 9-7',
@@ -60,7 +60,7 @@ window.createDesk=({h,btn,eur,labels,states,pipeline,today,date,sum})=>{
   const pending=inbox.filter(x=>x.status==='new').length;
   const late=alerts.filter(x=>x.due<today()).length;
   const tasks=rows.filter(x=>x.kind==='task'&&current(x)).length;
-  const paid=sum(rows,'payment'),agreed=sum(rows,'contract');
+  const paid=received(rows),agreed=sum(rows,'contract');
   const workload=alerts.slice(0,4).map(x=>row('edit',x.id,x.title,clients[x.owner]||labels[x.kind],state(x.due===today()?'Днес':date(x.due),x.due<today()?'overdue':'qualified'))).join('');
   return '<div class="quick">'+btn('add','+ Нов проект','project')+btn('add','Нова оферта','offer',true)+btn('client','Добави клиент','',true)+'</div>'+
    '<div class="metrics">'+metric('leads','Нови запитвания',pending,'Общо '+inbox.length)+metric('projects','Текущи проекти',active.length,'Отворени задачи: '+tasks)+metric('calendar','Срокове до 30 дни',alerts.length,'Просрочени: '+late)+metric('finance','Постъпления',eur(paid),'По договори: '+eur(agreed))+'</div>'+
