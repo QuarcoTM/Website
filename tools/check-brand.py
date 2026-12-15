@@ -82,17 +82,17 @@ try:
    p.wait_for_function("""initial=>document.querySelector('.showcase.carousel a').dataset.slot==='front'&&Math.abs(new DOMMatrix(getComputedStyle(document.querySelector('.showcase.carousel a')).transform).m41)<.1""",arg=initial)
    # Capture browser animation events from document start: a stable-element wait
    # can otherwise miss the entire entrance on an already visible card.
-   p.add_init_script("""()=>{
+   p.add_init_script("""(()=>{
     window.__priceEvents=[];
     document.addEventListener('animationstart',e=>{
      if(e.animationName!=='price-fade-up')return;
      const a=e.target.getAnimations().find(a=>a.animationName===e.animationName);
      window.__priceEvents.push({card:e.target.className,duration:a?.effect.getTiming().duration,frames:a?.effect.getKeyframes()});
     },true);
-   }""")
+   })();""")
    p.goto(base+"ceni/")
    p.evaluate("""()=>document.querySelector('.price.package-start').scrollIntoView({block:'center',behavior:'instant'})""")
-   p.wait_for_function("window.__priceEvents.some(e=>e.card.includes('package-start'))")
+   p.wait_for_function("window.__priceEvents?.some(e=>e.card.includes('package-start'))")
    assert p.evaluate("""()=>{const e=window.__priceEvents.find(e=>e.card.includes('package-start'));return e.duration===650&&Number(e.frames[0].opacity)===0&&Number(e.frames.at(-1).opacity)===1}""")
    p.wait_for_function("document.querySelector('.price.package-start').dataset.priceReveal==='done'")
    assert p.locator(".price.package-start").evaluate("(e)=>getComputedStyle(e).opacity")== "1"

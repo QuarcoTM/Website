@@ -1,0 +1,28 @@
+name: SiteLab full speed sweep
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/check-speed.py'
+      - '.github/workflows/full-speed.yml'
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [mobile, desktop]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.53.0
+      - name: Cold-cache published site timing
+        run: python -u tools/check-speed.py --device ${{ matrix.device }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: speed-${{ matrix.device }}
+          path: speed-${{ matrix.device }}.json
