@@ -53,7 +53,9 @@ function card(x){
  const responses=data.rows.filter(y=>y.meta.ref===x.id&&!y.archived);
  const actionable=!['closed','done','approved','paid','revision'].includes(x.state);
  const validOffer=k==='offer'&&actionable&&(!x.due||x.due>=today());
- return '<article><div class="meta">'+h([labels[k],clients()[x.owner],m.project,states[x.state]||x.state,x.due?'Срок '+date(x.due):date(x.created_at),a&&x.visible?'Видимо за клиента':'',x.published?'Публикувано':''].filter(Boolean).join(' · '))+'</div><h3>'+h(x.title)+'</h3>'+(m.category?'<p>'+h(SL.labels[m.category]||m.category)+'</p>':'')+
+ return '<article><div class="meta">'+h([labels[k],clients()[x.owner],m.project,states[x.state]||x.state,x.due?'Срок '+date(x.due):date(x.created_at),a&&x.visible?'Видимо за клиента':'',x.published?'Публикувано':''].filter(Boolean).join(' · '))+'</div><h3>'+h(x.title)+'</h3>'+(m.category&&m.category!=='monthly-auto'?'<p>'+h(SL.labels[m.category]||({'materials':'Материали','extended':'Разширена поддръжка','tech':'Техническа поддръжка'}[m.category]||m.category))+'</p>':'')+
+ (k==='subscription'&&m.expires?'<p>Платено до '+date(m.expires)+(m.report_enabled==='yes'?' · Месечен отчет':'')+'</p>':'')+
+ (a&&m.category==='monthly-auto'?'<p>'+h(({sent:'Имейл изпратен',failed:'Имейлът не е изпратен',unknown:'Доставката не е потвърдена',pending:'Непотвърдено изпращане'})[m.mail_state]||'Отчет')+'</p>':'')+
  (x.amount!=null?'<b>'+eur(x.amount)+'</b> ':'')+(x.minutes!=null?x.minutes+' мин.':'')+
  (m.x?' · Точка '+h(m.x)+'% / '+h(m.y)+'%':'')+'<p>'+h(x.body)+'</p><p>'+h(m.items)+'</p>'+
  (/^https:\/\//i.test(m.link||'')?'<a href="'+h(m.link)+'" rel="noopener noreferrer" target="_blank">Отвори връзката</a>':'')+
@@ -66,7 +68,7 @@ function card(x){
  (k==='task'&&m.category==='materials'&&!a&&actionable?btn('completeMaterials','Материалите са изпратени',x.id):'')+
  (k==='offer'&&a?btn('pdf','Изтегли PDF',x.id)+btn('print','Печат',x.id,true):'')+
  (['ticket','message'].includes(k)?btn('reply','Отговор',x.id):'')+
- (a?btn('edit','Редактирай',x.id,true)+btn('archive',x.archived?'Възстанови':'Архивирай',x.id,true):'')+'</div></article>'
+ (a?(m.category==='monthly-auto'?'':btn('edit','Редактирай',x.id,true))+btn('archive',x.archived?'Възстанови':'Архивирай',x.id,true):'')+'</div></article>'
 }
 const desk=admin?window.createDesk({h,btn,eur,labels,states,pipeline,today,date,sum}):null;
 function leads(){
@@ -152,6 +154,7 @@ function edit(k,x={},seed={}){
  if(admin&&!content)fields+='<div class="pair">'+select('Етап','state',states,x.state||seed.state)+input(k==='offer'?'Валидна до':'Срок / дата','due',x.due,'date')+'</div>';
  if(admin&&['contract','payment','offer','invoice','order','expense','subscription','hosting','domain'].includes(k))fields+=input('Сума (€)','amount',x.amount??'','number','min="0" step=".01" required');
  if(admin&&['time','change','subscription'].includes(k))fields+=input(k==='subscription'?'Включени минути месечно':'Изразходвани минути','minutes',x.minutes??(k==='subscription'?30:''),'number','min="0" step="1" required');
+ if(admin&&k==='subscription')fields+=select('План','category',{'':'Друг / без автоматичен отчет',tech:'Техническа поддръжка',extended:'Разширена поддръжка'},m.category)+input('Платено до','expires',m.expires,'date')+'<label><input type="checkbox" name="report_enabled" '+(m.report_enabled==='yes'?'checked':'')+'> Месечен отчет на 7-мо число</label>'+input('Google Analytics 4 Property ID','ga_property',m.ga_property,'text','inputmode="numeric" pattern="[0-9]{6,20}" maxlength="20"')+input('Потвърден имейл за отчети','report_email',m.report_email,'email','maxlength="150"');
  if(k==='change')fields+=input('Месец за отчитане','period',m.period||today().slice(0,7),'month');
  if(['work','article','service','review','preview','project','stats','domain','hosting'].includes(k))fields+=input(k==='review'?'Публичен източник':'Връзка','link',m.link,'url','pattern="https://.+" '+(k==='review'?'required':''));
  if(k==='work')fields+=input('Снимка (https)','image',m.image,'url','pattern="https://.+"');
@@ -164,7 +167,11 @@ function edit(k,x={},seed={}){
  else if(['document','preview','invoice','contract','message','ticket','offer'].includes(k))fields+='<label>'+(visual?'Екранна снимка за коментари':'Приложение')+' до 3 MB<input name="upload" type="file" accept="image/png,image/jpeg,image/webp'+(visual?'':',application/pdf')+'" '+(k==='document'&&!m.file?'required':'')+'></label>';
  dialog(labels[k],fields,async f=>{
   const meta={...m};
-  for(const name of ['project','category','link','items','client','image','period'])if(f.has(name))meta[name]=f.get(name);
+  for(const name of ['project','category','link','items','client','image','period','expires','ga_property','report_email'])if(f.has(name))meta[name]=f.get(name);
+  if(k==='subscription'){
+   meta.report_enabled=f.has('report_enabled')?'yes':'no';
+   if(meta.report_enabled==='yes'&&(meta.category!=='extended'||!meta.expires||!/^\d{6,20}$/.test(meta.ga_property||'')||!/^\S+@\S+\.\S+$/.test(meta.report_email||'')))throw Error('За автоматичен отчет изберете разширена поддръжка, платен срок, GA4 Property ID и потвърден имейл.');
+  }
   if(k==='review')meta.verified='yes';
   if(k==='prices')meta.rates=Object.fromEntries(Object.keys(SL.r).map(v=>[v,+f.get('r-'+v)]));
   const item={id:x.id,kind:k,title:f.get('title'),body:f.get('body'),owner:f.get('owner'),meta,state:f.get('state')||seed.state||'new',due:f.get('due'),visible:f.has('visible'),published:f.has('published')};

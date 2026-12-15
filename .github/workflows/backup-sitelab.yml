@@ -1,0 +1,42 @@
+name: SiteLab encrypted backups
+on:
+  schedule:
+    - cron: '10 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SITELAB_DB_URL: ${{ secrets.SITELAB_BACKUP_DB_URL }}
+      SITELAB_BACKUP_RECIPIENT: ${{ secrets.SITELAB_BACKUP_RECIPIENT }}
+      SITELAB_BACKUP_DEST: ${{ secrets.SITELAB_BACKUP_DEST }}
+      SITELAB_BACKUP_ENDPOINT: ${{ secrets.SITELAB_BACKUP_ENDPOINT }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.SITELAB_BACKUP_ACCESS_KEY }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.SITELAB_BACKUP_SECRET_KEY }}
+      AWS_DEFAULT_REGION: ${{ vars.SITELAB_BACKUP_REGION || 'eu-central-1' }}
+    steps:
+      - name: Encrypt and upload SiteLab-only table backup
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "$SITELAB_DB_URL" ] || [ -z "$SITELAB_BACKUP_RECIPIENT" ] || [ -z "$SITELAB_BACKUP_DEST" ] || [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ]; then
+            echo 'Backup not activated: protected storage and credentials are missing.'
+            exit 0
+          fi
+          case "$SITELAB_BACKUP_DEST" in s3://*) ;; *) echo 'Invalid protected storage destination'; exit 1 ;; esac
+          sudo apt-get update -qq && sudo apt-get install -y -qq age
+          umask 077
+          dest="$(mktemp "$RUNNER_TEMP/sitelab-XXXXXX.dump.age")"
+          trap 'rm -f -- "$dest"' EXIT
+          docker run --rm -e SITELAB_DB_URL postgres:17-alpine sh -c 'pg_dump --dbname="$SITELAB_DB_URL" --format=custom --no-owner --no-acl --table=public.sitelab_*' | age -r "$SITELAB_BACKUP_RECIPIENT" -o "$dest"
+          test -s "$dest"
+          filename="sitelab-$(date -u +%Y%m%dT%H%M%SZ).dump.age"
+          if [ -n "$SITELAB_BACKUP_ENDPOINT" ]; then
+            aws --endpoint-url "$SITELAB_BACKUP_ENDPOINT" s3 cp --only-show-errors "$dest" "${SITELAB_BACKUP_DEST%/}/$filename"
+          else
+            aws s3 cp --only-show-errors "$dest" "${SITELAB_BACKUP_DEST%/}/$filename"
+          fi
+          echo 'Encrypted backup uploaded; no database data in GitHub artifacts.'

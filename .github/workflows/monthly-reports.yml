@@ -1,0 +1,21 @@
+name: SiteLab monthly reports
+on:
+  schedule:
+    - cron: '15 7 7 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      SITELAB_JOBS_KEY: ${{ secrets.SITELAB_JOBS_KEY }}
+    steps:
+      - name: Run monthly reports only after configuration
+        run: |
+          if [ -z "$SITELAB_JOBS_KEY" ]; then
+            echo 'Monthly reports not activated: missing protected job key.'
+            exit 0
+          fi
+          curl --silent --show-error --fail-with-body --max-time 240 -X POST -H "Authorization: Bearer $SITELAB_JOBS_KEY" https://ufppcglkodrrgsiwcekh.supabase.co/functions/v1/sitelab-monthly

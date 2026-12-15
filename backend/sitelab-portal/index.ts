@@ -161,7 +161,7 @@ Deno.serve(async req=>{
    const owner=admin?(uuid(t.owner)?t.owner:null):uid
    if(!owner&&!cms.includes(k)&&!admin)return bad()
    const meta:Record<string,unknown>={}
-   for(const prop of ['link','email','file','rate','period','section','price','items','target','ref','x','y','page','device','note','category','image','base','verified','phone','client','project','currency','interval','expires']){
+   for(const prop of ['link','email','file','rate','period','section','price','items','target','ref','x','y','page','device','note','category','image','base','verified','phone','client','project','currency','interval','expires','ga_property','report_email','report_enabled']){
     const value=txt(t.meta?.[prop],prop==='items'?4000:600)
     if(value)meta[prop]=value
    }
@@ -182,6 +182,7 @@ Deno.serve(async req=>{
     if(!rates||!Object.entries(rates).every(([key,v])=>/^[a-z]{2,16}$/.test(key)&&typeof v==='number'&&Number.isFinite(v)&&v>=0.01&&v<100000))return bad()
     meta.rates=rates
    }
+   if(k==='subscription'&&meta.report_enabled==='yes'&&(meta.category!=='extended'||!/^\d{4}-\d{2}-\d{2}$/.test(String(meta.expires||''))||!/^\d{6,20}$/.test(String(meta.ga_property||''))||!/^\S+@\S+\.\S+$/.test(String(meta.report_email||''))))return bad()
    if(k==='review'&&t.published&&(!meta.verified||!meta.link||!meta.project))return bad()
    const data:Record<string,unknown>={owner,author:uid,kind:k,title:txt(t.title),body:txt(t.body,10000),state:txt(t.state,50)||'new',
     due:admin&&/^\d{4}-\d\d-\d\d$/.test(t.due)?t.due:null,amount:admin&&Number.isFinite(t.amount)?t.amount:null,minutes:admin&&Number.isInteger(t.minutes)?t.minutes:null,meta,
