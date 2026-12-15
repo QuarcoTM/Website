@@ -8,7 +8,7 @@ if(key&&!key.startsWith('sb_secret_'))secret.Authorization='Bearer '+key
 const fields='id,owner,author,created_at,updated_at,kind,title,body,state,due,amount,minutes,meta,visible,published,archived'
 const cms=['article','work','service','review','prices']
 const kinds=[...cms,'project','task','ticket','note','approval','message','offer','contract','invoice','payment','expense','time','subscription','domain','hosting','stats','document','change','order','preview']
-const allowed=['message','ticket','document','approval','order','note']
+const allowed=['message','ticket','document','order','note']
 const privateKinds=['expense','time','prices',...cms]
 const uuid=(x:unknown)=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(x)
 const code=(x:unknown)=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x)
@@ -149,8 +149,14 @@ Deno.serve(async req=>{
    const [file]=await db('sitelab_items?id=eq.'+p.id+'&select=attachment,title,meta'+(admin?'':'&archived=eq.false&owner=eq.'+uid+'&visible=eq.true&kind=not.in.('+privateKinds.join(',')+')'))
    return file?.attachment?reply({content:file.attachment,label:file.meta.file||file.title}):deny()
   }
+  if(act==='decide'&&uuid(p.id)){
+   if(admin||typeof p.version!=='string'||p.version.length>64||!Number.isFinite(Date.parse(p.version))||!['accept','approve','revision','complete'].includes(p.decision))return bad()
+   const result=await db('rpc/sitelab_client_decide',{actor:uid,target:p.id,version_stamp:p.version,decision:p.decision,explanation:txt(p.explanation,3000)})
+   return result==='ok'?reply({ok:true}):result==='denied'?deny():result==='stale'?reply({error:'stale'},409):bad()
+  }
   if(act==='save'){
-   const t=p.item,k=t.kind
+   const t=p.item;if(!t||typeof t!=='object')return bad()
+   const k=t.kind
    if(!kinds.includes(k)||!txt(t.title)||(!admin&&(!allowed.includes(k)||t.id)))return deny()
    const owner=admin?(uuid(t.owner)?t.owner:null):uid
    if(!owner&&!cms.includes(k)&&!admin)return bad()
@@ -162,7 +168,14 @@ Deno.serve(async req=>{
    if(!admin){
     for(const name of Object.keys(meta))if(!['ref','project','category','x','y','file'].includes(name))delete meta[name]
     if(!t.attachment)delete meta.file
-    if(k!=='approval'||!['revision','approved'].includes(t.state))t.state='new'
+    if(meta.ref){
+     if(!uuid(meta.ref))return bad()
+     const [linked]=await db('sitelab_items?id=eq.'+meta.ref+'&owner=eq.'+uid+'&visible=eq.true&archived=eq.false&kind=not.in.('+privateKinds.join(',')+')&select=id,kind,meta')
+     if(!linked)return deny()
+     if(k==='note'&&linked.kind!=='preview'&&(meta.x||meta.y))return bad()
+     if(linked.meta?.project)meta.project=linked.meta.project
+    }
+    t.state='new'
    }
    if(k==='prices'){
     const rates=t.meta?.rates

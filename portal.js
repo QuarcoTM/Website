@@ -10,7 +10,7 @@ const pipeline={new:'Нови',qualified:'Обработват се',offer:'С �
 const cms=['work','article','service','review','prices'],privateOnly=['time','expense',...cms];
 const groups={projects:['Проекти','project','task','preview','approval','note','stats'],chat:['Чат','message'],requests:['Заявки и промени','ticket','order','change'],docs:['Документи','document','offer','contract','invoice'],finance:['Финанси','payment','expense','time'],plans:['Поддръжка','subscription','domain','hosting'],cms:['Съдържание',...cms]};
 const tabs={home:'Обзор',...(admin?{leads:'Запитвания',clients:'Клиенти'}:{}),...Object.fromEntries(Object.entries(groups).filter(([k])=>admin||k!=='cms').map(([k,v])=>[k,v[0]])),calendar:'Календар',...(admin?{stats:'Анализи',log:'История',archive:'Архив'}:{})};
-const make=['ticket','document','message','order','approval','note'];
+const make=['ticket','document','message','order','note'];
 const btn=(a,t,id='',light=false)=>'<button type="button" data-do="'+a+'" data-id="'+h(id)+'" class="'+(light?'light':'')+'">'+h(t)+'</button>';
 const options=(o,v)=>Object.entries(o).map(([k,t])=>'<option value="'+h(k)+'" '+(k===v?'selected':'')+'>'+h(t)+'</option>').join('');
 const input=(label,k,v='',type='text',attrs='')=>'<label>'+h(label)+'<input name="'+k+'" type="'+type+'" value="'+h(v)+'" '+attrs+'></label>';
@@ -51,14 +51,18 @@ function plan(rows){
 function card(x){
  const m=x.meta,k=x.kind,a=admin;
  const responses=data.rows.filter(y=>y.meta.ref===x.id&&!y.archived);
+ const actionable=!['closed','done','approved','paid','revision'].includes(x.state);
+ const validOffer=k==='offer'&&actionable&&(!x.due||x.due>=today());
  return '<article><div class="meta">'+h([labels[k],clients()[x.owner],m.project,states[x.state]||x.state,x.due?'Срок '+date(x.due):date(x.created_at),a&&x.visible?'Видимо за клиента':'',x.published?'Публикувано':''].filter(Boolean).join(' · '))+'</div><h3>'+h(x.title)+'</h3>'+(m.category?'<p>'+h(SL.labels[m.category]||m.category)+'</p>':'')+
  (x.amount!=null?'<b>'+eur(x.amount)+'</b> ':'')+(x.minutes!=null?x.minutes+' мин.':'')+
  (m.x?' · Точка '+h(m.x)+'% / '+h(m.y)+'%':'')+'<p>'+h(x.body)+'</p><p>'+h(m.items)+'</p>'+
  (/^https:\/\//i.test(m.link||'')?'<a href="'+h(m.link)+'" rel="noopener noreferrer" target="_blank">Отвори връзката</a>':'')+
- (k==='preview'?responses.map(y=>'<p>'+h(y.title)+' · '+h(y.body)+'</p>').join(''):'')+
+ (['preview','offer','task'].includes(k)?responses.filter(y=>['approval','note'].includes(y.kind)).map(y=>'<p>'+h(y.title)+' · '+h(y.body)+'</p>').join(''):'')+
  '<div class="row">'+(m.file?btn('file','Изтегли '+m.file,x.id,true):'')+
  (k==='preview'&&m.file?btn('shot','Виж и коментирай',x.id):'')+
- (k==='preview'&&!a?btn('approve','Одобри',x.id)+btn('revision','Искам промяна',x.id,true):'')+
+ (k==='preview'&&!a&&actionable?btn('approve','Одобри',x.id)+btn('revision','Искам промяна',x.id,true):'')+
+ (validOffer&&!a?btn('acceptOffer','Приеми офертата',x.id):'')+
+ (k==='task'&&m.category==='materials'&&!a&&actionable?btn('completeMaterials','Материалите са изпратени',x.id):'')+
  (k==='offer'&&a?btn('pdf','Изтегли PDF',x.id)+btn('print','Печат',x.id,true):'')+
  (['ticket','message'].includes(k)?btn('reply','Отговор',x.id):'')+
  (a?btn('edit','Редактирай',x.id,true)+btn('archive',x.archived?'Възстанови':'Архивирай',x.id,true):'')+'</div></article>'
@@ -84,7 +88,9 @@ function render(){
   html+=admin?'<div class="grid">'+tile('Клиенти',data.clients.filter(x=>x.active).length)+tile('Нови запитвания',inbox.filter(x=>x.status==='new').length)+tile('Отворени заявки',rows.filter(x=>x.kind==='ticket'&&!['done','closed'].includes(x.state)).length)+tile('Срокове до 30 дни',alerts.length)+'</div>':'';
   if(alerts.length)html+='<p class="alert">'+alerts.map(x=>h(x.title)+' · '+date(x.due)+(x.due<today()?' · просрочено':'')).join('<br>')+'</p>';
   html+=finance(rows)+plan(rows)+'<div class="bar">'+(admin?btn('add','Нов проект','project')+btn('add','Нова оферта','offer'):btn('tab','Чат','chat')+btn('add','Поискай помощ','ticket')+btn('add','Изпрати файл','document')+btn('add','Поръчай допълнение','order'))+'</div>';
-  html+='<h2>Текущи проекти и задачи</h2>'+join(rows.filter(x=>['project','task','preview'].includes(x.kind)&&!['done','closed'].includes(x.state)),card)
+  const material=rows.filter(x=>x.kind==='task'&&x.meta.category==='materials');
+  if(material.length)html+='<h2>Необходими материали</h2><p>'+material.filter(x=>x.state==='done').length+' от '+material.length+' предадени</p>'+join(material,card);
+  html+='<h2>Текущи проекти и задачи</h2>'+join(rows.filter(x=>['project','task','preview'].includes(x.kind)&&x.meta.category!=='materials'&&!['done','closed'].includes(x.state)),card)
  }else if(tab==='leads')html+=leads();
  else if(tab==='clients'){
   const group=data.clients.filter(c=>!owner||c.id===owner);
@@ -134,7 +140,7 @@ function edit(k,x={},seed={}){
  if(!content){
   if(admin)fields+=select('Клиент','owner',{'':'Без клиент',...clients()},own);
   if(k!=='project')fields+=input('Проект','project',m.project||'','text','list="projects" maxlength="160"')+'<datalist id="projects">'+active().filter(x=>x.kind==='project').map(x=>'<option value="'+h(x.title)+'">').join('')+'</datalist>';
-  if(admin&&!privateOnly.includes(k))fields+='<label><input name="visible" type="checkbox" '+((x.visible||(!x.id&&['message','note'].includes(k)&&own))?'checked':'')+'> Видимо за клиента</label>';
+  if(admin&&!privateOnly.includes(k))fields+='<label><input name="visible" type="checkbox" '+((x.visible||(!x.id&&['message','note','project','preview','offer','task'].includes(k)&&own))?'checked':'')+'> Видимо за клиента</label>';
  }
  if(k==='order')fields+=select('Допълнение','category',Object.fromEntries(SL.extras.map(v=>[v,SL.labels[v]+' · '+eur(SL.r[v])])),m.category);
  const title=x.title||seed.title||(k==='prices'?'Цени на SiteLab':k==='order'?'Заявка за допълнение':'');
@@ -331,7 +337,17 @@ async function action(a,id){
   const link=document.createElement('a');link.download=file.label.replace(/[^\p{L}\p{N}_. -]/gu,'_').replace(/\.[^.]*$/,'')+'.'+type.split('/')[1];
   link.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(raw),c=>c.charCodeAt(0))],{type}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);return
  }
- if(a==='approve'||a==='revision')return edit('approval',{}, {ref:id,title:(a==='approve'?'Одобрение · ':'Корекции · ')+x.title,project:x.meta.project,state:a==='approve'?'approved':'revision'});
+ if(!admin&&['approve','revision','acceptOffer','completeMaterials'].includes(a)&&x){
+  const decision={approve:'approve',revision:'revision',acceptOffer:'accept',completeMaterials:'complete'}[a];
+  const title={approve:'Одобряване на визия',revision:'Искане за корекция',acceptOffer:'Приемане на оферта',completeMaterials:'Предадени материали'}[a];
+  const details='<p><b>'+h(x.title)+'</b>'+(a==='acceptOffer'&&x.amount!=null?' · '+eur(x.amount):'')+'</p>'+
+   (a==='acceptOffer'?'<p>Записваме потвърждението ви в историята на проекта. Не се извършва плащане.</p>':'')+
+   (a==='completeMaterials'?'<p>Потвърдете, след като сте изпратили материалите през чата или раздел „Документи“.</p>':'')+
+   area(a==='revision'?'Какво да променим?':'Коментар (по избор)','explanation','',a==='revision'?'required maxlength="3000"':'maxlength="3000"');
+  dialog(title,details,async f=>{await call('decide',{id,version:x.updated_at,decision,explanation:f.get('explanation')});close();await refresh();notice('Потвърждението е записано.')});
+  $('edit').querySelector('button').textContent=a==='revision'?'Изпрати':a==='completeMaterials'?'Потвърди':'Потвърди';
+  return
+ }
  if(!confirm(a==='disable'?'Да спра ли достъпа на „'+clients()[id]+'“? Профилът ще остане в „Неактивни“ заедно с историята.':'Потвърждавате ли промяната?'))return;
  if(a==='archive')await call('archive',{id,archive:!x.archived});
  if(a==='disable'){await call('disable',{id});owner='';showInactive=false}
