@@ -48,10 +48,6 @@ def visual(p,key):
  if os.getenv('RECORD_VISUAL')=='1':file.write_text(shot.tobytes().hex()+'\n')
  ref=Image.frombytes('L',shot.size,bytes.fromhex(file.read_text()))
  diff=ImageStat.Stat(ImageChops.difference(ref,shot)).mean[0]
- if key in ('visual-390-ceni','visual-390-sravnenie','visual-1440-sravnenie'):
-  print('REFERENCE_DIFF',key,round(diff,2),flush=True)
-  raw=shot.tobytes().hex()
-  for i in range(0,len(raw),960):print('REFERENCE_HEX',key,i,raw[i:i+960],flush=True)
  if diff>14:errors.append((key,'visual change',round(diff,2)))
 with sync_playwright() as pl:
  b=pl.chromium.launch(executable_path=os.getenv('CHROME') or None,args=['--no-sandbox'])
