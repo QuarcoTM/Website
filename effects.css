@@ -1,0 +1,57 @@
+
+/* Lightweight motion: no layout-hiding reveal, no external dependencies. */
+.redesign-demo{max-width:920px}
+.redesign-demo h2{margin-bottom:20px}
+.redesign-stage{position:relative;overflow:hidden;border:1px solid #b9cbbf;border-radius:12px;isolation:isolate;touch-action:pan-y;aspect-ratio:16/9;background:#f8f9f5}
+.redesign-stage svg{display:block;width:100%;height:100%;position:absolute;inset:0}
+.redesign-after{clip-path:inset(0 0 0 var(--split))}
+.redesign-divider{position:absolute;left:var(--split);top:0;bottom:0;width:3px;background:#fff;transform:translateX(-50%);pointer-events:none;box-shadow:0 0 0 1px #14363835}
+.redesign-divider span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;display:grid;place-items:center;border:2px solid white;border-radius:50%;background:#143638;color:white;font-size:23px;line-height:1;white-space:nowrap;box-shadow:0 2px 8px #14363835}
+.redesign-stage input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.redesign-stage:focus-within{outline:3px solid #185e56;outline-offset:4px}
+.redesign-labels{display:flex;justify-content:space-between;font-size:14px;font-weight:650;color:#143638;margin-top:8px}
+.redesign-demo .fine{margin-top:8px}
+.journey.motion-journey{position:relative}
+.motion-journey:after{content:'';position:absolute;left:-2px;top:0;bottom:0;width:2px;background:#185e56;transform:scaleY(var(--journey-progress,0));transform-origin:top;pointer-events:none}
+.motion-journey>div:before{z-index:1}
+.motion-journey>div.is-reached:before{background:#185e56;box-shadow:0 0 0 3px #ddec9d}
+.motion-journey>div.is-reached h3{color:#185e56}
+#cfg-total,#quick-price,#cfg-month{font-variant-numeric:tabular-nums;position:relative}
+[data-rolling]{color:transparent!important}
+[data-rolling]:after{content:attr(data-rolling);color:var(--roll-ink,#143638);position:absolute;inset:0;pointer-events:none;white-space:nowrap}
+.demo-typing{display:flex;visibility:hidden;align-items:center;gap:4px;height:15px;margin-top:8px;color:#52666a}
+.demo-typing i{display:block;width:6px;height:6px;background:#718d82;border-radius:50%}
+.feature-hint .feature-preview{display:grid;gap:8px}
+.feature-options{display:flex;gap:6px;flex-wrap:wrap}
+.feature-options>span{display:inline-block;background:#fff;padding:4px 9px;border-radius:6px;border:1px solid #b9cbbf}
+.feature-options .feature-selected{background:#185e56;color:white;border-color:#185e56}
+.calculator-preview strong{font-variant-numeric:tabular-nums;color:#185e56}
+@media(prefers-reduced-motion:no-preference){
+ .hero .product-view .laptop{translate:0 var(--laptop-scroll,0px)}
+ .hero .product-view .handset{translate:0 var(--phone-scroll,0px)}
+ .price.motion-price{transition:translate .24s cubic-bezier(.2,.7,.2,1),box-shadow .24s,border-color .2s}
+ .motion-journey:after{transition:transform .65s cubic-bezier(.2,.7,.2,1)}
+ .motion-journey>div:before{transition:background .3s,box-shadow .3s}
+ .motion-journey>div h3{transition:color .3s}
+ .btn.motion-magnet{translate:var(--mag-x,0px) var(--mag-y,0px);transition:translate .22s ease-out,background-color .2s,border-color .2s,color .2s,transform .2s}
+ .btn.motion-magnet:active{scale:.97}
+ .chat-playing .home-bubble,.chat-playing .bubble{animation:demo-bubble .3s .45s both}
+ .chat-playing .reply{animation-delay:1.35s}
+ .chat-playing .demo-typing{visibility:visible;animation:typing-hide .1s 1.75s both}
+ .chat-playing .demo-typing i{animation:typing-dot .6s ease-in-out 3 alternate}
+ .chat-playing .demo-typing i:nth-child(2){animation-delay:.1s}
+ .chat-playing .demo-typing i:nth-child(3){animation-delay:.2s}
+ .feature-hint[open] .feature-preview,.feature-hint[open]>div{animation:feature-in .3s ease-out both}
+ .feature-hint[open] .feature-selected{animation:feature-select .55s .3s both}
+ .feature-hint[open] .calculator-preview strong{animation:feature-result .45s .35s both}
+ @keyframes demo-bubble{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+ @keyframes typing-dot{to{opacity:.35;translate:0 -3px}}
+ @keyframes typing-hide{to{opacity:0}}
+ @keyframes feature-in{from{opacity:.5;translate:0 5px}}
+ @keyframes feature-select{from{background:#fff;color:#143638;scale:1}50%{scale:1.08}to{background:#185e56;color:#fff;scale:1}}
+ @keyframes feature-result{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
+ .price.motion-price:hover{translate:0 -5px;box-shadow:0 12px 24px #14363812}
+}
+@media(prefers-reduced-motion:reduce){.motion-journey:after{transform:scaleY(1)}}

@@ -101,3 +101,9 @@ main .showcase.carousel:has(.project-functions),body[data-section=home] main .sh
 
 /* An unbroken circular path, calculated from one shared angle in motion.js. */
 .carousel.orbital a{transition:none!important;will-change:transform,opacity}
+
+@media(prefers-reduced-motion:no-preference){
+ .bezel{transform-origin:center;backface-visibility:hidden}
+ ::view-transition-group(*){animation-duration:.52s;animation-timing-function:cubic-bezier(.2,.75,.2,1)}
+ ::view-transition-group(root){animation-duration:.22s}
+}

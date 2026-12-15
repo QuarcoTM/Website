@@ -141,9 +141,16 @@ if(original){
    return
   }
   if(id!==seq)return;
+  const bezel=host.querySelector('.bezel'),before=bezel.getBoundingClientRect(),oldDevice=host.dataset.device;
+  bezel.getAnimations().forEach(a=>a.cancel());
   host.dataset.device=m;
   img.alt=$('.case-lead h1').textContent+' · '+titles[p];
   pane.replaceChildren(img);pane.scrollTop=0;pane.removeAttribute('aria-busy');
+  if(!reduce.matches&&oldDevice!==m&&bezel.animate){
+   bezel.getAnimations().forEach(a=>a.cancel());
+   const after=bezel.getBoundingClientRect();
+   if(after.width&&after.height&&before.width&&before.height)bezel.animate([{transform:'translate('+(before.left-after.left+(before.width-after.width)/2)+'px,'+(before.top-after.top+(before.height-after.height)/2)+'px) scale('+before.width/after.width+','+before.height/after.height+')',borderRadius:oldDevice==='phone'?'26px':oldDevice==='tablet'?'20px':'14px'},{transform:'none',borderRadius:getComputedStyle(bezel).borderRadius}],{duration:480,easing:'cubic-bezier(.2,.75,.2,1)'})
+  }
   for(const b of modes.children)b.setAttribute('aria-pressed',String(b.value===m));
   for(const b of pages.children)b.setAttribute('aria-pressed',String(+b.value===p));
   note.textContent='Превърти в екрана, за да видиш още.';
@@ -157,10 +164,28 @@ if(original){
  pane.append(original.querySelector('.laptop picture'));
  original.replaceWith(host);select(mode,page)
 }
-if(!reduce.matches){
- if(deck)for(const a of deck.children)a.querySelector('.display-shot').style.viewTransitionName='project-'+a.pathname.split('/').filter(Boolean).pop();
- if(original)$('.viewport').style.viewTransitionName='project-'+location.pathname.split('/').filter(Boolean).pop()
+// Only the departing/arriving project is matched, never the entire deck.
+const projectSlug=url=>{try{const u=new URL(url,location.href);return u.origin===location.origin&&u.pathname.match(/\/portfolio\/([a-z0-9-]+)\/$/)?.[1]}catch{return null}};
+let transitionSource=null;
+function clearProjectSource(){
+ if(deck)deck.querySelectorAll('.display-shot').forEach(el=>el.style.removeProperty('view-transition-name'));
+ if(hero)hero.querySelector('.laptop').style.removeProperty('view-transition-name');
 }
+function markProject(url,preferred){
+ const slug=projectSlug(url);
+ if(!slug||reduce.matches)return;
+ const eligible=a=>a&&projectSlug(a.href)===slug&&(a===hero||a.parentElement===deck&&a.dataset.slot==='front');
+ const a=eligible(preferred)?preferred:eligible(transitionSource)?transitionSource:
+  [...(deck?.children||[])].find(eligible)||(eligible(hero)?hero:null);
+ if(!a)return;
+ clearProjectSource();transitionSource=a;
+ a.querySelector(a===hero?'.laptop':'.display-shot').style.viewTransitionName='project-'+slug;
+}
+if(original&&!reduce.matches)$('.viewport').style.viewTransitionName='project-'+projectSlug(location.href);
+document.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&(a===hero||a.parentElement===deck)&&!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&(!a.target||a.target==='_self'))markProject(a.href,a)});
+addEventListener('pageswap',e=>{if(e.viewTransition)markProject(e.activation?.entry?.url||'')});
+addEventListener('pageshow',()=>{clearProjectSource();transitionSource=null});
+reduce.addEventListener('change',()=>{if(reduce.matches){clearProjectSource();if(original)$('.viewport').style.removeProperty('view-transition-name')}else if(original)$('.viewport').style.viewTransitionName='project-'+projectSlug(location.href)});
 const examples=[
  ['Записване на час','Избери час','09:00','10:30','14:00','Избран час · 10:30'],
  ['Продуктов каталог','Всички продукти','Чаши','Книги','Чаши','Филтър · Чаши'],
