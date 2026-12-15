@@ -79,3 +79,9 @@ body[data-portal="profil"] .field input{border:0}
  .btn,body[data-portal] button,#catalog-lab button,.config-package,.extra-option{transition-property:background-color,border-color,color,box-shadow,transform;transition-duration:var(--sl-motion);transition-timing-function:var(--sl-ease)}
 }
 @media(prefers-reduced-motion:reduce){.btn,body[data-portal] button,#catalog-lab button,.config-package,.extra-option{transition:none!important}}
+
+.comparison thead th[class*="package-"]{background:var(--sl-pack-bg);color:var(--sl-pack-ink);border-color:var(--sl-pack-edge)}
+body[data-access]{background:var(--sl-paper)}
+body[data-access] form{border-radius:var(--sl-card);border-color:var(--sl-border)}
+body[data-access] :is(input:not([type=checkbox]),select,textarea,button){border-radius:var(--sl-control)}
+body[data-access] :is(input:not([type=checkbox]),select,button){min-height:44px}
