@@ -3,10 +3,54 @@
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://ufppcglkodrrgsiwcekh.supabase.co; img-src 'self' data:; form-action 'none'; object-src 'none'">
 <title>Клиентски панел | SiteLab</title><link rel="icon" href="../assets/favicon.svg"><link rel="stylesheet" href="../portal.css?v=41">
-<script src="../pricing.js?v=41" defer></script><script src="../portal.js?v=43" defer></script></head>
+<script src="../pricing.js?v=41" defer></script><script src="../portal.js?v=43" defer></script><link rel="stylesheet" href="client.css?v=1">
+<script src="client.js?v=1" defer></script></head>
 <body data-portal="profil"><header><a href="../"><img src="../assets/sitelab-brand-dark.svg" width="190" alt="SiteLab – Начало"></a><div id="actions"></div></header>
 <main><h1>Клиентски панел</h1><p id="notice" role="status" hidden></p>
-<form id="login"><label>Личен код за достъп<input type="password" id="code" autocomplete="current-password" maxlength="80" required></label><button>Вход</button><a href="../kontakti/">Нужен ми е достъп</a></form>
+<div class="entry">
+<form id="login">
+<h2>Вход в проекта</h2>
+<p>Въведете личния код, който сте получили от SiteLab за вашия проект.</p>
+<label for="code">Личен код за достъп</label>
+<div class="field"><input type="password" id="code" autocomplete="current-password" maxlength="80" required><button type="button" id="reveal-code" hidden>Покажи</button></div>
+<button type="submit" id="enter">Вход</button>
+<a href="../kontakti/">Нямам код или съм го изгубил</a>
+<div class="tracking"><h3>Изпратили сте запитване?</h3>
+<p>За статуса му използвайте личната връзка от потвърждението. Не ви е нужен код за вход.</p>
+<a href="../status/">Проследи запитване</a></div>
+</form>
+<section class="sample" aria-label="Примерен проект">
+<h2>Какво ще виждате в панела</h2>
+<p>Следете работата по сайта си, преглеждайте документи и обсъждайте промени с екипа.</p>
+<div class="board">
+<div class="project-name">Фирмен сайт <span>Примерни данни</span></div>
+<div class="switches" role="group" aria-label="Раздели на примерния проект" hidden>
+<button type="button" aria-pressed="true" aria-controls="progress-demo">Проект</button>
+<button type="button" aria-pressed="false" aria-controls="chat-demo">Съобщения</button>
+<button type="button" aria-pressed="false" aria-controls="docs-demo">Документи</button>
+</div>
+<div id="progress-demo" class="sample-page">
+<h3>Етапи на проекта</h3>
+<ul>
+<li>Структура и съдържание<span>Готово</span></li>
+<li>Дизайн на началната страница<span class="review">За преглед</span></li>
+<li>Изработка на сайта<span>Предстои</span></li>
+<li>Публикуване<span>Предстои</span></li>
+</ul>
+</div>
+<div id="chat-demo" class="sample-page" hidden>
+<h3>Обсъждане на дизайна</h3>
+<div class="bubble"><b>SiteLab</b><br>Първият вариант на началната страница е готов. Какво бихте променили?</div>
+<div class="bubble reply"><b>Клиент</b><br>Искам телефонът да се вижда до логото и да може да се набира с едно докосване.</div>
+</div>
+<div id="docs-demo" class="sample-page" hidden>
+<h3>Документи по проекта</h3>
+<details><summary>Оферта за фирмен сайт</summary><p>Начална страница, услуги, представяне на фирмата и контакти с форма за запитване.</p></details>
+<details><summary>Материали за сайта</summary><p>Фирмено лого, снимки на екипа, описание на услугите и работно време.</p></details>
+</div>
+</div>
+</section>
+</div>
 <section id="space" hidden><div id="tabs"></div><section id="view"></section></section>
 <dialog id="modal"><button id="close" type="button" aria-label="Затвори">×</button><section id="editor"></section><p id="issue" role="alert"></p></dialog>
 </main><section id="print"></section></body></html>

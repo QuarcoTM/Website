@@ -1,0 +1,41 @@
+.entry{display:grid;grid-template-columns:minmax(320px,.82fr) minmax(0,1.18fr);gap:clamp(28px,5vw,84px);margin:24px 0 48px;align-items:start}
+.entry:has(#login[hidden]),#login[hidden]+.sample{display:none}
+.entry [hidden]{display:none}
+.entry h2{margin:0 0 10px;line-height:1.2;letter-spacing:-.025em}
+.entry p{color:#486164;line-height:1.5}
+.entry a{color:#165c54;font-weight:600;text-underline-offset:4px}
+#login{width:100%;margin:0;max-width:none;padding:clamp(20px,3vw,34px)}
+#login label{margin:22px 0 7px}
+.field{display:flex;align-items:center;border:1px solid #8da49e;border-radius:8px}
+.field:focus-within{outline:2px solid #185e56;outline-offset:2px}
+.field input{margin:0;border:none;outline:none}
+#login #reveal-code{flex:none;margin:0;background:transparent;color:#185e56;border:none;font-size:14px}
+#login #enter{display:block;width:100%;margin:16px 0;min-height:48px}
+.tracking{border-top:1px solid #d5ded8;padding-top:20px;margin-top:24px}
+.tracking h3{margin:0 0 8px}
+.sample{padding-top:10px}
+.board{background:white;border:1px solid #d2dcd4;border-radius:14px;overflow:hidden;margin-top:22px}
+.project-name,.sample li,.switches{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.project-name{justify-content:space-between;background:#143638;color:white;font-size:20px;font-weight:650;padding:18px 22px}
+.project-name span{font-size:14px;font-weight:500;color:#ddec9d}
+.switches{padding:10px 18px 0;gap:4px;border-bottom:1px solid #dae2dd}
+.switches button{border:none;background:none;border-radius:0;color:#435e60;border-bottom:3px solid transparent;padding:8px 10px}
+.switches button[aria-pressed=true],.switches button:hover{border-color:#185e56;color:#185e56}
+.sample-page{padding:20px 24px}
+.sample-page ul{padding:0;margin:0}
+.sample li{justify-content:space-between;padding:13px 0;border-top:1px solid #e6ece8}
+.sample li span{color:#52666a;font-size:14px}
+.sample li:first-child span{color:#12654d;font-weight:650}
+.sample .review{background:#e8f4bd;color:#243f32;border-radius:6px;padding:4px 8px}
+.bubble{padding:12px 16px;background:#edf3ef;width:90%;border-radius:12px}
+.reply{margin:14px 0 0 auto;background:#eef5d2}
+.sample details p{margin:12px 0 0}
+@media(max-width:850px){
+ .entry{grid-template-columns:1fr;margin-top:12px}
+ .sample{padding:0}
+ .switches{padding:6px 6px 0;justify-content:space-around;gap:0}
+ .switches button{font-size:clamp(12px,3.55vw,16px);padding:8px 3px}
+ .sample-page,.project-name{padding:16px}
+ .sample li{font-size:15px;gap:6px}
+ .sample li span{font-size:13px}
+}
