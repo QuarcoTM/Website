@@ -107,7 +107,7 @@ try:
   b=pw.chromium.launch(executable_path=os.getenv("CHROME") or None,args=["--no-sandbox"])
   errors=[]
   def login(path,token):
-   c=b.new_context(viewport={"width":390,"height":844},locale="bg-BG")
+   c=b.new_context(viewport={"width":390,"height":844},locale="bg-BG",reduced_motion="reduce")
    c.route("**/*.supabase.co/**",api)
    p=c.new_page();p.on("pageerror",lambda e:errors.append(str(e)))
    p.goto(url+path);p.fill("#code",token);p.click("#login button[type=submit]");p.wait_for_selector("#space:not([hidden])")
@@ -141,7 +141,7 @@ try:
   C.locator('[data-do="completeMaterials"][data-id="'+task["id"]+'"]').wait_for(state="detached")
   assert task["state"]=="done"
   # Fresh customer: public configurator -> inquiry -> admin advance -> access -> review -> handover.
-  visitor=b.new_context(viewport={"width":390,"height":844},locale="bg-BG")
+  visitor=b.new_context(viewport={"width":390,"height":844},locale="bg-BG",reduced_motion="reduce")
   visitor.route("**/*.supabase.co/**",api)
   visitor.add_init_script("localStorage.setItem('sitelab:stats-v2',JSON.stringify({value:'no',time:Date.now()}))")
   V=visitor.new_page();V.on("pageerror",lambda e:errors.append(str(e)))
@@ -163,7 +163,7 @@ try:
   assert lead["advance_eur"]==99.5 and lead["revenue_eur"]==199
   A.locator("#close").click()
   assert len([x for x in items if x["owner"]==workflow_owner])==7
-  fresh=b.new_context(viewport={"width":390,"height":844},locale="bg-BG")
+  fresh=b.new_context(viewport={"width":390,"height":844},locale="bg-BG",reduced_motion="reduce")
   fresh.route("**/*.supabase.co/**",api)
   F=fresh.new_page();F.on("pageerror",lambda e:errors.append(str(e)))
   F.goto(url+"profil/#access="+workflow_access);F.wait_for_selector("#space:not([hidden])")
