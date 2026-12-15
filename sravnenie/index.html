@@ -30,6 +30,7 @@
 <meta name="twitter:description" content="Сравнете включените услуги.">
 <meta name="twitter:image" content="https://quarcotm.github.io/Website/assets/sitelab-share.jpg">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="comparison.css?v=1">
 <link rel="stylesheet" href="../design-system.css?v=1">
 </head>
 <body data-section="sravnenie">
@@ -61,26 +62,22 @@
 <h1>Сравнение на пакетите</h1>
 </div>
 </section>
-<section class="wrap section">
-<label class="difference"><input id="diff" type="checkbox"> Само разликите</label><div class="comparison-scroll" tabindex="0" aria-label="Таблица за сравнение">
-<table class="comparison">
+<section class="wrap section compare-section">
+<div class="compare-toolbar"><a class="textlink" href="../ceni/">Всички пакети и цени</a><label class="difference"><input id="diff" type="checkbox"> Само разликите</label></div>
+<div class="comparison-scroll" role="region" aria-label="Сравнение на пакетите">
+
+<table class="comparison" aria-label="Характеристики на пакетите Старт, Бизнес и Каталог">
 <thead>
 <tr>
-<th scope="col">Функционалност</th>
-<th class="package-start" scope="col">Старт</th>
-<th class="package-business" scope="col">Бизнес</th>
-<th class="package-catalog" scope="col">Каталог</th>
+<th scope="col" class="compare-feature">Функционалност</th>
+<th class="package-start compare-package" scope="col"><span class="compare-name">Старт</span><span class="compare-price">99 €</span></th>
+<th class="package-business compare-package" scope="col"><span class="compare-name">Бизнес</span><span class="compare-price">От 199 €</span></th>
+<th class="package-catalog compare-package" scope="col"><span class="compare-name">Каталог</span><span class="compare-price">От 299 €</span></th>
 </tr>
 </thead>
 <tbody>
 <tr class="comparison-group">
 <th colspan="4" scope="rowgroup">Изработка и дизайн</th>
-</tr>
-<tr>
-<th scope="row">Цена</th>
-<td>99 €</td>
-<td>От 199 €</td>
-<td>От 299 €</td>
 </tr>
 <tr>
 <th scope="row">Структура</th>
@@ -90,51 +87,51 @@
 </tr>
 <tr>
 <th scope="row">Адаптация за телефон, таблет и компютър</th>
-<td>Включено</td>
-<td>Включено</td>
-<td>Включено</td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
 </tr>
 <tr>
 <th scope="row">Дизайн според дейността</th>
-<td>Включено</td>
-<td>Включено</td>
-<td>Включено</td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
 </tr>
 <tr>
 <th scope="row">Представяне на услуги и фирмена информация</th>
-<td>Включено</td>
-<td>Включено</td>
-<td>Включено</td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
 </tr>
 <tr>
 <th scope="row">Галерия със снимки</th>
-<td>Включено</td>
-<td>Включено</td>
-<td>Включено</td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
 </tr>
 <tr>
 <th scope="row">Контакти и връзки за обаждане</th>
-<td>Включено</td>
-<td>Включено</td>
-<td>Включено</td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
 </tr>
 <tr>
 <th scope="row">Контактна форма</th>
-<td>—</td>
-<td>Включена</td>
+<td class="compare-excluded"><span aria-hidden="true">—</span><span class="compare-sr">Не е включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включена</span></td>
 <td>Според проекта</td>
 </tr>
 <tr>
 <th scope="row">Карта с местоположение</th>
-<td>Включено</td>
-<td>Включено</td>
-<td>Включено</td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
 </tr>
 <tr>
 <th scope="row">Връзки към социални мрежи</th>
-<td>Включено</td>
-<td>Включено</td>
-<td>Включено</td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
 </tr>
 </tbody>
 <tbody>
@@ -144,50 +141,50 @@
 <tr>
 <th scope="row">Административен панел</th>
 <td>По избор +10 €</td>
-<td>Включен</td>
-<td>Включен</td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включен</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включен</span></td>
 </tr>
 <tr>
 <th scope="row">Редактиране на текстове, снимки и услуги</th>
 <td>С панел</td>
-<td>Включено</td>
-<td>Включено</td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
 </tr>
 <tr>
 <th scope="row">Редактиране на цени</th>
 <td>С панел</td>
-<td>Включено</td>
-<td>Включено</td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
 </tr>
 <tr>
 <th scope="row">Добавяне, редактиране и скриване на продукти</th>
-<td>—</td>
-<td>—</td>
-<td>Включено</td>
+<td class="compare-excluded"><span aria-hidden="true">—</span><span class="compare-sr">Не е включено</span></td>
+<td class="compare-excluded"><span aria-hidden="true">—</span><span class="compare-sr">Не е включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
 </tr>
 <tr>
 <th scope="row">Управление на категории, снимки и описания на продукти</th>
-<td>—</td>
-<td>—</td>
-<td>Включено</td>
+<td class="compare-excluded"><span aria-hidden="true">—</span><span class="compare-sr">Не е включено</span></td>
+<td class="compare-excluded"><span aria-hidden="true">—</span><span class="compare-sr">Не е включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
 </tr>
 <tr>
 <th scope="row">Търсене и филтри на продукти</th>
-<td>—</td>
-<td>—</td>
-<td>Включени</td>
+<td class="compare-excluded"><span aria-hidden="true">—</span><span class="compare-sr">Не е включено</span></td>
+<td class="compare-excluded"><span aria-hidden="true">—</span><span class="compare-sr">Не е включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включени</span></td>
 </tr>
 <tr>
 <th scope="row">Начално въвеждане на продукти</th>
-<td>—</td>
-<td>—</td>
+<td class="compare-excluded"><span aria-hidden="true">—</span><span class="compare-sr">Не е включено</span></td>
+<td class="compare-excluded"><span aria-hidden="true">—</span><span class="compare-sr">Не е включено</span></td>
 <td>До 20 продукта, над 20 по оферта</td>
 </tr>
 <tr>
 <th scope="row">Инструкции за работа с административния панел</th>
 <td>С панел</td>
-<td>Включени</td>
-<td>Включени</td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включени</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включени</span></td>
 </tr>
 </tbody>
 <tbody>
@@ -196,63 +193,63 @@
 </tr>
 <tr>
 <th scope="row">Базово SEO</th>
-<td>Включено</td>
-<td>Включено</td>
-<td>Включено</td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
 </tr>
 <tr>
 <th scope="row">Заглавия и описания за търсачките</th>
-<td>Включено</td>
-<td>Включено</td>
-<td>Включено</td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
 </tr>
 <tr>
 <th scope="row">Чисти адреси на страниците</th>
-<td>Включено</td>
-<td>Включено</td>
-<td>Включено</td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
 </tr>
 <tr>
 <th scope="row">Оптимизация на изображенията</th>
-<td>Включено</td>
-<td>Включено</td>
-<td>Включено</td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
 </tr>
 <tr>
 <th scope="row">Страница при несъществуващ адрес (404)</th>
-<td>Включено</td>
-<td>Включено</td>
-<td>Включено</td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
 </tr>
 <tr>
 <th scope="row">Проверка на мобилна версия и връзки преди публикуване</th>
-<td>Включено</td>
-<td>Включено</td>
-<td>Включено</td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
 </tr>
 <tr>
 <th scope="row">Настройка на HTTPS</th>
-<td>Включено</td>
-<td>Включено</td>
-<td>Включено</td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
 </tr>
 <tr>
 <th scope="row">Съдействие при настройка на домейн и хостинг</th>
-<td>Включено</td>
-<td>Включено</td>
-<td>Включено</td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
 </tr>
 <tr>
 <th scope="row">Настройка на фирмен имейл към домейна</th>
-<td>Включено</td>
-<td>Включено</td>
-<td>Включено</td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
 </tr>
 <tr>
 <th scope="row">Публикуване на готовия сайт</th>
-<td>Включено</td>
-<td>Включено</td>
-<td>Включено</td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
 </tr>
 </tbody>
 <tbody>
@@ -261,9 +258,9 @@
 </tr>
 <tr>
 <th scope="row">Страница за поверителност и информация за бисквитките</th>
-<td>Включено</td>
-<td>Включено</td>
-<td>Включено</td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
+<td class="compare-included"><svg class="compare-tick" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg><span>Включено</span></td>
 </tr>
 <tr>
 <th scope="row">Управление на съгласието за незадължителни бисквитки</th>
@@ -287,24 +284,14 @@
 <tfoot>
 <tr>
 <th scope="row">Избор</th>
-<td>
-<a class="btn small" href="../konfigurator/?paket=start">Избери</a>
-</td>
-<td>
-<a class="btn small" href="../konfigurator/?paket=business">Избери</a>
-</td>
-<td>
-<a class="btn small" href="../konfigurator/?paket=catalog">Избери</a>
-</td>
+<td class="package-start"><a class="btn small" href="../konfigurator/?paket=start" aria-label="Избери Старт">Избери</a></td>
+<td class="package-business"><a class="btn small" href="../konfigurator/?paket=business" aria-label="Избери Бизнес">Избери</a></td>
+<td class="package-catalog"><a class="btn small" href="../konfigurator/?paket=catalog" aria-label="Избери Каталог">Избери</a></td>
 </tr>
 </tfoot>
 </table>
 </div>
-<p class="fine">
-<a class="textlink" href="../usloviya/">Условия за изработка</a>.</p>
-<div class="actions">
-<a class="btn" href="../konfigurator/">Конфигурирай сайт</a>
-</div>
+<p class="fine compare-note">Домейн и хостинг се заплащат отделно. <a class="textlink" href="../usloviya/">Условия за изработка</a>.</p>
 </section>
 </main>
 <footer>

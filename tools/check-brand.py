@@ -39,6 +39,23 @@ try:
     assert el.evaluate("(e)=>getComputedStyle(e).borderRadius")=="8px",pack
    assert p.locator("#cfg-request").evaluate("(e)=>getComputedStyle(e).borderRadius")=="8px"
    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+   p.goto(base+"sravnenie/")
+   for pack,col in colors.items():
+    header=p.locator(".comparison thead .package-"+pack)
+    assert header.evaluate("(e)=>getComputedStyle(e).backgroundColor")==col,(pack,width,"comparison header")
+    footer=p.locator(".comparison tfoot .package-"+pack)
+    assert footer.evaluate("(e)=>getComputedStyle(e).backgroundColor")==col,(pack,width,"comparison footer")
+    assert footer.locator("a").get_attribute("href")=="../konfigurator/?paket="+pack
+    assert footer.locator("a").evaluate("(e)=>getComputedStyle(e).backgroundColor")==header.evaluate("(e)=>getComputedStyle(e).color")
+    assert header.locator(".compare-price").inner_text().endswith("€")
+   assert p.locator(".comparison-scroll").evaluate("(e)=>e.scrollWidth<=e.clientWidth+1"),width
+   assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"),width
+   if width==390:
+    assert p.locator(".comparison tfoot td").first.evaluate("(e)=>e.getBoundingClientRect().top")==p.locator(".comparison tfoot td").last.evaluate("(e)=>e.getBoundingClientRect().top")
+   p.check("#diff")
+   assert p.locator(".comparison tbody tr[hidden]").count()>5
+   p.uncheck("#diff")
+   assert p.locator(".comparison tbody tr[hidden]").count()==0
    for url in ("","portfolio/terasata/","zapitvane/","admin/","profil/","demo-panel/","dostap/"):
     p.goto(base+url)
     assert p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--sl-deep').trim()")=="#143638",url
