@@ -1,0 +1,81 @@
+/* SiteLab visual system. Shared by the public site, portals and catalog demo.
+   Package palettes and functional status colors are deliberate exceptions. */
+:root{
+ --sl-deep:#143638;--sl-green:#185e56;--sl-lime:#ddec9d;--sl-paper:#f8f9f5;
+ --sl-ink:#142c31;--sl-muted:#52666a;--sl-border:#d5ded5;--sl-field:#aebfb5;
+ --sl-wash:#e8eee7;--sl-white:#fff;--sl-control:8px;--sl-card:12px;
+ --sl-shadow:0 6px 24px #1436380b;--sl-motion:200ms;--sl-ease:cubic-bezier(.2,.65,.3,1);
+ --sl-font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --sl-section:clamp(36px,5vw,68px);
+}
+body{font-family:var(--sl-font)}
+.package-start{--sl-pack-bg:#edf5ff;--sl-pack-edge:#b8d2f5;--sl-pack-ink:#174d94}
+.package-business{--sl-pack-bg:#f2edff;--sl-pack-edge:#d3c4f5;--sl-pack-ink:#5940ad}
+.package-catalog{--sl-pack-bg:#eaf6ef;--sl-pack-edge:#b6dcc5;--sl-pack-ink:#226342}
+.package-technical{--sl-pack-bg:#f1f5f9;--sl-pack-edge:#cbd5e1;--sl-pack-ink:#40546b}
+.package-extended{--sl-pack-bg:#fff4e5;--sl-pack-edge:#edd2aa;--sl-pack-ink:#865013}
+/* Public components. Preserve the editorial layout and distinct hero treatment. */
+body:not([data-portal]) .btn{border-radius:var(--sl-control);font-weight:700;min-height:48px}
+body:not([data-portal]) .btn.small{min-height:44px}
+body:not([data-portal]) .hero .btn{min-height:54px}
+body:not([data-portal]) .package-guide .btn{background:var(--sl-green);border-color:var(--sl-green);color:white}
+body:not([data-portal]) .package-guide .btn:is(:hover,:focus-visible){background:var(--sl-deep);border-color:var(--sl-deep)}
+body:not([data-portal]) :is(.panel,.price,.estimate,.package-guide,.request-config-summary,.consent){border-radius:var(--sl-card)}
+body:not([data-portal]) :is(.panel,.estimate,.request-config-summary){border-color:var(--sl-border)}
+body:not([data-portal]) .panel{box-shadow:none}
+body:not([data-portal]) .price[class*="package-"]{background:var(--sl-pack-bg);border-color:var(--sl-pack-edge)}
+body:not([data-portal]) .fields :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:var(--sl-control);border-color:var(--sl-field)}
+body:not([data-portal]) .fields :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select){min-height:44px}
+body:not([data-portal]) .fields :is(.extra-option,.config-package){border-radius:var(--sl-control)}
+body:not([data-portal]) .fields .config-package[class*="package-"]{background:var(--sl-pack-bg);border-color:var(--sl-pack-edge);color:var(--sl-pack-ink)}
+body:not([data-portal]) .fields .config-package[class*="package-"]:has(:checked){background:var(--sl-pack-bg);border-color:var(--sl-pack-ink);box-shadow:inset 0 0 0 1px var(--sl-pack-ink)}
+body:not([data-portal]) .fields .config-package input{accent-color:var(--sl-pack-ink,var(--sl-green))}
+body:not([data-portal]) .fields .config-package:focus-within{outline:2px solid var(--sl-pack-ink,var(--sl-green));outline-offset:3px}
+body:not([data-portal]) .intro{padding-block:clamp(30px,4vw,56px)}
+body:not([data-portal]) .intro h1{line-height:1.08;letter-spacing:-.045em}
+body:not([data-portal]) .sectionhead h2,body:not([data-portal]) .section>h2{line-height:1.16;letter-spacing:-.035em}
+body:not([data-portal]) :is(.flow-text,.journey) h3{line-height:1.3;letter-spacing:-.025em}
+body:not([data-portal]) .wrap.section:not(.calc):not(.pricing-top):not(.pricing-links){padding-block:var(--sl-section)}
+body:not([data-portal]) .case-lead .pair{align-items:center}
+body:not([data-portal]) .case-lead h1{line-height:1.08;letter-spacing:-.045em}
+body:not([data-portal]) .case-shots img{border-radius:var(--sl-control)}
+body:not([data-portal]) .service-overview .service-icon svg{stroke-width:2.6}
+body:not([data-portal]) .consent button{border-radius:var(--sl-control);font-weight:650}
+/* Operational panels: quieter spacing, same brand, preserved information density. */
+body[data-portal],body:has(#login):not([data-section]){background:var(--sl-paper)}
+body[data-portal] :is(button,.action),body:has(#login):not([data-section]) :is(button,.action){border-radius:var(--sl-control)}
+body[data-portal] :is(#login,article,.tile,.metric,.pane,.empty,.sl-chat){border-radius:var(--sl-card);border-color:var(--sl-border)}
+body[data-portal] :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border-radius:var(--sl-control);border-color:var(--sl-field)}
+body[data-portal] :is(input:not([type=checkbox]):not([type=radio]),select){min-height:44px}
+body[data-portal] h1,body[data-portal] .bar h2{letter-spacing:-.035em}
+body[data-portal] h2{line-height:1.22}
+body[data-portal] .sl-chat{box-shadow:var(--sl-shadow)}
+body[data-portal] .sl-chat .sl-thread{border-radius:0}
+body[data-portal] .sl-chat .sl-chat-jump{border-radius:20px}
+body[data-portal] .sl-chat :is(.sl-chat-icon,.sl-chat-back,.sl-message-file){border-radius:var(--sl-control)}
+body[data-portal] .sl-message.mine .sl-message-bubble{background:#dceadf}
+body[data-portal] #tabs button svg{stroke-width:1.8}
+body[data-portal="profil"] .sample{border-radius:var(--sl-card)}
+body[data-portal="profil"] .field{border-radius:var(--sl-control)}
+body[data-portal="profil"] .field input{border:0}
+#catalog-lab .shell{border-radius:var(--sl-card);border-color:var(--sl-border)}
+#catalog-lab .lab-sidebar{background:var(--sl-deep)}
+#catalog-lab .lab-sidebar [aria-current=page]{background:var(--sl-lime);color:var(--sl-deep)}
+#catalog-lab .lab-sidebar button{border-radius:var(--sl-control)}
+#catalog-lab :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-family:var(--sl-font);border-radius:var(--sl-control);border-color:var(--sl-field)}
+#catalog-lab :is(.desk,.pane,.kpi,.order){border-radius:var(--sl-card)}
+#catalog-lab .identity svg,#catalog-lab .lab-sidebar button svg{stroke-width:1.8}
+@media (hover:hover) and (pointer:fine) and (min-width:681px){
+ body:not([data-portal]) .service-tile{border-radius:var(--sl-card)}
+}
+@media (max-width:680px){
+ :root{--sl-section:36px}
+ body:not([data-portal]) .hero .actions .btn{min-height:49px}
+ body:not([data-portal]) .mobile-total .btn{min-height:44px}
+ body:not([data-portal]) .config-package{padding:10px 8px}
+ body[data-portal] #tabs button{border-radius:var(--sl-control)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .btn,body[data-portal] button,#catalog-lab button,.config-package,.extra-option{transition-property:background-color,border-color,color,box-shadow,transform;transition-duration:var(--sl-motion);transition-timing-function:var(--sl-ease)}
+}
+@media(prefers-reduced-motion:reduce){.btn,body[data-portal] button,#catalog-lab button,.config-package,.extra-option{transition:none!important}}

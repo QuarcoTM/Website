@@ -7,3 +7,5 @@
 - Responsive layout, no horizontal overflow, accessible keyboard navigation and smoothly opening/closing mobile menu with hamburger-to-X transition. Respect reduced motion.
 - Check internal links, form behavior, pricing calculations, SEO basics, custom 404, performance, and mobile/desktop browser behavior before declaring completion. Report any untested or unavailable feature accurately.
 - Preserve a recoverable Git version before major edits; do not change unrelated functionality, pricing, colors or branding without approval.
+
+- Follow DESIGN.md and load design-system.css after page-specific CSS on SiteLab pages. Standalone client demos retain their own visual identity.
