@@ -61,11 +61,29 @@ with sync_playwright() as pl:
    if p.locator('h1').count()!=1 or not p.title():errors.append((url,'heading/title'))
    issues=p.evaluate('''() => [document.documentElement.scrollWidth-innerWidth, [...document.images].filter(i=>i.complete&&!i.naturalWidth&&i.src).map(i=>i.src)]''')
    if issues!=[0,[]]:errors.append((width,url,issues))
+   if url.startswith('portfolio/') and url!='portfolio/':
+    p.wait_for_selector('.viewport img[src*="views/"]')
    if url=='sravnenie/':
     assert p.evaluate('document.querySelector(".comparison-scroll").scrollWidth<=innerWidth')
     p.check('#diff');assert p.locator('.comparison tr[hidden]').count()>5
    if width in (390,1440) and url in ('','konfigurator/','ceni/','sravnenie/','portfolio/terasata/'):
     visual(p,'visual-'+str(width)+'-'+(url.replace('/','') or 'home'))
+   if width==390 and url.startswith('portfolio/') and url!='portfolio/':
+    for mode in ['tablet','phone','wide']:
+     p.click('.view-modes [value='+mode+']')
+     for idx in [1,0]:
+      p.locator('.view-pages button').nth(idx).click()
+      p.wait_for_selector('.viewport img[src$="'+mode+('-detail' if idx else '')+'.webp"]')
+      assert p.locator('.viewport').evaluate('el=>el.scrollHeight>el.clientHeight')
+   if url=='portfolio/':
+    p.click('.deck-nav button:last-child')
+    assert '/uredi/' in p.locator('[data-slot=front]').get_attribute('href')
+    p.keyboard.press('ArrowLeft')
+    assert '/terasata/' in p.locator('[data-slot=front]').get_attribute('href')
+   if url=='uslugi/':
+    assert p.locator('.mini-demo').count()==3
+    p.locator('.catalog .mini-demo button').click()
+    assert p.locator('.catalog .playing').count()
   print(width,'responsive',errors)
   if width==390:
    p.goto(root);p.click('#menu');p.click('.service-menu summary');p.keyboard.press('Escape')

@@ -1,0 +1,94 @@
+.product-view{perspective:1050px}
+.product-view .devices{transform-style:preserve-3d;isolation:auto}
+.product-view .handset{transform:translateZ(28px);box-shadow:0 0 0 1px #91a6a4,2px 3px 0 #536464,0 20px 26px -12px #061918bd}
+.product-view .laptop{box-shadow:0 0 0 1px #91a6a4,0 4px 0 #546569,0 26px 28px -17px #061918bd}
+@media(prefers-reduced-motion:no-preference){
+ .product-view .devices{transform:rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg));transition:transform .28s ease-out}
+}
+main .showcase.carousel,body[data-section=home] main .showcase.carousel{
+ display:block;position:relative;perspective:1300px;overflow:hidden;touch-action:pan-y pinch-zoom;
+ padding-block:2% 4%;user-select:none;isolation:isolate
+}
+.carousel:before{content:'';display:block;width:52%;aspect-ratio:1360/900}
+.carousel a{position:absolute;top:3%;left:24%;width:52%;backface-visibility:hidden;transform-origin:center}
+.carousel a:is([data-slot=right],[data-slot=left]){z-index:1;filter:brightness(.76);cursor:pointer}
+.carousel [data-slot=right]{transform:translateX(54%) scale(.78) rotateY(-32deg)}
+.carousel [data-slot=left]{transform:translateX(-54%) scale(.78) rotateY(32deg)}
+.carousel [data-slot=front]{z-index:2;transform:translateZ(0)}
+.carousel [data-slot=back]{opacity:0;pointer-events:none;transform:scale(.6)}
+.carousel .display-shot{box-shadow:0 16px 30px -14px #102f345e;border:3px solid white;border-radius:12px}
+.carousel img{pointer-events:none}
+.carousel a :is(h3,p){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.deck-nav,.deck-dots{display:flex;justify-content:center;align-items:center}
+.deck-nav{gap:16px;margin:6px auto 0;max-width:620px}
+.deck-nav span{flex:1;text-align:center;font-size:clamp(15px,1.3vw,19px);font-weight:650;line-height:1.35;color:var(--deep);text-wrap:balance}
+.deck-nav button,.deck-dots button{display:grid;place-items:center;background:transparent;color:var(--deep);padding:0;border:0}
+.deck-nav button{width:44px;height:44px;border-radius:50%;border:1px solid #799a94;font:26px/1 Arial}
+.deck-nav button:hover{background:#dce7df}
+.deck-dots button{width:32px;height:32px}
+.deck-dots button:before{content:'';width:7px;height:7px;border-radius:9px;background:#819995}
+.deck-dots [aria-pressed=true]:before{width:22px;background:#185e56}
+@media(max-width:720px){
+ .carousel:before,.carousel a{width:76%}
+ .carousel a{left:12%}
+ .carousel .display-shot{border-width:2px;border-radius:8px;box-shadow:0 8px 14px -7px #102f3466}
+ .deck-nav{gap:8px;margin-top:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .carousel a{transition:transform .48s cubic-bezier(.22,.74,.18,1),filter .36s,opacity .32s}
+ .deck-dots button:before{transition:width .25s}
+}
+.viewer{width:100%;text-align:center;min-width:0}
+.view-space{display:grid;place-items:center;height:clamp(280px,29vw,420px);margin:18px 0 25px;perspective:1200px}
+.bezel{position:relative;background:#0a1418;padding:2%;border-radius:14px;box-shadow:0 0 0 2px #859695,0 16px 26px #00151666;width:91%}
+.viewport{overflow:auto;scrollbar-width:thin;scrollbar-color:#809c96 #eef2ee;aspect-ratio:16/10;background:#fff;border-radius:4px;position:relative}
+.viewport img{width:100%;height:auto;display:block}
+[data-device=wide] .bezel:after{content:'';position:absolute;top:100%;left:-4%;width:108%;height:4%;border-radius:0 0 30px 30px;background:linear-gradient(#eef3f1,#97abaa 65%,#4a6264)}
+[data-device=tablet] .bezel{width:min(65%,clamp(200px,20vw,295px));border-radius:20px}
+[data-device=tablet] .viewport{aspect-ratio:4/5;border-radius:10px}
+[data-device=phone] .bezel{width:clamp(145px,14vw,202px);padding:6px;border-radius:26px}
+[data-device=phone] .viewport{aspect-ratio:390/807;border-radius:20px}
+.view-modes,.view-pages{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap}
+.viewer button{border:0;background:transparent;color:#e5efeb;padding:10px 12px;font-size:14px;min-height:44px;font-weight:600;line-height:1.2}
+.view-modes button{border-radius:8px}
+.view-modes [aria-pressed=true]{background:#e2eea1;color:#143638}
+.view-pages button{border-bottom:2px solid transparent}
+.view-pages [aria-pressed=true]{color:#e2eea1;border-color:currentColor}
+.viewer small{display:block;color:#cadad5;font-size:13px;margin-top:12px}
+@media(max-width:900px){
+ .viewer{max-width:560px;margin:auto}
+ .view-space{height:auto;min-height:210px}
+ [data-device=phone] .bezel{width:min(72%,225px)}
+ [data-device=tablet] .bezel{width:min(84%,330px)}
+ .viewer button{padding-inline:8px}
+}
+@media(min-width:901px){
+ .viewer[data-device=phone] .view-space{min-height:304px}
+}
+@media(prefers-reduced-motion:no-preference){
+ ::view-transition-group(*){animation-duration:.42s;animation-timing-function:cubic-bezier(.22,.74,.18,1)}
+ ::view-transition-group(root){animation-duration:.22s}
+ .service-tile:is(:hover,.is-scroll-active) .service-icon svg{animation:icon-enter .5s ease-out}
+ @keyframes icon-enter{from{transform:rotateY(65deg) scale(.8)}}
+}
+.service-visual:has(.mini-demo){padding:24px 12px}
+.mini-demo{background:white;border-radius:14px;padding:20px;width:min(100%,290px);box-shadow:0 16px 32px -17px #19374666;text-align:center}
+.mini-demo b{font-size:18px;letter-spacing:-.4px}
+.mini-line{display:grid;font-size:14px;margin:6px 0 15px}
+.mini-line span{grid-area:1/1}
+.mini-line span+span,.playing .mini-line span:first-child{opacity:0}
+.playing .mini-line span+span{opacity:1}
+.mini-options{display:flex;gap:4px}
+.mini-options span{flex:1;background:#edf2f0;padding:10px 0;font-size:13px;font-weight:650;border-radius:6px}
+.mini-demo button{font:inherit;font-weight:650;color:inherit;background:none;border:0;text-decoration:underline;text-underline-offset:4px;padding:14px 0 0;min-height:44px;font-size:14px}
+.web .playing .mini-options span:nth-child(2),.support .playing .mini-options span{background:#185e56;color:white}
+.catalog .playing .mini-options span:nth-child(2){flex:0;opacity:0;overflow:hidden}
+.catalog .playing .mini-options span:nth-child(odd){background:#745422;color:white}
+@media(prefers-reduced-motion:no-preference){
+ .mini-line span{transition:opacity .25s}
+ .playing .mini-line span{transition-delay:1.5s}
+ .mini-options span{transition:flex .42s,background .32s,color .32s,opacity .28s}
+ .playing .mini-options span{transition-delay:.8s}
+ .support .playing .mini-options span:first-child{transition-delay:.35s}
+ .support .playing .mini-options span:last-child{transition-delay:1.25s}
+}
