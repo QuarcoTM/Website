@@ -153,6 +153,7 @@ try:
   assert len(inquiries)==1
   lead=inquiries[0]
   A.locator('#tabs [data-id="leads"]').click()
+  A.locator('[data-do="sync"]').click()
   A.locator('[data-do="advance"][data-id="'+lead["id"]+'"]').click()
   A.locator('[name=paid]').fill("99.50")
   assert A.locator('[name=total]').input_value()=="199.00"
@@ -184,7 +185,7 @@ try:
   F.locator('[data-do="sync"]').click()
   F.locator('[data-do="requestSiteChange"][data-id="'+fresh_project["id"]+'"]').click()
   F.locator('[name=body]').fill("QA корекция на готовия сайт")
-  F.locator("#edit button:not([type])").click();F.locator("#modal").wait_for(state="hidden")
+  F.locator("#edit button:not([type])").click();F.locator("#notice").get_by_text("Записано.",exact=True).wait_for()
   assert any(x["owner"]==workflow_owner and x["kind"]=="ticket" and x["meta"]["ref"]==fresh_project["id"] for x in items)
   F.locator('[data-do="approveSite"][data-id="'+fresh_project["id"]+'"]').click()
   F.locator("#edit button:not([type])").click()
@@ -192,12 +193,14 @@ try:
   A.locator('[data-do="sync"]').click()
   A.locator('[data-do="finishSite"][data-id="'+fresh_project["id"]+'"]').click()
   assert A.locator('[name=state]').input_value()=="done"
-  A.locator("#edit button:not([type])").click();A.locator("#modal").wait_for(state="hidden")
+  A.locator("#edit button:not([type])").click();A.locator("#notice").get_by_text("Записано.",exact=True).wait_for()
   assert fresh_project["state"]=="done"
   # An outstanding payment is not money received. Record the final payment separately.
   items.append(row("payment","QA предстоящо плащане",owner=workflow_owner,state="due",amount=99.5,meta={"project":fresh_project["title"]}))
-  A.locator('[data-do="sync"]').click();A.locator('#tabs [data-id="finance"]').click()
+  A.locator('#tabs [data-id="finance"]').click()
   A.locator("#owner").select_option(workflow_owner)
+  A.locator('[data-do="sync"]').click()
+  A.get_by_role("heading",name="QA предстоящо плащане").wait_for()
   def amount(page,label):return page.locator(".tile").filter(has_text=label).locator("b").inner_text()
   assert "99,50" in amount(A,"Получено общо") and "99,50" in amount(A,"Остатък")
   A.locator('[data-do="add"][data-id="payment"]').click()
@@ -207,10 +210,11 @@ try:
   A.locator('[name=project]').fill(fresh_project["title"])
   A.locator('[name=state]').select_option("paid")
   A.locator('[name=amount]').fill("99.50")
-  A.locator("#edit button:not([type])").click();A.locator("#modal").wait_for(state="hidden")
+  A.locator("#edit button:not([type])").click();A.locator("#notice").get_by_text("Записано.",exact=True).wait_for()
   assert "199,00" in amount(A,"Получено общо") and "0,00" in amount(A,"Остатък")
-  F.locator('[data-do="sync"]').click()
   F.locator('#tabs [data-id="finance"]').click()
+  F.locator('[data-do="sync"]').click()
+  F.get_by_role("heading",name="QA окончателно плащане").wait_for()
   assert "199,00" in amount(F,"Получено общо") and "0,00" in amount(F,"Остатък")
   for p in (A,C,B,F,V):assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
   assert not errors,errors
