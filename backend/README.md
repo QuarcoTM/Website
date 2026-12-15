@@ -11,3 +11,6 @@ This is source code, not a deployed backend. Keep studio-config.js enabled:false
 6. Only after tests, enable studio-config.js and add navigation links to profil/ and admin/. Admin link should not be advertised; noindex is not a security control. RLS is the security boundary.
 
 7. Optional reminders.sql queues visible in-app reminders for renewals after a separate pg_cron activation. email-templates.ts prepares branded transactional HTML/plaintext; delivery is not implemented or connected. Test and configure a real mail provider and a durable outbox before enabling delivery.
+
+## SiteLab chat
+Chat uses existing visible, unarchived message records in sitelab_items and a separate service-role-only read-cursor table (chat.sql). Deploy backend/sitelab-chat/index.ts as sitelab-chat with custom access-code authentication (verify_jwt=false); use existing SiteLab account codes. No new public database grants. Chat polling runs while the portal is visible (8 seconds in chat, 30+ seconds elsewhere). The main portal endpoint and Nesti objects are unchanged. Sending uses a client-generated UUID for safe retries; file access uses the existing authorized portal file endpoint. No push notifications or live typing status. Rollback frontend using backup-before-sitelab-chat; additive chat data can be retained.

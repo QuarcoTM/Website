@@ -6,6 +6,7 @@ window.createDesk=({h,btn,eur,labels,states,pipeline,today,date,sum})=>{
  clients:'M15 20v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0 M16 4a3 3 0 0 1 0 6 M17 14q5 0 5 6',
  projects:'M3 5h7l3 3h8v12H3z M3 11h18',
  chat:'M3 4h18v13H9l-6 4z M7 9h10M7 13h6',
+ requests:'M5 4h14v16H5z M8 8h8 M8 12h8 M8 16h5',
  docs:'M5 2h10l4 4v16H5z M14 2v6h5 M9 12h6M9 16h6',
  finance:'M3 7h18v13H3z M3 7V5l14-3v5 M21 12h-6v4h6',
  plans:'M3 15v-4a9 9 0 0 1 18 0v5q0 5-6 5h-3 M3 11h4v6H3z M21 11h-4v6h4z',
@@ -19,8 +20,8 @@ window.createDesk=({h,btn,eur,labels,states,pipeline,today,date,sum})=>{
  const services={site:'Нов сайт',support:'Поддръжка',demo:'Предварителна визия',logo:'Лого',redesign:'Редизайн',shop:'Онлайн магазин'};
  const packs={start:'Старт',business:'Бизнес',catalog:'Каталог'};
  const service=x=>x.message?.startsWith('Помощ с достъпа')?'Помощ с достъпа':[services[x.service]||x.service||services[x.kind],packs[x.package]||x.package].filter(Boolean).join(' · ')||'Запитване';
- const navGroups=[['Работа',['home','leads','clients','projects','chat','calendar']],['Управление',['docs','finance','plans','cms','stats']],['Система',['log','archive']]];
- const short={home:'Обзор',leads:'Заявки',clients:'Клиенти',projects:'Проекти',chat:'Поща',calendar:'Срокове',docs:'Файлове',finance:'Финанси',plans:'Услуги',cms:'Сайт',stats:'Анализи',log:'История',archive:'Архив'};
+ const navGroups=[['Работа',['home','leads','clients','projects','chat','requests','calendar']],['Управление',['docs','finance','plans','cms','stats']],['Система',['log','archive']]];
+ const short={home:'Обзор',leads:'Заявки',clients:'Клиенти',projects:'Проекти',chat:'Чат',requests:'Промени',calendar:'Срокове',docs:'Файлове',finance:'Финанси',plans:'Услуги',cms:'Сайт',stats:'Анализи',log:'История',archive:'Архив'};
  const navigation=(tabs,tab,n)=>navGroups.map(([title,keys])=>'<div class="nav-group"><span>'+title+'</span>'+keys.map(k=>'<button type="button" data-do="tab" data-id="'+k+'" title="'+tabs[k]+'" aria-label="'+tabs[k]+'" aria-pressed="'+(tab===k)+'">'+icon(k)+'<span>'+tabs[k]+'</span><small>'+short[k]+'</small>'+(k==='leads'&&n?'<b>'+n+'</b>':'')+'</button>').join('')+'</div>').join('');
  const state=(text,cls='')=>'<span class="pill '+cls+'">'+h(text)+'</span>';
  const panel=(name,action,body)=>'<section class="pane"><div class="pane-title"><h3>'+name+'</h3>'+action+'</div>'+body+'</section>';
@@ -34,7 +35,7 @@ window.createDesk=({h,btn,eur,labels,states,pipeline,today,date,sum})=>{
   const controls=x.advance_eur?
    '<p>Аванс '+h(eur(x.advance_eur))+' · '+(x.welcome_state==='sent'?'Писмото е изпратено':'Няма потвърждение за изпратен имейл')+'</p>'+btn('welcome','Съобщение до клиента',x.id):
    (!x.account?btn('advance','Получен аванс',x.id):'')+btn('lead','Промени етап',x.id,true)+btn('fromlead','Подготви оферта',x.id,true);
-  const shortcuts=x.account?'<div class="row">'+btn('open','Досие',x.account)+btn('clientProjects','Проекти',x.account,true)+btn('clientDocs','Документи',x.account,true)+btn('clientFinance','Финанси',x.account,true)+btn('clientChat','Кореспонденция',x.account,true)+'</div>':'';
+  const shortcuts=x.account?'<div class="row">'+btn('open','Досие',x.account)+btn('clientProjects','Проекти',x.account,true)+btn('clientDocs','Документи',x.account,true)+btn('clientFinance','Финанси',x.account,true)+btn('clientChat','Чат',x.account,true)+'</div>':'';
   const detail=[service(x),x.support==='9.9'?'Техническа поддръжка':x.support==='19.9'?'Разширена поддръжка':''].filter(Boolean).join(' · ');
   return '<article class="lead-card"><div class="lead-head"><small>№ '+h(x.id.slice(0,12).toUpperCase())+' · '+date(x.created_at)+'</small>'+badge(x)+'</div><h3>'+h(x.name)+'</h3><div class="meta">'+h(detail)+'</div><div class="contacts"><a href="mailto:'+encodeURIComponent(x.email||'').replace('%40','@')+'">'+h(x.email)+'</a>'+(x.phone?'<a href="tel:'+h(x.phone.replace(/[^+0-9]/g,''))+'">'+h(x.phone)+'</a>':'')+'</div><p>'+h(x.message)+'</p>'+(x.source?'<small>Източник: '+h(({direct:'Директно',other:'Друг'})[x.source]||x.source)+'</small>':'')+(x.reason?'<p>'+h(x.reason)+'</p>':'')+'<div class="row">'+controls+files.filter(f=>f.inquiry===x.id).map(f=>btn('infile',f.label,f.id,true)).join('')+'</div>'+shortcuts+'</article>';
  }
@@ -71,7 +72,7 @@ window.createDesk=({h,btn,eur,labels,states,pipeline,today,date,sum})=>{
   const chart=document.getElementById('lead-chart');
   if(chart)chart.onchange=e=>{period=+e.target.value;chart.innerHTML=trend(inbox);chart.querySelector('select').focus({preventScroll:true})};
   const view=document.getElementById('view');
-  if(!['leads','clients','projects','docs','chat','finance','plans','cms','archive'].includes(tab))return;
+  if(!['leads','clients','projects','docs','requests','finance','plans','cms','archive'].includes(tab))return;
   const items=[...view.querySelectorAll(':scope > article')];
   if(!items.length)return;
   const line=document.createElement('div');line.className='desk-search';
