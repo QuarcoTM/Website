@@ -30,6 +30,8 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/pglite" @electric-sql/pglite@0.2.17
           ln -s "$RUNNER_TEMP/pglite/node_modules" node_modules
           node tools/check-advance.mjs
+      - name: Client and admin interaction regression
+        run: python -u tools/check-portal.py
       - name: Links, pricing, layouts and simulated requests
         run: |
           set -o pipefail

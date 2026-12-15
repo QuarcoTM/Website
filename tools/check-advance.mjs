@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 const sql=new PGlite()
 const read=n=>fs.readFileSync('backend/'+n,'utf8')
-await sql.exec('create role anon;create role authenticated;create role service_role;'+read('sitelab.sql')+read('portal-v2.sql').split('create function public.sitelab_submit')[0]+read('advance.sql')+read('security-hardening.sql')+read('client-decisions.sql'))
+await sql.exec('create role anon;create role authenticated;create role service_role;'+read('sitelab.sql')+read('portal-v2.sql').split('create function public.sitelab_submit')[0]+read('advance.sql')+read('security-hardening.sql')+read('client-decisions.sql')+read('client-feedback.sql')+read('monthly-reports.sql').replaceAll('now()',"timestamptz '2026-12-07 10:00:00+00'"))
 const q=async(s,v=[])=>(await sql.query(s,v)).rows
 const id=crypto.randomUUID(), admin=(await q("select id from sitelab_accounts where role='admin'"))[0].id
 await q("insert into sitelab_inquiries(id,name,email,phone,kind,package,support,message,extras) values($1,'Тест','test@example.invalid','','site','business','9.9','Тест','[\"admin\"]')",[id])
@@ -39,6 +39,26 @@ assert.equal(mails[0].text,a.message);assert.match(a.message,/#access=[0-9a-f]{6
 assert.equal((await q('select * from sitelab_items')).length,7)
 assert.equal((await q("select count(*) as n from sitelab_items where kind='task' and meta->>'category'='materials'"))[0].n,4)
 assert.equal((await q("select count(*) as n from sitelab_accounts where role='client'"))[0].n,1)
+
+const customer=(await q("select id from sitelab_accounts where role='client'"))[0].id
+const project=(await q("select id from sitelab_items where kind='project'"))[0].id
+await q("update sitelab_items set state='check' where id=$1",[project])
+const version=(await q("select updated_at::text as version from sitelab_items where id=$1",[project]))[0].version
+assert.equal((await q("select sitelab_client_decide($1,$2,$3,'approve','QA') as result",[customer,project,version]))[0].result,'ok')
+assert.equal((await q("select sitelab_client_feedback($1,$2,5,'QA') as result",[customer,project]))[0].result,true)
+const sub=crypto.randomUUID()
+await q("insert into sitelab_items(id,owner,author,kind,title,state,visible,meta) values($1,$2,$3,'subscription','QA','active',true,$4)",[sub,customer,admin,{category:'extended',report_enabled:'yes',expires:'2026-12-06',ga_property:'123456789',report_email:'test@example.invalid'}])
+const claim=async(property='123456789')=>(await q("select sitelab_report_claim($1,'2026-11-01',$2,'test@example.invalid','QA report') as id",[sub,property]))[0].id
+assert.equal(await claim(),null)
+await q("update sitelab_items set meta=jsonb_set(meta,'{expires}','\"2026-12-31\"') where id=$1",[sub])
+assert.equal(await claim('987654321'),null)
+const reportId=await claim();assert(reportId)
+assert.equal(await claim(),null)
+assert.equal((await q("select sitelab_report_finish($1,'sent') as ok",[reportId]))[0].ok,true)
+assert.equal((await q("select sitelab_report_finish($1,'sent') as ok",[reportId]))[0].ok,false)
+assert.equal((await q("select count(*) as n from sitelab_items where kind='stats' and owner=$1",[customer]))[0].n,1)
+console.log('Paid subscription, property binding, monthly idempotency and client feedback passed (fixture DB, no mail)')
+
 await q("update sitelab_accounts set active=false where role='client'")
 await call('welcome',null,null,409)
 console.log('Local PostgreSQL + mocked mail checks passed')
