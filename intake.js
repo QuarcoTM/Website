@@ -2,7 +2,7 @@
 (()=>{
  const {get,save,api,attribution,count,names,sectorNames}=window.siteLab;
  const form=$('request'),button=form.querySelector('button[type=submit]'),result=$('result'),delivery=$('delivery');
- const params=new URLSearchParams(location.search),ids=['name','tel','email','message'],configured=!$('request-config-summary').hidden;
+ const params=new URLSearchParams(location.search),privacy=params.get('privacy')==='1',ids=['name','tel','email','message'],configured=!$('request-config-summary').hidden;
  const label=id=>$(id).selectedOptions[0]?.textContent.trim()||'';
  const safe=(obj,key)=>Object.hasOwn(obj,key)?obj[key]:null;
  const project=safe(names,params.get('project')),branch=safe(sectorNames,params.get('bransh'));
@@ -10,7 +10,7 @@
  const context=[project?'По пример на „'+project+'“':'',branch?'Бранш: '+branch:'',service||''].filter(Boolean).join(' · ');
  if(context){const hint=document.createElement('p');hint.textContent=context;hint.className='context';form.querySelector('.notice').after(hint)}
  const kind=$('request-kind');
- const scope=configured?'site':params.get('vid')==='demo'?'demo':params.get('paket')==='support'?'support':['logo','redesign','shop','support'].includes(params.get('service'))?params.get('service'):'site';
+ const scope=privacy?'site':configured?'site':params.get('vid')==='demo'?'demo':params.get('paket')==='support'?'support':['logo','redesign','shop','support'].includes(params.get('service'))?params.get('service'):'site';
  kind.value=scope;
  const plain=scope!=='site';
  const copy={
@@ -49,7 +49,7 @@
  const logo=configured&&scope==='site'?SL.logo():'';
  if(logo)$('files-list').innerHTML='<label class="inline-label"><input id="attach-logo" type="checkbox" checked> Приложи логото от конфигуратора</label>';
  const extraIds=configured?(params.get('extras')||'').split(',').filter(k=>SL.extras.includes(k)||k==='business'):[];
- const key='draft-v2-'+scope+'-'+(project||'')+'-'+(branch||'');
+ const key='draft-v2-'+(privacy?'privacy':scope)+'-'+(project||'')+'-'+(branch||'');
  const previousKey=configured?key+location.search:null;
  const pending='retry-'+key;
  let challenge='';
@@ -61,6 +61,15 @@
  }));
 
  const fields=()=>Object.fromEntries([...ids,'chosen','support','request-kind'].map(id=>[id,$(id).value]));
+ if(privacy){
+  document.querySelector('main h1').textContent='Искане за лични данни';
+  document.title='Искане за лични данни | SiteLab';
+  $('request-intro').textContent='Опишете искането си за достъп, поправка, изтриване или друго право. Не прикачвайте документ за самоличност, освен ако не е поискан по сигурен канал.';
+  $('request-package-fields').hidden=true;$('chosen').value='other';$('support').value='0';
+  $('request-kind').closest('label')?.setAttribute('hidden','');$('request-kind').hidden=true;
+  $('brief').hidden=true;document.querySelector('[for=message]').textContent='Вашето искане *';
+  $('request-config-link').hidden=true;
+ }
  const stored=()=>{try{return JSON.parse(get(key))||{}}catch{return {}}};
  const draft=stored();
  if(previousKey&&get(previousKey)){
@@ -82,7 +91,7 @@
   for(const id of ['support','chosen','request-kind'])$(id).addEventListener('change',bind);
   bind();
  }
- const message=()=>[context,$('subject').value.trim()?prompt[scope]+': '+$('subject').value.trim():'',$('request-config-text').textContent.trim(),$('message').value.trim()].filter(Boolean).join('\n\n');
+ const message=()=>[privacy?'ИСКАНЕ ЗА ЛИЧНИ ДАННИ (GDPR)':'',context,$('subject').value.trim()?prompt[scope]+': '+$('subject').value.trim():'',$('request-config-text').textContent.trim(),$('message').value.trim()].filter(Boolean).join('\n\n');
  function currentText(){
   return [scope==='demo'?'Заявка за предварителна визия':'Запитване до SiteLab · '+label('request-kind'),'Име / Фирма: '+$('name').value.trim(),'Имейл: '+$('email').value.trim(),'Телефон: '+$('tel').value.trim(),...(plain?[]:['Пакет: '+label('chosen')]),...(!plain||scope==='support'?['Поддръжка: '+label('support')]:[]),message()].join('\n')
  }

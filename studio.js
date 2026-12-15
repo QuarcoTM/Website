@@ -3,15 +3,20 @@
 const by=id=>document.getElementById(id),one=s=>document.querySelector(s),many=s=>[...document.querySelectorAll(s)];
 const names={terasata:'Терасата',uredi:'Уреди за дома','za-usmivka':'За усмивка','den-i-nosht':'Ден и Нощ'};
 const sectorNames={restoranti:'Ресторанти',saloni:'Салони за красота',avtoservizi:'Автосервизи',stroitelstvo:'Строителни фирми',magazini:'Магазини','mestni-uslugi':'Местни услуги'};
-const q=new URLSearchParams(location.search),section=document.body.dataset.section;
+const q=new URLSearchParams(location.search),section=document.body.dataset.section||'';
 const root=new URL('./',document.currentScript.src),link=path=>new URL(path,root).href;
 const get=(key,local=false)=>{try{return (local?localStorage:sessionStorage).getItem('sitelab:'+key)}catch{return null}};
 const save=(key,value,local=false)=>{try{const store=local?localStorage:sessionStorage;value==null?store.removeItem('sitelab:'+key):store.setItem('sitelab:'+key,value)}catch{}};
 const api='https://ufppcglkodrrgsiwcekh.supabase.co/functions/v1/sitelab-intake';
 const page=({home:'home',uslugi:'services',portfolio:'cases',ceni:'prices',konfigurator:'config',kontakti:'contact',branshove:'sector',pomoshnik:'guide',polezno:'article','demo-zayavka':'demo','demo-panel':'demo'})[section.split('/')[0]]||'other';
-const enabled=()=>get('stats',true)==='yes';
+const consentMax=180*86400000;
+function choice(){try{const p=JSON.parse(get('stats-v2',true));return ['yes','no'].includes(p?.value)&&Number.isFinite(p.time)&&p.time<=Date.now()&&Date.now()-p.time<consentMax?p.value:null}catch{return null}}
+const enabled=()=>choice()==='yes';
+let viewed=false,sessionConsent=null;
+const effective=()=>choice()||sessionConsent;
+const permitted=()=>effective()==='yes';
 function attribution(){
- if(!enabled())return {source:null,variant:null,page};
+ if(!permitted())return {source:null,variant:null,page};
  let source=get('source'),variant=get('variant');
  if(!source){
   const tag=q.get('utm_source')?.toLowerCase();
@@ -23,24 +28,34 @@ function attribution(){
  return {page,source,variant:variant||'none'};
 }
 function count(event){
- if(enabled())fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event,...attribution()}),keepalive:true,credentials:'omit'}).catch(()=>{});
+ if(permitted())fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event,...attribution()}),keepalive:true,credentials:'omit'}).catch(()=>{});
 }
 window.siteLab={get,save,api,attribution,count,names,sectorNames};
 function refresh(){
- if(by('preference'))by('preference').textContent=enabled()?'Статистиката е разрешена.':'Статистиката е изключена.';
+ if(by('preference'))by('preference').textContent=permitted()?'Статистиката е разрешена.':'Статистиката е изключена.';
  if(one('[data-main-action]'))one('[data-main-action]').textContent=attribution().variant==='B'?'Конфигурирай сайт':'Изчисли цена';
 }
+function viewOnce(){if(permitted()&&!viewed){viewed=true;count('view')}}
 function preference(v){
- save('stats',v,true);if(v==='no'){save('source',null);save('variant',null)}
- one('.consent')?.remove();refresh();count('view');
+ if(!['yes','no'].includes(v))return;
+ sessionConsent=v;save('stats-v2',JSON.stringify({value:v,time:Date.now()}),true);save('stats',null,true);
+ if(v==='no'){save('source',null);save('variant',null)}
+ one('.consent')?.remove();refresh();viewOnce();
 }
-if(!get('stats',true)&&page==='home'){
- const box=document.createElement('aside');box.className='consent';box.setAttribute('aria-label','Статистика по избор');
- box.innerHTML='<span>Разрешавате ли статистика за посещенията? <a class="textlink" href="poveritelnost/">Подробности</a></span><button data-stats="no">Отказвам</button><button data-stats="yes">Разрешавам</button>';
- one('.assurances').after(box);
+function renderConsent(){
+ if(effective()||one('.consent')||section==='poveritelnost')return;
+ const box=document.createElement('aside');box.className='consent';box.setAttribute('aria-label','Настройки за статистика');
+ box.innerHTML='<span>Разрешавате ли статистика за посещенията? <a class="textlink">Настройки</a></span><button type="button" data-stats="no">Отказвам</button><button type="button" data-stats="yes">Разрешавам</button>';
+ box.querySelector('a').href=link('poveritelnost/');
+ box.querySelectorAll('button').forEach(b=>b.onclick=()=>preference(b.dataset.stats));
+ // Normal document flow: no overlay or forced acceptance.
+ const main=one('main');if(main)main.prepend(box);else document.body.prepend(box);
 }
+if(!effective()){save('source',null);save('variant',null)}
 many('[data-stats]').forEach(b=>b.onclick=()=>preference(b.dataset.stats));
-refresh();count('view');
+renderConsent();refresh();viewOnce();
+window.addEventListener('storage',e=>{if(e.key==='sitelab:stats-v2'||e.key===null){sessionConsent=null;if(!permitted()){save('source',null);save('variant',null)}if(effective())one('.consent')?.remove();else renderConsent();refresh();viewOnce()}});
+window.addEventListener('pageshow',()=>{if(!permitted()){save('source',null);save('variant',null)}renderConsent();refresh();viewOnce()});
 one('[data-main-action]')?.addEventListener('click',()=>count('main'));
 const cached=get('config',true);
  if(cached){try{if(Date.now()-JSON.parse(cached).time>=2592000000)save('config',null,true)}catch{save('config',null,true)}}
