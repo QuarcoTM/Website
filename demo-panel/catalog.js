@@ -111,7 +111,7 @@
   for(let i=0;i<=4;i++){const val=max*i/4;svg+='<path stroke="#e6ece9" d="M46 '+y(val)+'H522"/><text x="36" y="'+(y(val)+4)+'" text-anchor="end">'+val+'</text>'}
   svg+='<polygon points="46,164 '+line+' 522,164" fill="url(#tint)"/><polyline fill="none" stroke="#127661" stroke-width="3" stroke-linejoin="round" points="'+line+'"/>';
   values.forEach((v,i)=>{
-   if(i%Math.ceil(period/7)===0||i===period-1&&period===7)svg+='<text x="'+x(i)+'" y="188" text-anchor="middle">'+day(period-1-i)+'</text>';
+   if(i%Math.ceil(period/7)===0||i===period-1&&period===7)svg+='<text x="'+x(i)+'" y="188" text-anchor="'+(i===period-1?'end':'middle')+'">'+day(period-1-i)+'</text>';
    svg+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(period===7?4:2.5)+'" fill="white" stroke="#127661" stroke-width="2"/>';
   });
   $('plot').innerHTML=svg+'</svg>';
@@ -217,7 +217,6 @@
  $('banner-form').onsubmit=e=>{e.preventDefault();if(!settings().text&&settings().motion!=='none'){$('ad-status').textContent='Въведете текст.';return}ad=settings();$('ad-status').textContent='Банерът е запазен.'};
  function go(i){
   section=i;page=0;$('page-title').textContent=names[i];
-  $('sections').setAttribute('aria-expanded','false');
   [...$('sections-list').children].forEach((b,j)=>b.setAttribute('aria-current',i===j?'page':'false'));
   $('period').hidden=![0,1,4].includes(i);
   for(const [id,show] of Object.entries({'summary-lab':[0,4],sales:[0,1],catalog:[2],categories:[3],stats:[4],'banner-settings':[5]}))$(id).hidden=!show.includes(i);
@@ -233,7 +232,6 @@
  names.forEach((name,i)=>{
   const b=button('',()=>navigate(i));b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[i]+'"/></svg>';b.append(name);$('sections-list').append(b);
  });
- $('sections').onclick=()=>$('sections').setAttribute('aria-expanded',String($('sections').getAttribute('aria-expanded')!=='true'));
  $('all-orders').onclick=()=>{$('filter').value='';navigate(1)};
  $('restore').onclick=()=>{if(confirm('Да възстановя ли всички примерни данни?'))location.reload()};
  categories();reset();loadAd();fromHash();
