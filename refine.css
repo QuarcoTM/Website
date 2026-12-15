@@ -64,10 +64,6 @@ body[data-section=sravnenie] .comparison-scroll{overflow:visible}
  body[data-section=home] .showcase{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
  body[data-section=home] .showcase h3{margin:7px 0 0;font-size:17px}
  body[data-section=home] .showcase p{font-size:14px}
- body[data-section=home] .service-tile{min-height:0;padding:15px 0;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
- body[data-section=home] .service-tile :is(.service-icon,p){display:none}
- body[data-section=home] .service-tile :is(h3,.service-bottom){margin:0;padding:0}
- body[data-section=home] .service-tile h3{font-size:21px}
  .foot{gap:20px 14px}.foot>div:first-child,.foot>div:last-child{grid-column:1/-1}
  .foot>div:last-child{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.foot>div:last-child h3{grid-column:1/-1}
  .foot a{font-size:14px;overflow-wrap:anywhere}
@@ -78,3 +74,32 @@ body[data-section=sravnenie] .comparison-scroll{overflow:visible}
 @media(max-width:400px){.designer .duo{grid-template-columns:1fr}.gallery-controls .scroll-shot{font-size:12px;padding:0 7px}}
 @media(prefers-reduced-motion:reduce){.detail-layer img,main .loading-shot{transition:none;animation:none}}
 .comparison-scroll .comparison thead tr th{background:#143638!important;color:white!important}.comparison-scroll thead{top:var(--header-height,78px)}.comparison-scroll tfoot th{grid-column:1/-1}.comparison-scroll tfoot .btn{min-width:0;width:100%;padding-inline:3px}.fold{font-family:inherit;font-weight:650;font-size:15px}.comparison-scroll table.comparison{overflow:visible}
+
+@media(max-width:800px){
+ .service-overview .sectionhead{flex-direction:row;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+ .service-overview .sectionhead .textlink{font-size:14px}
+ .service-overview .service-tiles{grid-template-columns:1fr;gap:0}
+ .service-overview .service-tiles article.service-tile{
+  position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) 16px;
+  align-items:center;gap:4px 14px;padding:18px 2px;min-height:0;
+  background:transparent;border:0;border-radius:0;transform:none;box-shadow:none
+ }
+ .service-overview .service-tiles article.service-tile+.service-tile{border-top:1px solid #d5ded5}
+ .service-overview .service-tile .service-icon{
+  grid-row:1/3;width:48px;height:48px;margin:0;border-radius:13px;
+  background:var(--service-hover);color:var(--service-edge)
+ }
+ .service-overview .service-tile .service-icon svg{width:32px;height:32px;stroke-width:3}
+ .service-overview .service-tile h3{margin:0;font-size:clamp(16px,4.6vw,19px);line-height:1.25;letter-spacing:-.3px}
+ .service-overview .service-tile p{display:none}
+ .service-overview .service-tile .service-bottom{grid-column:2;padding:0;margin:0;border:0;display:block}
+ .service-overview .service-bottom strong{display:block;color:#42615b;font-size:15px;line-height:1.35;font-weight:500;letter-spacing:0}
+ .service-overview .service-button{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;font-size:0;text-decoration:none}
+ .service-overview .service-button:after{content:"";width:8px;height:8px;border:solid #185e56;border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:7px}
+ .service-overview .service-button:focus-visible{outline:2px solid #185e56;outline-offset:2px}
+ .service-overview .service-tile:is(:active,:focus-within) h3{color:#185e56}
+}
+@media(max-width:350px){
+ .service-overview .service-tiles article.service-tile{column-gap:9px}
+ .service-overview .service-tile .service-icon{width:39px;height:39px}
+}
