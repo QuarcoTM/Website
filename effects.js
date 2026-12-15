@@ -29,29 +29,41 @@
    draw();
   }
  }
- // No scale or animated shadow: the original-sized text and card move on a composited layer.
+ // A single, pre-armed fade-up per card. No observer-driven rewind or scaling.
  const prices=all('.price.package-start,.price.package-business,.price.package-catalog');
- if(prices.length&&'IntersectionObserver' in window){
-  const active=new Map(),seen=new Set();
+ if(prices.length){
+  const root=document.documentElement;
   prices.forEach(p=>p.classList.add('motion-price'));
-  const cancel=p=>{const a=active.get(p);active.delete(p);a?.cancel();delete p.dataset.priceReveal};
-  const io=new IntersectionObserver(entries=>{
-   let order=0;
-   for(const e of entries){
-    const p=e.target.closest('.price');
-    if(!e.isIntersecting||seen.has(p)||reduce.matches||!p.animate)continue;
-    seen.add(p);
-    const delay=order++*260;
-    p.dataset.priceReveal='playing';
-    const animation=p.animate([{opacity:.42,transform:'translate3d(0,24px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:1200,delay,fill:'backwards',easing:'cubic-bezier(.25,.55,.3,1)'});
-    active.set(p,animation);
-    animation.onfinish=()=>{if(active.get(p)===animation){active.delete(p);p.dataset.priceReveal='done'}};
-   }
-  },{threshold:0,rootMargin:'0px 0px 28px 0px'});
-  const exit=new IntersectionObserver(entries=>{for(const e of entries)if(!e.isIntersecting){seen.delete(e.target);cancel(e.target)}},{rootMargin:'120px 0px'});
-  prices.forEach(p=>{io.observe(p.querySelector('h3')||p);exit.observe(p)});
-  reduce.addEventListener('change',()=>{if(reduce.matches)prices.forEach(p=>{cancel(p);seen.delete(p)})});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const p of active.keys()){cancel(p);p.dataset.priceReveal='done'}});
+  let observer=null;
+  const complete=p=>{
+   observer?.unobserve(p);
+   p.dataset.priceReveal='done';
+   p.style.removeProperty('--price-delay');
+  };
+  if(!reduce.matches&&'IntersectionObserver' in window&&!document.hidden){
+   observer=new IntersectionObserver(entries=>{
+    const incoming=entries.filter(e=>e.isIntersecting&&e.target.dataset.priceReveal==='pending').sort((a,b)=>prices.indexOf(a.target)-prices.indexOf(b.target));
+    incoming.forEach((e,i)=>{
+     const p=e.target;observer.unobserve(p);
+     p.style.setProperty('--price-delay',i*220+'ms');
+     p.dataset.priceReveal='playing';
+    });
+   },{threshold:0,rootMargin:'0px 0px 0px 0px'});
+   // At restored scroll positions do not hide cards whose heading is already above the screen.
+   const header=$('header')?.getBoundingClientRect().bottom||0;
+   const above=prices.map(p=>(p.querySelector('h3')||p).getBoundingClientRect().bottom<header);
+   prices.forEach((p,i)=>{
+    if(above[i]){complete(p);return}
+    p.dataset.priceReveal='pending';
+    p.addEventListener('animationend',e=>{if(e.target===p&&e.animationName==='price-fade-up')complete(p)});
+    p.addEventListener('focusin',()=>complete(p));
+    observer.observe(p);
+   });
+  }else prices.forEach(complete);
+  root.classList.remove('price-reveal-boot');
+  const finishPrices=()=>{observer?.disconnect();prices.forEach(complete)};
+  reduce.addEventListener('change',()=>{if(reduce.matches)finishPrices()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)finishPrices()});
  }
  const slider=$('#redesign-split');
  if(slider){const stage=slider.closest('.redesign-stage'),update=()=>{stage.style.setProperty('--split',slider.value+'%');slider.setAttribute('aria-valuetext',slider.value+'% преди, '+(100-Number(slider.value))+'% след')};slider.addEventListener('input',update);update()}

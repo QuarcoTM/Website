@@ -84,9 +84,14 @@ try:
    p.goto(base+"ceni/")
    p.locator(".price.package-start h3").scroll_into_view_if_needed()
    p.wait_for_function("document.querySelector('.price.package-start').dataset.priceReveal==='playing'")
-   assert p.locator(".price.package-start").evaluate("(e)=>e.getAnimations().some(a=>a.effect.getTiming().duration===1200&&a.effect.getKeyframes().every(k=>!String(k.transform).includes('scale')))")
+   assert p.locator(".price.package-start").evaluate("(e)=>e.getAnimations().some(a=>a.animationName==='price-fade-up'&&a.effect.getTiming().duration===1200&&a.effect.getKeyframes()[0].opacity==='0')")
+
    p.wait_for_function("document.querySelector('.price.package-start').dataset.priceReveal==='done'")
    assert p.locator(".price.package-start").evaluate("(e)=>getComputedStyle(e).opacity")== "1"
+   p.locator("footer").scroll_into_view_if_needed()
+   p.locator(".price.package-start h3").scroll_into_view_if_needed()
+   assert p.locator(".price.package-start").get_attribute("data-price-reveal")=="done"
+   assert p.locator(".price.package-start").evaluate("(e)=>!e.getAnimations().some(a=>a.animationName==='price-fade-up')")
    # Lightweight visual effects: motion and exact underlying prices.
    p.goto(base)
    assert p.locator(".price.motion-price").count()==3

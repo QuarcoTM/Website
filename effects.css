@@ -33,7 +33,14 @@
  @keyframes hero-laptop-scroll{from{translate:0 0}to{translate:0 37px}}
  @keyframes hero-phone-scroll{from{translate:0 0}to{translate:0 -29px}}
  .price.motion-price{transition:translate .3s cubic-bezier(.2,.7,.2,1),border-color .2s}
- .price.motion-price[data-price-reveal=playing]{will-change:transform,opacity;translate:none!important;transition:none!important}
+ /* Prepare below-fold content before it enters the viewport. Never fade backwards. */
+ html.price-reveal-boot .price:is(.package-start,.package-business,.package-catalog):not([data-price-reveal]),
+ .price.motion-price[data-price-reveal=pending]{opacity:0;transform:translate3d(0,34px,0);transition:none!important}
+ .price.motion-price[data-price-reveal=playing]{animation:price-fade-up 1200ms cubic-bezier(.24,.62,.35,1) var(--price-delay,0ms) both;will-change:transform,opacity;translate:none!important;transition:none!important}
+ @keyframes price-fade-up{
+  0%{opacity:0;transform:translate3d(0,34px,0)}
+  100%{opacity:1;transform:translate3d(0,0,0)}
+ }
  .motion-journey:after{transition:transform var(--journey-duration,760ms) cubic-bezier(.22,.65,.25,1)}
  .motion-journey>div:before{transition:background .3s,box-shadow .3s}
  .motion-journey>div h3{transition:color .3s}
@@ -56,7 +63,7 @@
  @keyframes feature-result{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
 }
 @media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
- .price.motion-price:not([data-price-reveal=playing]):hover{translate:0 -5px;box-shadow:0 12px 24px #14363812}
+ .price.motion-price[data-price-reveal=done]:hover{translate:0 -5px;box-shadow:0 12px 24px #14363812}
 }
 @media(prefers-reduced-motion:reduce){.motion-journey:after{transform:scaleY(1)}}
 
