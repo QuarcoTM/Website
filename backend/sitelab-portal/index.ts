@@ -17,6 +17,7 @@ const txt=(x:unknown,n=180)=>typeof x==='string'?x.trim().slice(0,n):''
 const random=()=>crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-','')
 async function db(path:string,body?:unknown,method='POST'){
  const r=await fetch(Deno.env.get('SUPABASE_URL')+'/rest/v1/'+path,{method:body===undefined?'GET':method,headers:secret,body:body===undefined?undefined:JSON.stringify(body)})
+ if(r.status===404&&path==='rpc/sitelab_previous_file'&&(await r.json()).code==='PGRST202')return []
  if(!r.ok)throw Error('db')
  return await r.json()
 }
@@ -26,6 +27,45 @@ const validFile=(v:unknown)=>typeof v==='string'&&v.length<=4200000&&/^data:(ima
 async function settings(){
  const rows=await db('sitelab_options?select=key,value')
  return Object.fromEntries(rows.map((r:{key:string,value:string})=>[r.key,r.value]))
+}
+const mailConfig=()=>({api:Deno.env.get('SITELAB_RESEND_API_KEY'),from:Deno.env.get('SITELAB_MAIL_FROM')})
+const mailReady=()=>Boolean(mailConfig().api&&mailConfig().from)
+const names:Record<string,string>={site:'Уебсайт',support:'Поддръжка',demo:'Уебсайт',logo:'Изработка на лого',redesign:'Редизайн',shop:'Онлайн магазин',start:'Старт',business:'Бизнес',catalog:'Каталог',tech:'Техническа поддръжка',extended:'Разширена поддръжка',lang:'Допълнителен език',booking:'Записване на часове',blog:'Блог',google:'Google Business',analytics:'Статистика',calculator:'Калкулатор',admin:'Админ панел',page:'Допълнителна страница'}
+async function advance(id:string,actor:string,paid:number|null,total:number|null,send:boolean){
+ const [lead]=await db('sitelab_inquiries?id=eq.'+id+'&select=service,package,support,extras,advance_eur')
+ if(!lead||(!paid&&!lead.advance_eur))return bad()
+ const title=[names[lead.service]||'Уебсайт',lead.package==='support'?'':names[lead.package]].filter(Boolean).join(' · ')
+ const services=[...lead.extras.map((x:string)=>names[x==='business'?'google':x]||x),lead.support==='9.9'?names.tech:lead.support==='19.9'?names.extended:''].filter(Boolean).join(', ')
+ // Stable across retries. Only the hash is stored. Rotating or disabling the account invalidates it.
+ const bytes=new TextEncoder()
+ const signer=await crypto.subtle.importKey('raw',bytes.encode(key),{name:'HMAC',hash:'SHA-256'},false,['sign'])
+ const sig=await crypto.subtle.sign('HMAC',signer,bytes.encode('sitelab-welcome-v1:'+id))
+ const access=Array.from(new Uint8Array(sig),n=>n.toString(16).padStart(2,'0')).join('')
+ const result=await db('rpc/sitelab_advance',{inquiry_id:id,actor_id:actor,paid,total,access_hash:await hash('portal:'+access),project_name:title,services})
+ if(!result)return reply({error:'conflict'},409)
+ const {number,email}=result
+ const link=origin+'/Website/profil/#access='+access
+ const money=(n:number)=>n.toFixed(2).replace('.',',')+' €'
+ const message=['Здравейте,','','Получихме аванса ви от '+money(result.paid)+'.','Вашият клиентски номер е '+number+'.','','Отворете клиентския си панел, за да следите проекта и плащанията си.',link,'','Запазете това писмо. Връзката е лична и дава достъп до проекта ви. Не я препращайте.','','Екипът на SiteLab'].join('\n')
+ let state=result.state
+ if(send&&state!=='sent'){
+  const {api,from}=mailConfig()
+  state='unconfigured'
+  if(api&&from){
+   state='failed'
+   if(/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)){
+    try{
+     const response=await fetch('https://api.resend.com/emails',{method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),
+      headers:{Authorization:'Bearer '+api,'Content-Type':'application/json','Idempotency-Key':'sitelab-welcome-'+id},
+      body:JSON.stringify({from,to:[email],subject:'SiteLab · Клиентски номер '+number,text:message})})
+     if(response.ok&&(await response.json()).id)state='sent'
+    }catch{/* Keep the payment and allow a retry. */}
+   }
+  }
+  const changed=await db('sitelab_inquiries?id=eq.'+id+'&welcome_state=neq.sent&select=id',{welcome_state:state},'PATCH')
+  if(!changed.length)state='sent'
+ }
+ return reply({number,state,message})
 }
 Deno.serve(async req=>{
  if(req.headers.get('origin')!==origin)return deny()
@@ -71,7 +111,7 @@ Deno.serve(async req=>{
   const token=p.token.trim()
   const cond=code(token)?'token_hash=eq.'+await hash('portal:'+token):/^[0-9a-f-]{72}$/.test(token)?'activation_code=eq.'+token:null
   if(!cond)return deny()
-  const [user]=await db('sitelab_accounts?active=eq.true&select=id,label,role&'+cond)
+  const [user]=await db('sitelab_accounts?active=eq.true&select=id,label,role,client_number&'+cond)
   if(!user)return deny()
   const admin=user.role==='admin',uid=user.id
   if(act==='rotate'){
@@ -85,13 +125,13 @@ Deno.serve(async req=>{
     return reply({user,rows:rows.filter((x:{kind:string})=>!privateKinds.includes(x.kind))})
    }
    const [clients,rows,inbox,files,history,daily]=await Promise.all([
-    db('sitelab_accounts?role=eq.client&select=id,label,active&order=created_at.desc'),
+    db('sitelab_accounts?role=eq.client&select=id,label,active,client_number&order=created_at.desc'),
     db('sitelab_items?select='+fields+'&order=updated_at.desc'),
-    db('sitelab_inquiries?select=id,created_at,kind,service,name,email,phone,package,support,message,status,source,reason,extras,account,revenue_eur&order=created_at.desc'),
+    db('sitelab_inquiries?select=id,created_at,kind,service,name,email,phone,package,support,message,status,source,reason,extras,account,revenue_eur,advance_eur,welcome_state&order=created_at.desc'),
     db('sitelab_attachments?select=id,label,inquiry'),
     db('sitelab_history?select=seq,stamp,entity,action,summary,record_id&order=seq.desc&limit=200'),
     db('sitelab_daily?select=*&order=day.desc&limit=1000')])
-   return reply({user,clients,rows,inbox,files,history,daily})
+   return reply({user,clients,rows,inbox,files,history,daily,mailReady:mailReady()})
   }
   if(act==='file'&&uuid(p.id)){
    if(p.inbox&&admin){
@@ -131,6 +171,12 @@ Deno.serve(async req=>{
    return rows.length?reply({ok:true,id:rows[0].id}):bad()
   }
   if(!admin)return deny()
+  if(act==='advance'&&uuid(p.id)){
+   const valid=(x:number)=>Number.isFinite(x)&&x>0&&x<=9999999999.99&&Number(x.toFixed(2))===x
+   if(!valid(p.paid)||!valid(p.total)||p.total<p.paid)return bad()
+   return await advance(p.id,uid,p.paid,p.total,true)
+  }
+  if((act==='welcome'||act==='resend')&&uuid(p.id))return await advance(p.id,uid,null,null,act==='resend')
   if(act==='client'&&txt(p.label)){
    const t=random(),data={label:txt(p.label),role:'client',active:true,token_hash:await hash('portal:'+t)}
    const [client]=await db('sitelab_accounts?select=id'+(uuid(p.id)?'&role=eq.client&id=eq.'+p.id:''),data,uuid(p.id)?'PATCH':'POST')
@@ -140,7 +186,7 @@ Deno.serve(async req=>{
    await db('sitelab_accounts?role=eq.client&id=eq.'+p.id,{active:false,token_hash:null},'PATCH');return reply({ok:true})
   }
   if(act==='lead'&&uuid(p.id)&&['new','qualified','offer','won','lost'].includes(p.status)){
-   await db('sitelab_inquiries?id=eq.'+p.id+'&select=id',{status:p.status,reason:txt(p.reason,500),revenue_eur:Number.isFinite(p.amount)?p.amount:null,account:uuid(p.owner)?p.owner:null},'PATCH');return reply({ok:true})
+   const changed=await db('sitelab_inquiries?id=eq.'+p.id+'&advance_eur=is.null&select=id',{status:p.status,reason:txt(p.reason,500),revenue_eur:Number.isFinite(p.amount)?p.amount:null,account:uuid(p.owner)?p.owner:null},'PATCH');return changed.length?reply({ok:true}):reply({},409)
   }
   if(act==='archive'&&uuid(p.id)){
    await db('sitelab_items?id=eq.'+p.id+'&select=id',{archived:!!p.archive},'PATCH');return reply({ok:true})

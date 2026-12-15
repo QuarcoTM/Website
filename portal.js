@@ -21,7 +21,7 @@ const join=(list,render)=>list.length?list.map(render).join(''):'<p class="empty
 const sum=(list,k,field='amount')=>list.filter(x=>x.kind===k).reduce((s,x)=>s+Number(x[field]||0),0);
 let token='',data,tab='home',owner='',stage='',busy=false;
 const call=(a,p={})=>SL.call(a,{...p,token});
-const clients=()=>Object.fromEntries((data.clients||[]).map(c=>[c.id,c.label]));
+const clients=()=>Object.fromEntries((data.clients||[]).map(c=>[c.id,[c.label,c.client_number].filter(Boolean).join(' · ')]));
 const active=()=>data.rows.filter(x=>!x.archived&&(!owner||x.owner===owner));
 const row=id=>data.rows.find(x=>x.id===id);
 const notice=t=>{$('notice').hidden=!t;$('notice').textContent=t};
@@ -73,7 +73,7 @@ function render(){
  const due=rows.filter(x=>x.due&&!['done','closed','paid','approved'].includes(x.state)).sort((a,b)=>a.due.localeCompare(b.due));
  const alerts=due.filter(x=>Date.parse(x.due)-Date.parse(today())<=30*86400000);
  $('tabs').innerHTML=admin?desk.navigation(tabs,tab,inbox.filter(x=>x.status==='new').length):Object.entries(tabs).map(([k,v])=>btn('tab',v,k).replace('type="button"','aria-pressed="'+(k===tab)+'" type="button"')).join('');
- let html='<div class="bar"><h2>'+h(admin?tabs[tab]:data.user.label+' · '+tabs[tab])+'</h2>'+(admin?'<select id="owner" aria-label="Клиент">'+options({'':'Всички клиенти',...clients()},owner)+'</select>':'')+'</div>';
+ let html='<div class="bar"><h2>'+h(admin?tabs[tab]:[data.user.label,data.user.client_number,tabs[tab]].filter(Boolean).join(' · '))+'</h2>'+(admin?'<select id="owner" aria-label="Клиент">'+options({'':'Всички клиенти',...clients()},owner)+'</select>':'')+'</div>';
  if(tab==='home'&&admin){
   html+=desk.overview(rows,inbox,alerts,clients());
  }else if(tab==='home'){
@@ -82,7 +82,7 @@ function render(){
   html+=finance(rows)+plan(rows)+'<div class="bar">'+(admin?btn('add','Нов проект','project')+btn('add','Нова оферта','offer'):btn('add','Поискай помощ','ticket')+btn('add','Изпрати файл','document')+btn('add','Поръчай допълнение','order'))+'</div>';
   html+='<h2>Текущи проекти и задачи</h2>'+join(rows.filter(x=>['project','task','preview'].includes(x.kind)&&!['done','closed'].includes(x.state)),card)
  }else if(tab==='leads')html+=leads();
- else if(tab==='clients')html+=btn('client','Добави клиент')+'<hr>'+join(data.clients.filter(c=>!owner||c.id===owner),c=>'<article><h3>'+h(c.label)+'</h3><p>'+h(rows.filter(x=>x.kind==='project'&&x.owner===c.id).map(x=>x.title).join(', '))+'</p><div class="row">'+btn('open','Досие',c.id)+btn('client',c.active?'Смяна на кода':'Активирай',c.id,true)+(c.active?btn('disable','Спри достъпа',c.id,true):'Спрян достъп')+'</div></article>');
+ else if(tab==='clients')html+=btn('client','Добави клиент')+'<hr>'+join(data.clients.filter(c=>!owner||c.id===owner),c=>'<article><h3>'+h(clients()[c.id])+'</h3><p>'+h(rows.filter(x=>x.kind==='project'&&x.owner===c.id).map(x=>x.title).join(', '))+'</p><div class="row">'+btn('open','Досие',c.id)+btn('client',c.active?'Смяна на кода':'Активирай',c.id,true)+(c.active?btn('disable','Спри достъпа',c.id,true):'Спрян достъп')+'</div></article>');
  else if(tab==='calendar')html+=join(due,x=>'<h3>'+date(x.due)+'</h3>'+card(x));
  else if(tab==='archive')html+='<div class="row">'+btn('backup','Изтегли копие')+btn('import','Отвори копие')+'</div><p>Копието включва записите от панела и техните прикачени файлове.</p>'+join(data.rows.filter(x=>x.archived&&(!owner||owner===x.owner)),card);
  else if(tab==='log')html+='<p>При редакция се пази предишната версия на данните. При подмяна запазваме и предишния файл.</p>'+join(data.history,x=>'<article>'+h(new Date(x.stamp).toLocaleString('bg-BG'))+' · '+h(x.action)+' · '+h(x.summary)+' '+(x.entity==='sitelab_items'&&x.action==='UPDATE'?btn('restore','Върни версия',x.seq,true):'')+'</article>');
@@ -221,9 +221,46 @@ function snapshot(restore){
  });
  $('edit').querySelector('button').textContent=restore?'Отвори':'Изтегли копие';
 }
+const mailStatus={sent:'Писмото е прието от Resend за изпращане.',failed:'Изпращането не е потвърдено. Опитайте отново.',pending:'Изпращането не е потвърдено.',unconfigured:'Имейлът не е изпратен. Пощата още не е настроена.'};
+function welcome(id,result){
+ const retry=result.state!=='sent'&&data.mailReady;
+ show('<h2>Клиент '+h(result.number)+'</h2><p>'+h(mailStatus[result.state])+'</p><label>Съобщение с лична връзка<textarea id="new-code" rows="9" readonly>'+h(result.message)+'</textarea></label><p class="meta">Изпратете връзката само на този клиент.</p><div class="row">'+btn('copy','Копирай съобщението')+(retry?btn('resend','Изпрати имейл',id,true):'')+'</div>');
+}
+function recordAdvance(lead){
+ const id=lead.id;
+ const offer=data.rows.find(x=>x.kind==='offer'&&!x.archived&&x.meta.ref===id&&+x.amount>0&&(!x.owner||x.owner===lead.account));
+ const price=Number(lead.revenue_eur||offer?.amount||0);
+ const notify=data.mailReady?'Ще изпратим клиентския номер и личната връзка на този адрес.':'Имейлът не е настроен. Ще получите готово съобщение за копиране.';
+ const attrs='step=".01" min=".01" max="9999999999.99" required';
+ dialog('Получен аванс','<p><b>'+h(lead.name)+'</b><br>'+h(lead.email)+'</p><p class="meta">'+notify+'</p>'+
+  input('Получена сума (€)','paid','','number',attrs+' autofocus')+
+  '<p id="balance" role="status"></p><details><summary>Промени общата цена</summary>'+
+  input('Договорена цена (€)','total',price||'','number',attrs)+'</details>',async f=>{
+   const paid=+f.get('paid'),total=+f.get('total');
+   if(total<paid||!paid)throw Error('Авансът не може да надвишава общата цена.');
+   const result=await call('advance',{id,paid,total});
+   welcome(id,result);await refresh()
+  });
+ const form=$('edit'),{paid,total}=form.elements;
+ let manual=false;
+ const update=()=>{
+  if(!manual&&!price)total.value=paid.value?(2*Number(paid.value)).toFixed(2):'';
+  const rest=Number(total.value)-Number(paid.value);
+  const source=manual?'Договорена цена':lead.revenue_eur?'По запитването':price?'По последната оферта':'При 50% аванс';
+  $('balance').textContent=!total.value?'Общата цена ще се изчисли при 50% аванс.':source+' · '+eur(total.value)+(paid.value?' · '+(rest<0?'Проверете сумата':'Остатък '+eur(rest)):'');
+ };
+ paid.oninput=update;total.oninput=()=>{manual=true;update()};update();
+ form.addEventListener('invalid',e=>{if(e.target===total)total.closest('details').open=true},true);
+ form.querySelector('button').textContent=data.mailReady?'Запиши и изпрати':'Запиши аванса';
+ paid.focus()
+}
 async function action(a,id){
  if(admin&&['backup','import'].includes(a))return snapshot(a==='import');
  const x=row(id),lead=data.inbox?.find(l=>l.id===id);
+ if(admin&&lead&&a==='advance')return recordAdvance(lead);
+ if(admin&&lead&&['welcome','resend'].includes(a)){
+  const result=await call(a,{id});welcome(id,result);if(a==='resend')await refresh();return
+ }
  if(a==='cancel')return close();
  if(admin&&a==='stage'){stage=id;return render()}
  if(admin&&a==='readlead'&&lead)return show(desk.leadCard(lead,data.files));
@@ -248,7 +285,7 @@ async function action(a,id){
  }
  if(a==='client'){
   if(id&&!confirm('Старият код ще бъде спрян. Продължавате ли?'))return;
-  const label=id?clients()[id]:prompt('Име на клиента');
+  const label=id?data.clients.find(c=>c.id===id).label:prompt('Име на клиента');
   if(label?.trim()){const c=await call('client',{label,id:id||undefined});reveal(c.token);await refresh()}return
  }
  if(a==='lead')return dialog('Запитване № '+id.slice(0,12),select('Статус','status',pipeline,lead.status)+select('Клиент','owner',{'':'Без клиент',...clients()},lead.account)+input('Стойност (€)','amount',lead.revenue_eur,'number','min="0" step=".01"')+input('Причина за отказ','reason',lead.reason),async f=>{
@@ -274,7 +311,7 @@ async function action(a,id){
 async function run(fn){
  if(busy)return;busy=true;notice('');$('issue').textContent='';
  try{await fn()}catch(err){
-  const msg=({'403':'Невалиден код или отказан достъп.','400':'Проверете полетата и формата на файла.','500':'Неуспешна операция. Проверете въведените данни.'})[err.message]||(/^[А-Я]/.test(err.message)?err.message:'Няма потвърждение. Обновете и проверете записа.');
+  const msg=({'409':'Записът или достъпът е променен. Обновете панела и проверете клиента.','403':'Невалиден код или отказан достъп.','400':'Проверете полетата и формата на файла.','500':'Неуспешна операция. Проверете въведените данни.'})[err.message]||(/^[А-Я]/.test(err.message)?err.message:'Няма потвърждение. Обновете и проверете записа.');
   if($('modal').open)$('issue').textContent=msg;else notice(msg)
  }finally{busy=false}
 }
@@ -282,6 +319,12 @@ $('login').onsubmit=e=>{e.preventDefault();token=$('code').value.trim();run(refr
 document.addEventListener('submit',e=>{if(e.target.id!=='edit')return;e.preventDefault();const f=new FormData(e.target);run(()=>submit(f))});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)run(()=>action(b.dataset.do,b.dataset.id))});
 $('close').onclick=close;
+if(!admin&&location.hash.startsWith('#access=')){
+ const access=location.hash.slice(8);
+ history.replaceState(null,'',location.pathname+location.search);
+ if(/^[a-f0-9]{64}$/.test(access)){token=access;run(refresh)}
+ else notice('Връзката е непълна. Отворете я отново от писмото.')
+}
 if(admin){
  const originalTitle=document.title;
  const canNotify='Notification' in window&&window.isSecureContext;

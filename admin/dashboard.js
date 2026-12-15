@@ -31,8 +31,11 @@ window.createDesk=({h,btn,eur,labels,states,pipeline,today,date,sum})=>{
  const statusName={new:'Ново',qualified:'Обработва се',offer:'С оферта',won:'Спечелено',lost:'Загубено'};
  const badge=x=>state(statusName[x.status]||x.status,h(x.status));
  function leadCard(x,files){
+  const controls=x.advance_eur?
+   '<p>Аванс '+h(eur(x.advance_eur))+' · '+(x.welcome_state==='sent'?'Писмото е изпратено':'Няма потвърждение за изпратен имейл')+'</p>'+btn('welcome','Съобщение до клиента',x.id):
+   (!x.account?btn('advance','Получен аванс',x.id):'')+btn('lead','Промени етап',x.id,true)+btn('fromlead','Подготви оферта',x.id,true);
   const detail=[service(x),x.support==='9.9'?'Техническа поддръжка':x.support==='19.9'?'Разширена поддръжка':''].filter(Boolean).join(' · ');
-  return '<article class="lead-card"><div class="lead-head"><small>№ '+h(x.id.slice(0,12).toUpperCase())+' · '+date(x.created_at)+'</small>'+badge(x)+'</div><h3>'+h(x.name)+'</h3><div class="meta">'+h(detail)+'</div><div class="contacts"><a href="mailto:'+encodeURIComponent(x.email||'').replace('%40','@')+'">'+h(x.email)+'</a>'+(x.phone?'<a href="tel:'+h(x.phone.replace(/[^+0-9]/g,''))+'">'+h(x.phone)+'</a>':'')+'</div><p>'+h(x.message)+'</p>'+(x.source?'<small>Източник: '+h(({direct:'Директно',other:'Друг'})[x.source]||x.source)+'</small>':'')+(x.reason?'<p>'+h(x.reason)+'</p>':'')+'<div class="row">'+btn('lead','Промени етап',x.id)+btn('fromlead','Подготви оферта',x.id,true)+files.filter(f=>f.inquiry===x.id).map(f=>btn('infile',f.label,f.id,true)).join('')+'</div></article>';
+  return '<article class="lead-card"><div class="lead-head"><small>№ '+h(x.id.slice(0,12).toUpperCase())+' · '+date(x.created_at)+'</small>'+badge(x)+'</div><h3>'+h(x.name)+'</h3><div class="meta">'+h(detail)+'</div><div class="contacts"><a href="mailto:'+encodeURIComponent(x.email||'').replace('%40','@')+'">'+h(x.email)+'</a>'+(x.phone?'<a href="tel:'+h(x.phone.replace(/[^+0-9]/g,''))+'">'+h(x.phone)+'</a>':'')+'</div><p>'+h(x.message)+'</p>'+(x.source?'<small>Източник: '+h(({direct:'Директно',other:'Друг'})[x.source]||x.source)+'</small>':'')+(x.reason?'<p>'+h(x.reason)+'</p>':'')+'<div class="row">'+controls+files.filter(f=>f.inquiry===x.id).map(f=>btn('infile',f.label,f.id,true)).join('')+'</div></article>';
  }
  let period=7;
  function trend(inbox){
