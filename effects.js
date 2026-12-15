@@ -2,18 +2,25 @@
 (()=>{
  const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
- // Only one frame per actual scroll event, only while the hero is on screen.
+ // Start with the first scroll pixel, not with the device's position relative to the viewport.
+ // A bounded exponential response has no initial dead zone and slows smoothly near its limit.
  const hero=$('.hero .product-view');
  if(hero){
-  let visible=false,frame=0;
-  const draw=()=>{frame=0;if(!visible||reduce.matches){hero.style.removeProperty('--laptop-scroll');hero.style.removeProperty('--phone-scroll');return}
-   const r=hero.getBoundingClientRect(),offset=clamp(-r.top*.065,-8,16);
-   hero.style.setProperty('--laptop-scroll',offset.toFixed(2)+'px');hero.style.setProperty('--phone-scroll',(-offset*.7).toFixed(2)+'px');
+  const section=hero.closest('.hero');
+  let visible=section.getBoundingClientRect().bottom>0&&section.getBoundingClientRect().top<innerHeight,frame=0;
+  const draw=()=>{frame=0;if(!visible||reduce.matches||document.hidden){hero.style.removeProperty('--laptop-scroll');hero.style.removeProperty('--phone-scroll');return}
+   const scroll=Math.max(0,window.scrollY);
+   const laptop=44*(1-Math.exp(-scroll/220)),phone=-32*(1-Math.exp(-scroll/180));
+   hero.style.setProperty('--laptop-scroll',laptop.toFixed(2)+'px');hero.style.setProperty('--phone-scroll',phone.toFixed(2)+'px');
   };
   const schedule=()=>{if(!frame)frame=requestAnimationFrame(draw)};
-  if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting;schedule()}).observe(hero);
+  if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting;schedule()},{rootMargin:'100px 0px'}).observe(section);
+  else visible=true;
   addEventListener('scroll',()=>{if(visible&&!reduce.matches)schedule()},{passive:true});
+  addEventListener('pageshow',schedule);
   reduce.addEventListener('change',schedule);
+  document.addEventListener('visibilitychange',schedule);
+  draw();
  }
  // Observe the heading, not the entire tall mobile card. Replay when a card returns to view.
  const prices=all('.price.package-start,.price.package-business,.price.package-catalog');
@@ -28,8 +35,8 @@
     if(!e.isIntersecting)continue;
     if(seen.has(p)||reduce.matches||!p.animate)continue;
     seen.add(p);
-    const delay=140+order++*150;
-    const animation=p.animate([{opacity:.32,transform:'translate3d(0,30px,0) scale(.98)'},{opacity:1,transform:'translate3d(0,0,0) scale(1)'}],{duration:760,delay,fill:'backwards',easing:'cubic-bezier(.16,.85,.25,1)'});
+    const delay=100+order++*260;
+    const animation=p.animate([{opacity:.32,transform:'translate3d(0,30px,0) scale(.98)'},{opacity:1,transform:'translate3d(0,0,0) scale(1)'}],{duration:1200,delay,fill:'backwards',easing:'cubic-bezier(.3,.55,.3,1)'});
     active.set(p,animation);p.dataset.priceReveal='playing';
     animation.onfinish=()=>{if(active.get(p)===animation){active.delete(p);p.dataset.priceReveal='done'}};
    }
