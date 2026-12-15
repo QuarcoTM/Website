@@ -46,13 +46,67 @@ const cached=get('config',true);
  if(cached){try{if(Date.now()-JSON.parse(cached).time>=2592000000)save('config',null,true)}catch{save('config',null,true)}}
 const current=by('current-project');
 if(current){
- let index=0;
- const stage=one('.product-view');
- many('[data-shift]').forEach(b=>b.onclick=()=>{
-  const keys=Object.keys(names);index=(index+Number(b.dataset.shift)+keys.length)%keys.length;
-  const slug=keys[index];stage.href=link('portfolio/'+slug+'/');current.textContent=names[slug];
-  stage.querySelectorAll('picture img').forEach((el,i)=>{el.closest('picture')?.querySelectorAll('source').forEach(src=>src.srcset=src.srcset.replace(/([a-z-]+)-(phone|wide)-/g,slug+'-$2-'));el.src=link('assets/screens/'+slug+(i?'-phone.jpg':'-wide.jpg'));el.alt=names[slug]+(i?' на телефон':' на компютър')});
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)stage.animate([{opacity:.55},{opacity:1}],{duration:280});
+ const stage=one('.product-view'),keys=Object.keys(names);
+ const first=[...stage.querySelectorAll('picture')];
+ const templates=first.map(pic=>pic.outerHTML);
+ const pairs=new Map([[0,first]]);
+ let visible=0,target=0,request=0;
+ const wrap=i=>(i+keys.length)%keys.length;
+ function prepare(i,priority){
+  if(!pairs.has(i)){
+   const pair=templates.map((html,n)=>{
+    const template=document.createElement('template');
+    template.innerHTML=html.replaceAll('terasata-',keys[i]+'-');
+    const picture=document.importNode(template.content.firstElementChild,true);
+    const img=picture.querySelector('img');
+    img.alt=names[keys[i]]+(n?' на телефон':' на компютър');
+    img.fetchPriority=priority;
+    return picture;
+   });
+   pairs.set(i,pair);
+  }
+  const pair=pairs.get(i);
+  return Promise.all(pair.map(async picture=>{
+   const img=picture.querySelector('img');
+   if(priority==='high')img.fetchPriority='high';
+   if(img.decode)await img.decode();
+   else if(!img.complete)await new Promise((ok,fail)=>{
+    img.addEventListener('load',ok,{once:true});
+    img.addEventListener('error',fail,{once:true});
+   });
+   if(!img.naturalWidth)throw Error('Image unavailable');
+  })).then(()=>pair).catch(err=>{
+   if(i!==visible&&pairs.get(i)===pair)pairs.delete(i);
+   throw err;
+  });
+ }
+ function preload(){
+  if(navigator.connection?.saveData)return;
+  for(const delta of [1,-1]){
+   const i=wrap(visible+delta);
+   if(!pairs.has(i))prepare(i,'low').catch(()=>{});
+  }
+ }
+ prepare(0,'high').then(preload,preload);
+ many('[data-shift]').forEach(button=>button.onclick=async()=>{
+  const id=++request,i=target=wrap(target+Number(button.dataset.shift));
+  stage.setAttribute('aria-busy','true');
+  try{
+   if(i===visible)return;
+   const pair=await prepare(i,'high');
+   if(id!==request)return;
+   // Commit both screens, caption and destination in the same frame.
+   if(stage.querySelector('.shifted'))one('.scroll-shot')?.click();
+   stage.querySelectorAll('picture').forEach((pic,n)=>pic.replaceWith(pair[n]));
+   visible=i;
+   stage.href=link('portfolio/'+keys[i]+'/');
+   current.textContent=names[keys[i]];
+   preload();
+  }catch{
+   if(id===request)target=visible;
+  }finally{
+   if(id===request)stage.removeAttribute('aria-busy');
+  }
  });
 }
 const shots=many('.enlarge');

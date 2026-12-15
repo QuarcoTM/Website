@@ -69,7 +69,14 @@ with sync_playwright() as pl:
   print(width,'responsive',errors)
   if width==390:
    p.goto(root);p.click('#menu');p.click('.service-menu summary');p.keyboard.press('Escape')
-   p.click('[data-shift="1"]');assert p.inner_text('#current-project')=='Уреди за дома'
+   def project(slug):
+    p.wait_for_function('''slug=>document.querySelector('.product-view').href.endsWith('/'+slug+'/') &&
+     [...document.querySelectorAll('.product-view picture img')].every(img=>img.complete && img.naturalWidth && img.currentSrc.includes('/'+slug+'-'))''',arg=slug)
+   p.click('[data-shift="1"]');project('uredi')
+   assert p.inner_text('#current-project')=='Уреди за дома'
+   p.evaluate('''()=>{const next=document.querySelector('[data-shift="1"]');next.click();next.click()}''')
+   project('den-i-nosht')
+   p.click('[data-shift="1"]');project('terasata')
    p.click('.scroll-shot');assert p.locator('.laptop.shifted').count()
    for pack,price in [('start',99),('business',199),('catalog',299)]:
     p.goto(root+'konfigurator/?paket='+pack)
