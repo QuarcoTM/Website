@@ -99,17 +99,20 @@
  function currentText(){
   return [privacy?'Искане за лични данни':scope==='demo'?'Заявка за предварителна визия':'Запитване до SiteLab · '+label('request-kind'),'Име / Фирма: '+$('name').value.trim(),'Имейл: '+$('email').value.trim(),'Телефон: '+$('tel').value.trim(),...(plain||privacy?[]:['Пакет: '+label('chosen')]),...(!privacy&&(!plain||scope==='support')?['Поддръжка: '+label('support')]:[]),message()].join('\n')
  }
+ let initialized=false,dirty=false;
  const persist=()=>{
-  const data=fields();save(key,JSON.stringify(data));
+  if(!initialized)return;
+  const data=fields();save(key,JSON.stringify(data));dirty=true;
   if(!result.hidden)$('draft').value=currentText();
  };
  form.addEventListener('input',()=>{persist();delivery.textContent='';});
  form.addEventListener('change',persist);
  for(const id of ['request-config-edit','request-config-link'])$(id).addEventListener('click',persist);
+ window.addEventListener('pagehide',()=>{if(dirty&&!sent)persist()});
  function clear(){
   for(const id of ids)$(id).value='';
   $('confirm').checked=false;result.hidden=true;$('draft').value='';delivery.textContent='';
-  for(const k of [key,pending])save(k,null);$('uploads').value='';
+  for(const k of [key,pending])save(k,null);$('uploads').value='';dirty=false;
  }
  $('clear-draft').onclick=()=>{clear();$('name').focus()};
  $('preview').onclick=()=>{result.hidden=false;$('draft').value=currentText();$('draft').focus();$('status').textContent='Черновата не е изпратена.';count('draft')};
@@ -117,7 +120,6 @@
  $('download').onclick=()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([currentText()],{type:'text/plain;charset=utf-8'}));a.download='sitelab-zapitvane.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  };
- button.disabled=false;
  let sent=false;
  form.addEventListener('submit',async e=>{
   e.preventDefault();if(button.disabled||sent)return;
@@ -156,6 +158,8 @@
   if(!get(key)){clear();return}
   const latest=stored();
   for(const id of ids)if(typeof latest[id]==='string')$(id).value=latest[id];
+  dirty=false;
   if(!result.hidden)$('draft').value=currentText();
  });
+ initialized=true;form.inert=false;form.removeAttribute('aria-busy');form.dataset.ready='true';button.disabled=false;
 })();

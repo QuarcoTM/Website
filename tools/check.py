@@ -132,10 +132,13 @@ with sync_playwright() as pl:
     assert not p.is_visible('#chosen')
    p.goto(root+'konfigurator/?paket=business')
    p.click('#cfg-request')
+   p.wait_for_selector('#request[data-ready="true"]')
    for field,value in [('name','Fixture'),('email','fixture@example.invalid'),('tel','123'),('subject','Test'),('message','Draft')]:p.fill('#'+field,value)
    p.click('#request-config-edit')
+   p.wait_for_url('**/konfigurator/**')
    p.check('[name=extra][value=lang]')
    p.click('#cfg-request')
+   p.wait_for_selector('#request[data-ready="true"]')
    assert [p.input_value('#'+field) for field in ('name','email','tel','subject','message')]==['Fixture','fixture@example.invalid','123','Test','Draft']
    assert '214,00' in p.inner_text('#request-config-total')
    p.click('#clear-draft')
