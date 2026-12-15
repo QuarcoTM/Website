@@ -21,8 +21,9 @@ async function wake(owner:string){
  try{
   const topics=await db('rpc/sitelab_chat_recipients',{client:owner})
   if(!topics.length)return
-  const headers:Record<string,string>={apikey:key,'Content-Type':'application/json'}
-  if(key&&!key.startsWith('sb_secret_'))headers.Authorization='Bearer '+key
+  const broadcastKey=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')||key
+  const headers:Record<string,string>={apikey:broadcastKey,'Content-Type':'application/json'}
+  if(broadcastKey&&!broadcastKey.startsWith('sb_secret_'))headers.Authorization='Bearer '+broadcastKey
   const response=await fetch(Deno.env.get('SUPABASE_URL')+'/realtime/v1/api/broadcast',{
    method:'POST',headers,signal:AbortSignal.timeout(2500),
    body:JSON.stringify({messages:topics.map((x:{topic:string})=>({topic:x.topic,event:'changed',payload:{},private:true}))})

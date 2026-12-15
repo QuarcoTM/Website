@@ -77,3 +77,5 @@ returns table(topic text) language sql stable security invoker set search_path='
 $$;
 revoke all on function public.sitelab_chat_recipients(uuid) from public,anon,authenticated;
 grant execute on function public.sitelab_chat_recipients(uuid) to service_role;
+
+alter policy sitelab_chat_receive_signal on realtime.messages using(extension='broadcast' and topic=(select realtime.topic()) and (select realtime.topic()) like 'sitelab-chat:%' and exists(select 1 from public.sitelab_chat_channels c where c.topic=(select realtime.topic())));

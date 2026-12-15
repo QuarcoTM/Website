@@ -160,7 +160,7 @@ window.createSiteLabChat=({admin,getToken,h,denied})=>{
  async function poll(force=false){
   if(!user||document.hidden)return;
   if(checking){if(force)pendingWake=true;return}
-  const interval=signal.connected()?(mounted()?12000:45000):mounted()?4000:30000;
+  const interval=signal.connected()?(mounted()?6000:30000):mounted()?4000:30000;
   if(!force&&!pendingWake&&Date.now()-lastOverview<interval)return;
   pendingWake=false;
   const session=epoch;checking=true;lastOverview=Date.now();
