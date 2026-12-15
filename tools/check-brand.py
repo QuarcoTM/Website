@@ -58,6 +58,16 @@ try:
    assert p.locator(".comparison tbody tr[hidden]").count()==0
    p.goto(base)
    assert p.locator(".showcase .project-functions").count()==4
+   for target in ("", "portfolio/"):
+    p.goto(base+target)
+    p.locator(".deck-features").wait_for()
+    for i in range(4):
+     assert p.locator(".deck-features").inner_text()==p.locator(".showcase [data-slot=front] .project-functions").text_content().strip()
+     assert p.locator(".deck-features").evaluate("(e)=>e.scrollHeight<=e.clientHeight+1 && e.scrollWidth<=e.clientWidth+1")
+     assert p.locator(".showcase .project-functions").evaluate_all("(els)=>els.every(e=>getComputedStyle(e).clipPath!=='none')")
+     p.locator(".deck-nav button").last.click()
+    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+   p.goto(base)
    p.locator('[aria-controls="home-pay"]').click()
    assert p.locator("#home-pay").is_visible() and not p.locator("#home-project").is_visible()
    p.goto(base+"zapitvane/")
