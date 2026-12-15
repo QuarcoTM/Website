@@ -94,7 +94,7 @@ try:
   assert not B.locator("#sl-chat-log").get_by_text("QA от администрация",exact=True).count()
   C.locator('#tabs [data-id="docs"]').click();C.locator('[data-do="acceptOffer"][data-id="'+offer["id"]+'"]').click()
   C.locator("#edit button:not([type])").click()
-  C.wait_for_function("!document.querySelector('[data-do=acceptOffer]')")
+  C.locator('[data-do="acceptOffer"][data-id="'+offer["id"]+'"]').wait_for(state="detached")
   assert offer["state"]=="approved"
   C.locator('#tabs [data-id="projects"]').click();C.locator('[data-do="approveSite"][data-id="'+project["id"]+'"]').click()
   C.locator("#edit button:not([type])").click()
@@ -103,7 +103,7 @@ try:
   C.locator('[name=rating]').select_option("5");C.locator('[name=comment]').fill("QA оценка");C.locator("#edit button:not([type])").click()
   C.get_by_text("QA оценка",exact=True).first.wait_for()
   C.locator('[data-do="completeMaterials"][data-id="'+task["id"]+'"]').click();C.locator("#edit button:not([type])").click()
-  C.wait_for_function("!document.querySelector('[data-do=completeMaterials]')")
+  C.locator('[data-do="completeMaterials"][data-id="'+task["id"]+'"]').wait_for(state="detached")
   assert task["state"]=="done"
   for p in (A,C,B):assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
   assert not errors,errors
