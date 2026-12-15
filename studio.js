@@ -148,25 +148,7 @@ if(by('match')){
  };
  window.addEventListener('rates',recommend);form.onchange=recommend;form.onsubmit=e=>e.preventDefault();recommend();
 }
-if(by('editor')){
- const defaults=[['Подаръчен комплект',29.9,'gift-cover.webp'],['Пералня',349,'uredi-cover.png']];
- let rows=[],photo=null;
- const idx=()=>by('item').selectedIndex;
- function load(){
-  const [name,price,file,visible,url]=rows[idx()];photo=url;by('photo').value='';by('item-title').value=name;by('amount').value=price;by('visible').checked=visible;by('demo-state').textContent='';
-  by('sample-name').textContent=name;by('sample-price').textContent=money(price);by('sample-img').src=url||link('assets/portfolio/'+file);
-  one('.demo-view article').hidden=!visible;one('.demo-view p').hidden=visible;
- }
- function reset(){rows.forEach(r=>{if(r[4])URL.revokeObjectURL(r[4])});rows=defaults.map(r=>[...r,true,null]);load()}
- by('editor').onsubmit=e=>{
-  e.preventDefault();const file=by('photo').files[0];
-  if(file&&(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5000000)){by('demo-state').textContent='Изберете JPG, PNG или WebP до 5 MB.';return}
-  if(file){if(photo)URL.revokeObjectURL(photo);photo=URL.createObjectURL(file)}
-  rows[idx()]=[by('item-title').value,Number(by('amount').value),defaults[idx()][2],by('visible').checked,photo];
-  load();by('demo-state').textContent='Демонстрацията е обновена.';count('example')
- };
- by('item').onchange=load;by('restore').onclick=reset;reset();
-}
+if(by('catalog-lab')) document.addEventListener('catalog-saved',()=>count('example'));
 if(by('site-config')){
  const form=by('site-config'),bar=one('.mobile-total');
  function update(){

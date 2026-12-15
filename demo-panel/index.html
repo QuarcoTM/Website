@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Демонстрация на административен панел | SiteLab</title>
-<meta name="description" content="Пробвайте как се редактират име, снимка, цена и видимост на продукт в примерен каталог.">
+<title>Демо на админ панел за онлайн магазин | SiteLab</title>
+<meta name="description" content="Разгледайте примерни поръчки и статистика. Пробвайте как се управляват продукти, категории и съобщения в онлайн магазин.">
 <meta name="theme-color" content="#143638">
 <link rel="icon" href="../assets/favicon-32.png?v=3" sizes="32x32" type="image/png">
 <link rel="icon" href="../assets/favicon.svg?v=3" type="image/svg+xml">
@@ -15,18 +15,20 @@
 <script src="../script.js?v=41" defer>
 </script>
 <link rel="stylesheet" href="../studio.css?v=41">
-<script src="../studio.js?v=41" defer>
+<script src="../studio.js?v=46" defer>
 </script>
 <link rel="canonical" href="https://quarcotm.github.io/Website/demo-panel/">
 <meta property="og:url" content="https://quarcotm.github.io/Website/demo-panel/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Демонстрация на административен панел | SiteLab">
-<meta property="og:description" content="Пробвайте как се редактират име, снимка, цена и видимост на продукт в примерен каталог.">
+<meta property="og:title" content="Демо на админ панел за онлайн магазин | SiteLab">
+<meta property="og:description" content="Разгледайте примерни поръчки и статистика. Пробвайте как се управляват продукти, категории и съобщения в онлайн магазин.">
 <meta property="og:image" content="https://quarcotm.github.io/Website/assets/sitelab-share.jpg">
 <meta property="og:locale" content="bg_BG">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Демонстрация на административен панел", "description": "Пробвайте как се редактират име, снимка, цена и видимост на продукт в примерен каталог.", "url": "https://quarcotm.github.io/Website/demo-panel/", "inLanguage": "bg-BG", "publisher": {"@type": "Organization", "name": "SiteLab", "url": "https://quarcotm.github.io/Website/", "logo": "https://quarcotm.github.io/Website/assets/sitelab-brand.svg"}, "image": "https://quarcotm.github.io/Website/assets/sitelab-share.jpg"}</script>
-<link rel="stylesheet" href="../refine.css?v=41"><script src="../refine.js?v=41" defer></script></head>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Демо на админ панел за онлайн магазин", "description": "Разгледайте примерни поръчки и статистика. Пробвайте как се управляват продукти, категории и съобщения в онлайн магазин.", "url": "https://quarcotm.github.io/Website/demo-panel/", "inLanguage": "bg-BG", "publisher": {"@type": "Organization", "name": "SiteLab", "url": "https://quarcotm.github.io/Website/", "logo": "https://quarcotm.github.io/Website/assets/sitelab-brand.svg"}, "image": "https://quarcotm.github.io/Website/assets/sitelab-share.jpg"}</script>
+<link rel="stylesheet" href="../refine.css?v=41"><script src="../refine.js?v=41" defer></script><link rel="stylesheet" href="catalog.css?v=2">
+<script defer src="catalog.js?v=2"></script>
+</head>
 <body data-section="demo-panel">
 <a class="skip" href="#main">Към съдържанието</a>
 <header>
@@ -50,46 +52,82 @@
 </div>
 </header>
 <main id="main" tabindex="-1">
-<section class="intro">
-<div class="wrap">
-<h1>Пробвайте административния панел</h1>
-<p>Демонстрация с примерни продукти. Промените остават само на тази страница.</p>
+<div id="catalog-lab" class="wrap">
+<div class="shell">
+<div class="lab-sidebar">
+<div class="identity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9C1 9 6 -4 12 9C18 -4 23 9 12 9Z"/></svg>Админ панел</div>
+<div class="sub">Демо версия</div>
+<button id="sections" aria-expanded="false" aria-controls="sections-list">Меню</button>
+<div id="sections-list" role="navigation" aria-label="Управление на магазина"></div>
+<button id="restore">Възстанови демото</button>
 </div>
-</section>
-<section class="wrap section pair demo-grid">
-<form class="fields" id="editor">
-<label for="item">Продукт</label>
-<select id="item">
-<option>Подаръчен комплект</option>
-<option>Пералня</option>
-</select>
-<label for="item-title">Заглавие</label>
-<input id="item-title" maxlength="64" required>
-<label for="amount">Цена в евро</label>
-<input type="number" step=".01" min=".01" max="999999" id="amount" required>
-<label for="photo">Смени снимката</label>
-<input type="file" id="photo" accept="image/jpeg,image/png,image/webp">
-<label class="inline-label">
-<input type="checkbox" id="visible"> Видим в каталога</label>
-<div class="actions">
-<button class="btn">Запази в демото</button>
-<button type="button" class="btn outline" id="restore">Възстанови</button>
+<div class="work">
+<div class="top"><h1 id="page-title" tabindex="-1">Общ преглед</h1>
+<button id="visit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Виж магазина</button></div>
+<div class="context"><span>Примерни данни за магазин за подаръци</span><select id="period" aria-label="Период"><option value="7">Последните 7 дни</option><option value="14">Последните 14 дни</option><option value="30">Последните 30 дни</option></select></div>
+<div id="summary-lab">
+<div id="kpis"></div>
+<div class="graphs">
+<div class="box"><div class="between"><h2 id="graph-name">Продажби</h2><span id="value"></span></div><div id="plot"></div></div>
+<div class="box"><h2>По категории</h2><div id="breakdown"></div></div>
 </div>
-<p role="status" id="demo-state">
-</p>
+</div>
+<div id="sales" class="box">
+<div class="between"><h2 id="order-title">Последни поръчки</h2><button id="all-orders">Виж всички</button>
+<select hidden id="filter" aria-label="Статус на поръчката"><option value="">Всички статуси</option></select></div>
+<div id="orders"></div>
+<div class="between" id="paging"><button id="prev">Предишни</button><span id="page-no"></span><button id="next">Следващи</button></div>
+</div>
+<div id="stats" hidden class="box"><h2>Резултати по продукти</h2><div id="ranking"></div></div>
+<div id="catalog" hidden>
+<div class="desk">
+<div class="rail">
+<h2>Продукти</h2>
+<div id="products"></div>
+<button type="button" id="add">+ Добави продукт</button>
+</div>
+<form id="product-edit">
+<h2 id="editing">Редакция на продукт</h2>
+<label for="item-title">Име на продукта</label>
+<input id="item-title" maxlength="64" required pattern=".*\S.*">
+<label for="category">Категория</label><select id="category"></select><label for="amount">Цена (€)</label>
+<input id="amount" type="number" inputmode="decimal" min="0.01" max="999999" step=".01" required>
+<label for="desc">Описание</label>
+<textarea id="desc" rows="3" maxlength="240"></textarea>
+<div class="photo-row"><div class="pic" id="thumb"></div><div><button type="button" id="pick">Смени снимката</button><small>JPG, PNG или WebP до 5 MB</small></div></div>
+<input hidden type="file" id="photo" accept="image/jpeg,image/png,image/webp">
+<label class="toggle"><input id="visible" type="checkbox" role="switch">Показвай в каталога</label>
+<div class="controls"><button class="save">Запази в демото</button><button type="button" id="undo">Откажи</button></div>
+<div role="status" id="demo-state"></div>
 </form>
-<div class="demo-view">
-<h2>Изглед в каталога</h2>
-<article>
-<img alt="Примерен продукт" id="sample-img" src="../assets/portfolio/gift-cover.webp">
-<h3 id="sample-name">
-</h3>
-<strong id="sample-price">
-</strong>
-</article>
-<p hidden>Продуктът е скрит.</p>
+<div class="preview demo-view">
+<h2>Изглед за клиента</h2>
+<div id="card"><div class="pic" role="img" id="cover"></div><div class="details"><h3 id="sample-name"></h3><span id="copy"></span><strong id="sample-price"></strong></div></div>
+<div hidden id="off">Този продукт е скрит. Клиентите няма да го виждат в каталога.</div>
 </div>
-</section>
+</div>
+
+</div>
+<div id="categories" class="box" hidden>
+<h2>Категории в магазина</h2><div id="cats"></div>
+<form id="new-cat" class="line"><input id="category-name" placeholder="Нова категория" aria-label="Нова категория" maxlength="32" required><button class="save">Добави</button></form>
+<div role="status" id="cat-status"></div>
+</div>
+<div id="banner-settings" hidden>
+<form id="banner-form" class="box">
+<h2>Съобщение над каталога</h2>
+<label for="ad-text">Текст на съобщението</label><textarea id="ad-text" maxlength="150" rows="2" required></textarea>
+<div class="line"><label for="motion">Показване</label><select id="motion"><option value="still">Статичен текст</option><option value="moving">Движещ се текст</option><option value="none">Скрито</option></select></div>
+<div class="line" id="speed-row"><label for="speed">Скорост</label><select id="speed"><option value="20">Бавно</option><option value="12">Средно</option><option value="6">Бързо</option></select></div>
+<div class="controls"><button class="save">Запази в демото</button><button type="button" id="cancel-ad">Откажи</button><span role="status" id="ad-status"></span></div>
+</form>
+<div class="box"><h2>Преглед на магазина</h2><div id="live"></div></div>
+</div>
+</div>
+</div>
+<div class="fine">Промените са само в демото и се губят при презареждане. Функциите на реалния панел се определят според проекта.</div>
+<dialog id="modal"><div class="between"><h2 id="modal-name"></h2><button id="dismiss" aria-label="Затвори">×</button></div><div id="inside"></div></dialog>
+</div>
 <div class="wrap endline actions">
 <a class="btn" href="../konfigurator/?paket=catalog">Конфигурирай каталог</a>
 <a class="textlink" href="../sravnenie/">Сравни пакетите</a>
@@ -111,7 +149,7 @@
 </div><div><h3>Инструменти</h3><a href="../sravnenie/">Сравнение</a><a href="../pomoshnik/">Избор на пакет</a>
 <a href="../konfigurator/">Конфигуратор</a>
 <a href="../branshove/">По браншове</a>
-<a href="../demo-panel/">Демо панел</a>
+<a href="../demo-panel/">Демо на админ панел за магазин</a>
 </div>
 <div>
 <h3>За клиенти</h3><a href="../profil/">Клиентски панел</a><a href="../status/">Проследи запитване</a>
