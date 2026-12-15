@@ -60,11 +60,13 @@ try:
    assert p.locator(".showcase .project-functions").count()==4
    for target in ("", "portfolio/"):
     p.goto(base+target)
-    p.locator(".deck-features").wait_for()
+    p.locator(".showcase.carousel").wait_for()
     for i in range(4):
-     assert p.locator(".deck-features").inner_text()==p.locator(".showcase [data-slot=front] .project-functions").text_content().strip()
-     assert p.locator(".deck-features").evaluate("(e)=>e.scrollHeight<=e.clientHeight+1 && e.scrollWidth<=e.clientWidth+1")
-     assert p.locator(".showcase .project-functions").evaluate_all("(els)=>els.every(e=>getComputedStyle(e).clipPath!=='none')")
+     assert p.locator(".showcase.carousel").evaluate("""deck=>[...deck.querySelectorAll('a:not([data-slot=back]) .project-functions')].every(e=>{
+      const r=e.getBoundingClientRect(),d=deck.getBoundingClientRect(),s=getComputedStyle(e);
+      return r.height>1 && r.bottom<=d.bottom+1 && s.clipPath==='none' && e.scrollHeight<=e.clientHeight+1
+     })"""),(target,width,i,"caption clipped")
+     assert p.locator(".showcase [data-slot=front] .project-functions").evaluate("""e=>{const r=e.getBoundingClientRect(),d=e.closest('.showcase').getBoundingClientRect();return r.left>=d.left-1&&r.right<=d.right+1}""")
      p.locator(".deck-nav button").last.click()
     assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
    p.goto(base)

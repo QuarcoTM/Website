@@ -33,8 +33,14 @@ if(deck){
  nav.append(button('Предишен проект','‹',()=>move(-1)),label,button('Следващ проект','›',()=>move(1)));
  deck.after(nav);
  const dots=document.createElement('div');dots.className='deck-dots';nav.after(dots);
- const features=document.createElement('p');features.className='deck-features';features.setAttribute('aria-live','polite');
- if(items.some(a=>a.querySelector('.project-functions')))nav.after(features);
+ const captions=items.map(a=>a.querySelector('.project-functions')).filter(Boolean);
+ // Reserve the tallest caption without changing card positions or animation.
+ if(captions.length){
+  const resize=()=>deck.style.setProperty('--deck-caption-height',(Math.max(...captions.map(c=>c.offsetHeight))+16)+'px');
+  resize();
+  if('ResizeObserver' in window){const ro=new ResizeObserver(resize);captions.forEach(c=>ro.observe(c))}
+  else addEventListener('resize',resize,{passive:true});
+ }
  items.forEach((a,i)=>{
   dots.append(button(a.querySelector('h3').textContent,'',()=>move(i-pos)));
   a.addEventListener('click',e=>{if(i!==pos){e.preventDefault();move(i-pos)}});
@@ -50,7 +56,6 @@ if(deck){
    dots.children[i].setAttribute('aria-pressed',String(!d))
   });
   const a=items[pos];label.textContent=a.querySelector('h3').textContent+' · '+a.querySelector('p').textContent;
-  features.textContent=a.querySelector('.project-functions')?.textContent.trim()||'';
   if(deck.contains(document.activeElement))a.focus({preventScroll:true})
  }
  move(0);
