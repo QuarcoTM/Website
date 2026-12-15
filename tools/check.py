@@ -151,6 +151,13 @@ with sync_playwright() as pl:
  p.goto(root+'admin/')
  p.fill('#code','local-fixture')
  p.click('#login button')
+ p.wait_for_selector('#desk-period')
+ assert p.locator('#tabs button').count()==13 and p.locator('.metric').count()==4
+ p.select_option('#desk-period','30')
+ assert p.locator('.column').count()==30
+ p.click('.metric[data-id=leads]')
+ assert p.locator('.stages [data-id=new]').get_attribute('aria-pressed')=='true'
+ assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
  p.click('[data-id=stats]')
  assert 'Седмични отчети' in p.inner_text('#view')
  p.click('[data-id=docs]')

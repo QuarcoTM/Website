@@ -61,18 +61,22 @@ function card(x){
  (['ticket','message'].includes(k)?btn('reply','Отговор',x.id):'')+
  (a?btn('edit','Редактирай',x.id,true)+btn('archive',x.archived?'Възстанови':'Архивирай',x.id,true):'')+'</div></article>'
 }
+const desk=admin?window.createDesk({h,btn,eur,labels,states,pipeline,today,date,sum}):null;
 function leads(){
  const list=data.inbox.filter(x=>!owner||x.account===owner);
- return '<div class="bar"><select id="stage" aria-label="Етап">'+options({'':'Всички етапи',...pipeline},stage)+'</select>'+Object.entries(pipeline).map(([k,v])=>h(v)+' · '+list.filter(x=>x.status===k).length).join('　')+'</div>'+
- join(list.filter(x=>!stage||x.status===stage),x=>'<article><small>№ '+h(x.id.slice(0,12).toUpperCase())+' · '+date(x.created_at)+' · '+pipeline[x.status]+'</small><h3>'+h(x.name)+'</h3><p>'+h([x.email,x.phone,x.service,x.package,x.support,x.source].filter(Boolean).join(' · '))+'</p><p>'+h(x.message)+'</p><p>'+h(x.reason)+'</p><div class="row">'+btn('lead','Промени етап',x.id)+btn('fromlead','Подготви оферта',x.id,true)+data.files.filter(f=>f.inquiry===x.id).map(f=>btn('infile',f.label,f.id,true)).join('')+'</div></article>')
+ const stages={'':'Всички',...pipeline};
+ return '<div class="stages">'+Object.entries(stages).map(([k,v])=>'<button type="button" data-do="stage" data-id="'+k+'" aria-pressed="'+(stage===k)+'">'+h(v)+' <b>'+list.filter(x=>!k||x.status===k).length+'</b></button>').join('')+'</div>'+
+ join(list.filter(x=>!stage||x.status===stage),x=>desk.leadCard(x,data.files))
 }
 function render(){
  const rows=active(),inbox=(data.inbox||[]).filter(x=>!owner||x.account===owner);
  const due=rows.filter(x=>x.due&&!['done','closed','paid','approved'].includes(x.state)).sort((a,b)=>a.due.localeCompare(b.due));
  const alerts=due.filter(x=>Date.parse(x.due)-Date.parse(today())<=30*86400000);
- $('tabs').innerHTML=Object.entries(tabs).map(([k,v])=>btn('tab',v,k).replace('type="button"','aria-pressed="'+(k===tab)+'" type="button"')).join('');
+ $('tabs').innerHTML=admin?desk.navigation(tabs,tab,inbox.filter(x=>x.status==='new').length):Object.entries(tabs).map(([k,v])=>btn('tab',v,k).replace('type="button"','aria-pressed="'+(k===tab)+'" type="button"')).join('');
  let html='<div class="bar"><h2>'+h(admin?tabs[tab]:data.user.label+' · '+tabs[tab])+'</h2>'+(admin?'<select id="owner" aria-label="Клиент">'+options({'':'Всички клиенти',...clients()},owner)+'</select>':'')+'</div>';
- if(tab==='home'){
+ if(tab==='home'&&admin){
+  html+=desk.overview(rows,inbox,alerts,clients());
+ }else if(tab==='home'){
   html+=admin?'<div class="grid">'+tile('Клиенти',data.clients.filter(x=>x.active).length)+tile('Нови запитвания',inbox.filter(x=>x.status==='new').length)+tile('Отворени заявки',rows.filter(x=>x.kind==='ticket'&&!['done','closed'].includes(x.state)).length)+tile('Срокове до 30 дни',alerts.length)+'</div>':'';
   if(alerts.length)html+='<p class="alert">'+alerts.map(x=>h(x.title)+' · '+date(x.due)+(x.due<today()?' · просрочено':'')).join('<br>')+'</p>';
   html+=finance(rows)+plan(rows)+'<div class="bar">'+(admin?btn('add','Нов проект','project')+btn('add','Нова оферта','offer'):btn('add','Поискай помощ','ticket')+btn('add','Изпрати файл','document')+btn('add','Поръчай допълнение','order'))+'</div>';
@@ -102,7 +106,7 @@ function render(){
  }
  $('view').innerHTML=html;
  if($('owner'))$('owner').onchange=e=>{owner=e.target.value;render()};
- if($('stage'))$('stage').onchange=e=>{stage=e.target.value;render()}
+ if(admin)desk.setup(tab,inbox);
 }
 let submit;
 function dialog(title,fields,save){
@@ -221,9 +225,17 @@ async function action(a,id){
  if(admin&&['backup','import'].includes(a))return snapshot(a==='import');
  const x=row(id),lead=data.inbox?.find(l=>l.id===id);
  if(a==='cancel')return close();
+ if(admin&&a==='stage'){stage=id;return render()}
+ if(admin&&a==='readlead'&&lead)return show(desk.leadCard(lead,data.files));
+ if(admin&&a==='jump'){stage=id==='leads'?'new':'';tab=id==='inbox'?'leads':id;render();window.scrollTo(0,0);return}
  if(a==='logout')return empty();
  if(a==='tab'&&['cms','log'].includes(id))owner='';
- if(a==='tab'||a==='open'){if(a==='open')owner=id;tab=a==='tab'?id:'home';return render()}
+ if(a==='tab'||a==='open'){
+  if(a==='open')owner=id;
+  tab=a==='tab'?id:'home';stage='';render();
+  if(admin){window.scrollTo(0,0);$('tabs').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'})}
+  return
+ }
  if(a==='sync')return refresh();
  if(a==='add')return edit(id);
  if(a==='edit')return edit(x.kind,x);
