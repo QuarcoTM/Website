@@ -19,6 +19,37 @@ const area=(label,k,v='',attrs='')=>'<label>'+label+'<textarea name="'+k+'" '+at
 const tile=(k,v)=>'<div class="tile">'+h(k)+'<b>'+h(v)+'</b></div>';
 const join=(list,render)=>list.length?list.map(render).join(''):'<p class="empty">Няма записи.</p>';
 const sum=(list,k,field='amount')=>list.filter(x=>x.kind===k).reduce((s,x)=>s+Number(x[field]||0),0);
+const offerOpen=x=>x.kind==='offer'&&!x.archived&&!['closed','done','approved','paid','revision'].includes(x.state);
+const isFollowup=x=>x.kind==='note'&&x.meta?.category==='offer-followup';
+const addDays=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
+const localDate=d=>new Date(d).toLocaleDateString('sv-SE',{timeZone:'Europe/Sofia'});
+function offerDraft(lead){
+ const published=data.rows.find(x=>x.kind==='prices'&&x.published&&!x.archived)?.meta?.rates||{};
+ const rates=Object.fromEntries(Object.entries(SL.r).map(([k,v])=>[k,typeof published[k]==='number'&&Number.isFinite(published[k])&&published[k]>0?published[k]:v]));
+ const pack=lead.package,known=(lead.service||lead.kind)==='site'&&['start','business','catalog'].includes(pack);
+ const lines=[],extras=[...new Set((lead.extras||[]).map(k=>k==='business'?'google':k))];
+ let amount=known?rates[pack]:null,complete=known;
+ if(known)lines.push('Пакет '+SL.labels[pack]+' — '+eur(rates[pack]));
+ else lines.push('Индивидуална оферта — уточнете услугите и цената.');
+ for(const k of extras){
+  if(!SL.extras.includes(k)||k==='admin'&&pack!=='start'||k==='page'&&!['business','catalog'].includes(pack)){complete=false;continue}
+  let qty=1;
+  if(k==='page'){
+   const m=String(lead.message||'').match(/^Допълнителна страница × ([1-9]\d{0,6}) — /m);
+   if(!m){complete=false;lines.push(SL.labels[k]+' — уточнете брой');continue}
+   qty=Number(m[1]);
+  }
+  if(known)amount+=rates[k]*qty;
+  lines.push(SL.labels[k]+(qty>1?' × '+qty:'')+' — '+eur(rates[k]*qty));
+ }
+ if(known&&(!Number.isFinite(amount)||amount>9999999999.99))complete=false;
+ if(lead.support==='9.9'||lead.support==='19.9'){
+  const k=lead.support==='9.9'?'tech':'extended';
+  lines.push(SL.labels[k]+' — '+eur(rates[k])+'/месец (отделно от изработката)');
+ }
+ const body=known?'Домейн, хостинг и външни такси се заплащат отделно. Плащане: 50% след договор, 50% след одобрение и преди публикуване.':'Уточнете обхват, срок и условия преди изпращане.';
+ return {client:lead.name,owner:lead.account,ref:lead.id,title:'Оферта за '+lead.name,items:lines.join('\n'),body,amount:complete?Number(amount.toFixed(2)):null,category:known?'site-quote':'',autoQuote:true};
+}
 const received=rows=>sum(rows.filter(x=>['advance','paid'].includes(x.state)),'payment');
 let showInactive=false;
 let token='',data,tab='home',owner='',stage='',busy=false;
@@ -56,6 +87,7 @@ function card(x){
  const feedback=responses.find(y=>y.kind==='feedback');
  const validOffer=k==='offer'&&actionable&&(!x.due||x.due>=today());
  return '<article><div class="meta">'+h([labels[k],clients()[x.owner],m.project,states[x.state]||x.state,x.due?'Срок '+date(x.due):date(x.created_at),a&&x.visible?'Видимо за клиента':'',x.published?'Публикувано':''].filter(Boolean).join(' · '))+'</div><h3>'+h(x.title)+'</h3>'+(m.category&&m.category!=='monthly-auto'?'<p>'+h(SL.labels[m.category]||({'materials':'Материали','extended':'Разширена поддръжка','tech':'Техническа поддръжка'}[m.category]||m.category))+'</p>':'')+
+ (a&&k==='offer'&&offerOpen(x)?'<p class="meta">Следваща проверка: '+h(date(data.rows.find(y=>!y.archived&&isFollowup(y)&&y.meta.ref===x.id)?.due||addDays(localDate(x.created_at),3)))+'</p>':'')+
  (k==='subscription'&&m.expires?'<p>Платено до '+date(m.expires)+(m.report_enabled==='yes'?' · Месечен отчет':'')+'</p>':'')+
  (a&&m.category==='monthly-auto'?'<p>'+h(({sent:'Имейл изпратен',failed:'Имейлът не е изпратен',unknown:'Доставката не е потвърдена',pending:'Непотвърдено изпращане'})[m.mail_state]||'Отчет')+'</p>':'')+
  (x.amount!=null?'<b>'+eur(x.amount)+'</b> ':'')+(x.minutes!=null?x.minutes+' мин.':'')+
@@ -72,7 +104,7 @@ function card(x){
  (k==='project'&&a&&x.state==='approved'?btn('finishSite','Завърши проекта',x.id):'')+
  (validOffer&&!a?btn('acceptOffer','Приеми офертата',x.id):'')+
  (k==='task'&&m.category==='materials'&&!a&&actionable?btn('completeMaterials','Материалите са изпратени',x.id):'')+
- (k==='offer'&&a?btn('pdf','Изтегли PDF',x.id)+btn('print','Печат',x.id,true):'')+
+ (k==='offer'&&a?btn('pdf','Изтегли PDF',x.id)+btn('print','Печат',x.id,true)+(offerOpen(x)?btn('followup','Напомняне',x.id,true):''):'')+
  (['ticket','message'].includes(k)?btn('reply','Отговор',x.id):'')+
  (a?(m.category==='monthly-auto'||k==='feedback'?'':btn('edit','Редактирай',x.id,true))+btn('archive',x.archived?'Възстанови':'Архивирай',x.id,true):'')+'</div></article>'
 }
@@ -85,7 +117,7 @@ function leads(){
 }
 function render(){
  const rows=active(),inbox=(data.inbox||[]).filter(x=>!owner||x.account===owner);
- const due=rows.filter(x=>x.due&&!['done','closed','paid','approved'].includes(x.state)).sort((a,b)=>a.due.localeCompare(b.due));
+ const due=rows.filter(x=>!isFollowup(x)&&x.due&&!['done','closed','paid','approved'].includes(x.state)).sort((a,b)=>a.due.localeCompare(b.due));
  const alerts=due.filter(x=>Date.parse(x.due)-Date.parse(today())<=30*86400000);
  $('tabs').innerHTML=admin?desk.navigation(tabs,tab,inbox.filter(x=>x.status==='new').length):Object.entries(tabs).map(([k,v])=>btn('tab',v,k).replace('type="button"','aria-pressed="'+(k===tab)+'" type="button"')).join('');
  if(tab==='chat'){chat.mount($('view'),owner);chat.badge();return}
@@ -135,7 +167,7 @@ function render(){
   const kinds=groups[tab].slice(1);
   if(tab==='finance')html+=finance(rows);
   if(tab==='plans')html+=plan(rows)+(!admin?btn('add','Заяви услуга','order'):'');
-  html+='<div class="bar">'+kinds.filter(k=>k!=='feedback'&&(admin||make.includes(k))).map(k=>btn('add','+ '+labels[k],k)).join('')+'</div>'+join(rows.filter(x=>kinds.includes(x.kind)),card);
+  html+='<div class="bar">'+kinds.filter(k=>k!=='feedback'&&(admin||make.includes(k))).map(k=>btn('add','+ '+labels[k],k)).join('')+'</div>'+join(rows.filter(x=>kinds.includes(x.kind)&&!isFollowup(x)),card);
   if(admin&&tab==='requests'){const internal=rows.filter(x=>x.kind==='message'&&!x.visible);if(internal.length)html+='<h3>Вътрешни съобщения</h3>'+join(internal,card)}
  }
  $('view').innerHTML=html;
@@ -147,7 +179,7 @@ function dialog(title,fields,save){
  show('<h2>'+h(title)+'</h2><form id="edit">'+fields+'<div class="row"><button>Запази</button>'+btn('cancel','Отказ','',true)+'</div></form>');submit=save
 }
 function edit(k,x={},seed={}){
- const m=x.meta||seed,content=cms.includes(k),own=x.owner||seed.owner||owner,visual=k==='preview';
+ const m=x.meta||seed,content=cms.includes(k),own=x.id?(x.owner||''):Object.hasOwn(seed,'owner')?(seed.owner||''):owner,visual=k==='preview';
  let fields='';
  if(!content){
   if(admin)fields+=select('Клиент','owner',{'':'Без клиент',...clients()},own);
@@ -158,9 +190,10 @@ function edit(k,x={},seed={}){
  const title=x.title||seed.title||(k==='prices'?'Цени на SiteLab':k==='order'?'Заявка за допълнение':'');
  fields+=input(k==='project'?'Име на проекта':'Заглавие','title',title,'text','required maxlength="180"');
  if(k!=='prices')fields+=area(k==='stats'?'Период, посещения, заявки и източник':seed.requireBody?'Какво да променим?':'Описание','body',x.body||seed.body||'',(seed.requireBody?'required ':'')+'maxlength="10000"');
- if(k==='offer')fields+=input('Получател','client',m.client)+area('Услуги, количества и единични цени','items',m.items,'maxlength="4000"');
+ if(k==='offer')fields+=(seed.autoQuote?'<p class="meta">Чернова по запитването и текущия ценоразпис. Проверете обхвата и сумата преди запис.</p>':'')+input('Получател','client',m.client)+area('Услуги, количества и единични цени','items',m.items,'maxlength="4000"');
  if(admin&&!content)fields+='<div class="pair">'+select('Етап','state',states,seed.state||x.state)+input(k==='offer'?'Валидна до':'Срок / дата','due',x.due,'date')+'</div>';
- if(admin&&['contract','payment','offer','invoice','order','expense','subscription','hosting','domain'].includes(k))fields+=input('Сума (€)','amount',x.amount??'','number','min="0" step=".01" required');
+ if(admin&&['contract','payment','offer','invoice','order','expense','subscription','hosting','domain'].includes(k))fields+=input('Сума (€)','amount',x.amount??seed.amount??'','number','min="0" step=".01" required');
+ if(k==='offer'&&admin&&m.category==='site-quote')fields+='<p id="quote-split" class="meta" role="status"></p>';
  if(admin&&['time','change','subscription'].includes(k))fields+=input(k==='subscription'?'Включени минути месечно':'Изразходвани минути','minutes',x.minutes??(k==='subscription'?30:''),'number','min="0" step="1" required');
  if(admin&&k==='subscription')fields+=select('План','category',{'':'Друг / без автоматичен отчет',tech:'Техническа поддръжка',extended:'Разширена поддръжка'},m.category)+input('Платено до','expires',m.expires,'date')+'<label><input type="checkbox" name="report_enabled" '+(m.report_enabled==='yes'?'checked':'')+'> Месечен отчет на 7-мо число</label>'+input('Google Analytics 4 Property ID','ga_property',m.ga_property,'text','inputmode="numeric" pattern="[0-9]{6,20}" maxlength="20"')+input('Потвърден имейл за отчети','report_email',m.report_email,'email','maxlength="150"');
  if(k==='change')fields+=input('Месец за отчитане','period',m.period||today().slice(0,7),'month');
@@ -174,7 +207,7 @@ function edit(k,x={},seed={}){
  if(content)fields+='<label><input type="checkbox" name="published" '+(x.published?'checked':'')+'> Публикувай в сайта</label>';
  else if(['document','preview','invoice','contract','message','ticket','offer'].includes(k))fields+='<label>'+(visual?'Екранна снимка за коментари':'Приложение')+' до 3 MB<input name="upload" type="file" accept="image/png,image/jpeg,image/webp'+(visual?'':',application/pdf')+'" '+(k==='document'&&!m.file?'required':'')+'></label>';
  dialog(labels[k],fields,async f=>{
-  const meta={...m};delete meta.requireBody;delete meta.reviewReady;
+  const meta={...m};delete meta.requireBody;delete meta.reviewReady;delete meta.autoQuote;delete meta.amount;delete meta.owner;delete meta.title;delete meta.body;
   for(const name of ['project','category','link','items','client','image','period','expires','ga_property','report_email'])if(f.has(name))meta[name]=f.get(name);
   if(k==='subscription'){
    meta.report_enabled=f.has('report_enabled')?'yes':'no';
@@ -191,6 +224,11 @@ function edit(k,x={},seed={}){
   if(seed.reviewReady&&(!item.visible||!item.owner||item.state!=='check'||!/^https:\/\//i.test(String(meta.link||''))))throw Error('За преглед са нужни клиент, видим проект, етап „За преглед“ и HTTPS връзка към сайта.');
    await call('save',{item});close();await refresh();notice('Записано.')
  })
+ if($('quote-split')){
+  const amount=$('edit').elements.amount;
+  const update=()=>{const n=Math.round(Number(amount.value)*100);$('quote-split').textContent=amount.value&&Number.isFinite(n)&&n>=0?'Аванс 50%: '+eur(Math.round(n/2)/100)+' · Остатък: '+eur((n-Math.round(n/2))/100):''};
+  amount.addEventListener('input',update);update();
+ }
 }
 function shot(x,file){
  if(!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(file.content))throw Error('Нужна е снимка.');
@@ -354,7 +392,20 @@ async function action(a,id){
   if(f.get('status')==='lost'&&!f.get('reason').trim())throw Error('Посочете причина.');
   await call('lead',{...Object.fromEntries(f),id,amount:f.get('amount')?+f.get('amount'):null});close();await refresh()
  });
- if(a==='fromlead')return edit('offer',{}, {client:lead.name,owner:lead.account,ref:id,title:'Оферта за '+lead.name,items:lead.message});
+ if(admin&&a==='fromlead'&&lead){
+  const existing=data.rows.filter(y=>offerOpen(y)&&y.meta?.ref===id).sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)))[0];
+  return existing?edit('offer',existing):edit('offer',{},offerDraft(lead));
+ }
+ if(admin&&a==='followup'&&x&&offerOpen(x)){
+  const old=data.rows.find(y=>!y.archived&&isFollowup(y)&&y.meta.ref===id);
+  return dialog('Проследяване на оферта','<p>'+h(x.title)+'</p>'+select('Действие','kind',{contact:'Свързах се с клиента',snooze:'Отложи напомнянето'},'contact')+input('Следваща проверка','due',addDays(today(),3),'date','min="'+today()+'" required'),async f=>{
+   const due=f.get('due');if(!due||due<today())throw Error('Изберете бъдеща дата или днес.');
+   await call('save',{item:{id:old?.id,kind:'note',title:'Проследяване на оферта',body:f.get('kind')==='contact'?'Отбелязан контакт с клиента.':'Напомнянето е отложено.',owner:x.owner||null,state:'active',due,visible:false,meta:{category:'offer-followup',ref:id}}});
+   close();await refresh();notice('Напомнянето е записано.');
+  });
+ }
+ if(admin&&a==='workitem'&&x){tab=x.kind==='offer'?'docs':['domain','hosting','subscription'].includes(x.kind)?'plans':['payment','invoice'].includes(x.kind)?'finance':'projects';owner=x.owner||'';stage='';render();window.scrollTo(0,0);const target=$('view').querySelector('[data-do="edit"][data-id="'+id+'"]')?.closest('article');target?.scrollIntoView({block:'center'});return}
+
  if(a==='pdf'&&admin&&x.kind==='offer')return downloadOffer(x,x.meta.client||clients()[x.owner],eur(x.amount),date(x.updated_at),date(x.due));
  if(a==='print')return print(x);
  if(['file','infile','shot'].includes(a)){
@@ -407,8 +458,8 @@ if(!admin&&location.hash.startsWith('#access=')){
 {
  const originalTitle=document.title,canNotify='Notification' in window&&window.isSecureContext;
  let watching=false,checking=false,lastAlert=null,registration=null,unread=0,lastDue=new Set();
- const dueRows=d=>(d?.rows||[]).filter(x=>!x.archived&&x.due&&['invoice','payment','subscription','domain','hosting'].includes(x.kind)&&!['done','closed','paid','approved','advance'].includes(x.state)&&Date.parse(x.due)-Date.parse(today())<=14*86400000);
- const dueKeys=d=>new Set(dueRows(d).map(x=>x.id+':'+x.due));
+ const dueRows=d=>(d?.rows||[]).filter(x=>!x.archived&&(['subscription','domain','hosting'].includes(x.kind)?!['done','closed'].includes(x.state)&&!!(x.meta?.expires||x.due)&&Date.parse(x.meta?.expires||x.due)-Date.parse(today())<=30*86400000:['invoice','payment'].includes(x.kind)&&x.due&&!['done','closed','paid','approved','advance'].includes(x.state)&&Date.parse(x.due)-Date.parse(today())<=14*86400000));
+ const dueKeys=d=>new Set(dueRows(d).map(x=>x.id+':'+(x.meta?.expires||x.due)));
  function navigate(target){if(!data||busy||$('modal').open)return;owner=stage='';tab=target;if(admin&&target==='leads')stage='new';render();window.scrollTo(0,0)}
  function stop(){watching=false;unread=0;lastDue.clear();chat.setBackground(false);document.title=originalTitle;lastAlert?.close();lastAlert=null;if(registration)registration.getNotifications().then(ns=>ns.filter(n=>n.tag.startsWith('sitelab-')).forEach(n=>n.close())).catch(()=>{})}
  async function notify(body,tag,target){

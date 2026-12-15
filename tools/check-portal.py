@@ -20,7 +20,9 @@ def row(kind,title,owner=alice,**kw):
 project=row("project","QA готов сайт",state="check",meta={"project":"QA сайт"})
 offer=row("offer","QA оферта",amount=199,meta={"project":"QA сайт"})
 task=row("task","QA материали",meta={"category":"materials","project":"QA сайт"})
-items=[project,offer,task,row("project","QA чужд проект",owner=bob)]
+old_offer=row("offer","QA стара оферта",owner=alice,amount=199,created_at="2026-01-01T10:00:00Z")
+renewal=row("subscription","QA подновяване",owner=alice,state="paid",meta={"expires":"2026-01-02"})
+items=[project,offer,task,row("project","QA чужд проект",owner=bob),old_offer,renewal]
 reads={}
 inquiries=[]
 workflow_owner=None
@@ -113,8 +115,23 @@ try:
    p.goto(url+path);p.fill("#code",token);p.click("#login button[type=submit]");p.wait_for_selector("#space:not([hidden])")
    return p
   A=login("admin/","admin-test");C=login("profil/","a-test");B=login("profil/","b-test")
+  # Admin dashboard: due offers and renewals, persisted private follow-up.
+  board=A.locator(".desk-action-board")
+  board.get_by_text("Проследи офертата",exact=False).first.click()
+  board.locator('[data-do="followup"][data-id="'+old_offer["id"]+'"]').click()
+  A.locator('[name=kind]').select_option("snooze")
+  A.locator("#edit button:not([type])").click()
+  A.locator("#notice").get_by_text("Напомнянето е записано.",exact=True).wait_for()
+  assert not board.locator('[data-id="'+old_offer["id"]+'"]').count()
+  assert any(x["kind"]=="note" and x["meta"].get("ref")==old_offer["id"] and not x["visible"] for x in items)
+  assert board.get_by_text("Подновявания до 30 дни",exact=False).count()
   for p in (A,C,B):p.locator('#tabs [data-id="chat"]').click()
   A.locator('[data-thread="'+alice+'"]').click()
+  assert not C.locator("#sl-chat-template").count()
+  A.locator("#sl-chat-template").select_option("materials")
+  assert "Получихме материалите" in A.locator("#sl-chat-text").input_value()
+  assert not any("Получихме материалите" in x["body"] for x in items if x["kind"]=="message")
+  A.locator("#sl-chat-text").fill("")
   C.locator("#sl-chat-text").fill("QA от клиент");C.locator("#sl-chat-send").click()
   A.locator("#sl-chat-log").get_by_text("QA от клиент",exact=True).wait_for(timeout=15000)
   A.locator("#sl-chat-text").fill("QA от администрация");A.locator("#sl-chat-send").click()
@@ -146,6 +163,10 @@ try:
   visitor.add_init_script("localStorage.setItem('sitelab:stats-v2',JSON.stringify({value:'no',time:Date.now()}))")
   V=visitor.new_page();V.on("pageerror",lambda e:errors.append(str(e)))
   V.goto(url+"konfigurator/?paket=business")
+  V.check('[name=extra][value=lang]')
+  V.check('#cfg-pages')
+  V.fill('#cfg-page-count','2')
+  V.select_option('#config-support','9.9')
   V.locator("#cfg-request").click();V.wait_for_selector('#request[data-ready="true"]')
   V.fill("#name","QA жизнен цикъл");V.fill("#email","lifecycle@example.invalid");V.fill("#message","QA сайт")
   V.check("#confirm");V.locator("#request button[type=submit]").click()
@@ -154,6 +175,12 @@ try:
   lead=inquiries[0]
   A.locator('#tabs [data-id="leads"]').click()
   A.locator('[data-do="sync"]').click()
+  A.locator('[data-do="fromlead"][data-id="'+lead["id"]+'"]').click()
+  assert A.locator('[name=amount]').input_value()=="224"
+  assert "Допълнителна страница × 2" in A.locator('[name=items]').input_value()
+  assert "/месец (отделно от изработката)" in A.locator('[name=items]').input_value()
+  assert "112,00" in A.locator("#quote-split").inner_text()
+  A.locator("#close").click()
   A.locator('[data-do="advance"][data-id="'+lead["id"]+'"]').click()
   A.locator('[name=paid]').fill("99.50")
   assert A.locator('[name=total]').input_value()=="199.00"

@@ -1,0 +1,25 @@
+.project-functions{display:block;color:#52666a;font-size:13px;line-height:1.55;margin-top:5px;overflow-wrap:anywhere}
+.home-advantages{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:clamp(24px,5vw,70px);align-items:center}
+.advantage-copy h2{margin:0 0 12px;font-size:clamp(27px,3vw,39px);line-height:1.15;letter-spacing:-.04em}
+.advantage-copy p{margin:0 0 20px;max-width:48ch;color:#52666a}
+.vision-example,.home-board{border:1px solid var(--sl-border);border-radius:var(--sl-card);overflow:hidden;background:#fff;box-shadow:var(--sl-shadow)}
+.vision-brief{padding:16px 20px;background:#f8f9f5;border-bottom:1px solid #d5ded5}
+.vision-brief h3{margin:0 0 4px;font-size:16px}.vision-brief p{font-size:14px;color:#52666a;margin:0}
+.vision-example img{width:100%;height:auto;display:block}
+.home-board-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;color:#fff;background:#143638;gap:12px}
+.home-board-head small{color:#ddec9d}
+.home-board-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid #d5ded5;padding:0 8px;gap:2px}
+.home-board-tabs button{font-size:14px;min-height:44px;background:white;color:#52666a;border:0;border-bottom:3px solid transparent;padding:8px 3px;font-weight:650}
+.home-board-tabs button[aria-pressed=true]{border-bottom-color:#185e56;color:#185e56}
+.home-board-page{padding:16px 20px;min-height:224px}
+.home-board-page h3{font-size:16px;margin:0 0 12px}.home-board-page ul{list-style:none;padding:0;margin:0}
+.home-board-page li{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #e2e8e3;padding:10px 0;font-size:14px}
+.home-board-page li span{color:#52666a;font-size:13px;text-align:right}.home-board-page .home-review{background:#e8f4bd;padding:3px 6px;border-radius:6px;color:#243f32}
+.home-board-page details{padding:10px 0;border-bottom:1px solid #d5ded5}
+.home-board-page p{font-size:14px;margin:8px 0}.home-bubble{background:#edf3ef;padding:10px 12px;border-radius:10px;max-width:92%}.home-bubble.reply{margin-left:auto;background:#eef5d2}
+.home-board [hidden],#request-faq[hidden]{display:none!important}
+.request-faq{background:#f8f9f5;border:1px solid var(--sl-border);border-radius:8px;padding:12px;margin:14px 0}
+.request-faq summary{font-weight:650;color:#185e56;cursor:pointer}.request-faq dl{margin:12px 0 0;font-size:14px}.request-faq dt{font-weight:700;margin:10px 0 4px}.request-faq dd{margin:0;color:#52666a}
+@media(max-width:760px){.home-advantages{grid-template-columns:1fr;gap:18px}.home-board-page{padding:14px;min-height:216px}.home-board-tabs button{font-size:12px}.project-functions{font-size:12px}.vision-brief{padding:12px 14px}}
+
+.home-board .demo-view{padding:16px 20px;background:#fff;border-radius:0}@media(max-width:760px){.home-board .demo-view{padding:14px}}

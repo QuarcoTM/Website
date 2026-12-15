@@ -55,6 +55,30 @@ window.createDesk=({h,btn,eur,labels,states,pipeline,today,date,sum,received})=>
   }).join('');
   return '<div class="pane-title"><h3>Получени запитвания</h3><select aria-label="Период" id="desk-period">'+[7,30].map(v=>'<option value="'+v+'" '+(v===period?'selected':'')+'>'+v+' дни</option>').join('')+'</select></div><div class="chart-total">'+counts.reduce((a,b)=>a+b,0)+' <small>общо за периода</small></div><div class="bars">'+bars+'</div>';
  }
+ function actionBoard(rows,inbox,clients){
+  const name=x=>clients[x.owner]||'Без клиентски профил';
+  const followup=rows.filter(x=>x.kind==='note'&&x.meta?.category==='offer-followup');
+  const offers=rows.filter(x=>x.kind==='offer'&&!['closed','done','approved','paid','revision'].includes(x.state)&&!inbox.some(l=>l.id===x.meta?.ref&&['won','lost'].includes(l.status)));
+  const dueDate=x=>followup.find(n=>n.meta.ref===x.id)?.due||new Date(Date.parse(new Date(x.created_at).toLocaleDateString('sv-SE',{timeZone:'Europe/Sofia'})+'T00:00:00Z')+3*86400000).toISOString().slice(0,10);
+  const contact=offers.filter(x=>dueDate(x)<=today()).sort((a,b)=>dueDate(a).localeCompare(dueDate(b)));
+  const waiting=inbox.filter(x=>['new','qualified'].includes(x.status)&&!x.advance_eur&&['site','shop','logo','redesign','support'].includes(x.service||x.kind)&&!x.message?.startsWith('ИСКАНЕ ЗА ЛИЧНИ ДАННИ (GDPR)')&&!x.message?.startsWith('Помощ с достъпа')&&!rows.some(y=>y.kind==='offer'&&y.meta?.ref===x.id&&!['closed','done'].includes(y.state)));
+  const materials=rows.filter(x=>x.kind==='project'&&current(x)&&rows.some(y=>y.kind==='task'&&y.meta?.category==='materials'&&y.meta?.ref===x.id)&&rows.filter(y=>y.kind==='task'&&y.meta?.category==='materials'&&y.meta?.ref===x.id).every(y=>y.state==='done')&&['new','active'].includes(x.state));
+  const review=rows.filter(x=>x.kind==='project'&&x.state==='check');
+  const finish=rows.filter(x=>x.kind==='project'&&x.state==='approved');
+  const payments=rows.filter(x=>['payment','invoice'].includes(x.kind)&&!['done','closed','paid','approved','advance'].includes(x.state)&&(x.state==='due'||x.due&&Date.parse(x.due)-Date.parse(today())<=14*86400000));
+  const renewal=rows.filter(x=>['domain','hosting','subscription'].includes(x.kind)&&!['done','closed'].includes(x.state)&&/^\d{4}-\d{2}-\d{2}$/.test(x.meta?.expires||x.due||'')&&Date.parse(x.meta?.expires||x.due)-Date.parse(today())<=30*86400000).sort((a,b)=>(a.meta?.expires||a.due).localeCompare(b.meta?.expires||b.due));
+  const tasks=[
+   ['Нови запитвания',inbox.filter(x=>x.status==='new'),'readlead',x=>x.name,x=>service(x),null],
+   ['Подготви оферта',waiting,'fromlead',x=>x.name,x=>service(x),null],
+   ['Проследи офертата',contact,'followup',x=>x.title,x=>name(x)+' · '+date(dueDate(x)),null],
+   ['Материалите са предадени',materials,'workitem',x=>x.title,name,null],
+   ['Сайтове за клиентско одобрение',review,'workitem',x=>x.title,name,null],
+   ['Одобрени сайтове за завършване',finish,'workitem',x=>x.title,name,null],
+   ['Плащания за проверка',payments,'workitem',x=>x.title,x=>name(x)+' · '+eur(x.amount),null],
+   ['Подновявания до 30 дни',renewal,'workitem',x=>x.title,x=>name(x)+' · '+date(x.meta?.expires||x.due),null]
+  ];
+  return '<section class="pane desk-action-board" aria-label="За изпълнение"><div class="pane-title"><h3>За изпълнение</h3></div>'+tasks.filter(t=>t[1].length).map(([title,items,act,label,detail])=>'<details class="desk-action-group"><summary>'+h(title)+' <b>'+items.length+'</b></summary>'+items.map(x=>row(act,x.id,label(x),detail(x),state(act==='followup'?'Провери':'Отвори'))).join('')+'</details>').join('')+(tasks.every(t=>!t[1].length)?blank('Няма действия за изпълнение в момента.'):'')+'</section>';
+ }
  function overview(rows,inbox,alerts,clients){
   const active=rows.filter(x=>x.kind==='project'&&current(x));
   const pending=inbox.filter(x=>x.status==='new').length;
@@ -64,7 +88,7 @@ window.createDesk=({h,btn,eur,labels,states,pipeline,today,date,sum,received})=>
   const workload=alerts.slice(0,4).map(x=>row('edit',x.id,x.title,clients[x.owner]||labels[x.kind],state(x.due===today()?'Днес':date(x.due),x.due<today()?'overdue':'qualified'))).join('');
   return '<div class="quick">'+btn('add','+ Нов проект','project')+btn('add','Нова оферта','offer',true)+btn('client','Добави клиент','',true)+'</div>'+
    '<div class="metrics">'+metric('leads','Нови запитвания',pending,'Общо '+inbox.length)+metric('projects','Текущи проекти',active.length,'Отворени задачи: '+tasks)+metric('calendar','Срокове до 30 дни',alerts.length,'Просрочени: '+late)+metric('finance','Постъпления',eur(paid),'По договори: '+eur(agreed))+'</div>'+
-   '<div class="overview-grid"><section class="pane" id="lead-chart">'+trend(inbox)+'</section>'+
+   actionBoard(rows,inbox,clients)+'<div class="overview-grid"><section class="pane" id="lead-chart">'+trend(inbox)+'</section>'+
    panel('Предстоящи срокове',btn('jump','Календар','calendar',true),workload||blank('Няма просрочени или предстоящи срокове през следващите 30 дни.'))+
    panel('Последни запитвания',btn('jump','Всички','inbox',true),inbox.slice(0,5).map(x=>row('readlead',x.id,x.name,service(x)+' · '+date(x.created_at),badge(x))).join('')||blank('Все още няма получени запитвания.'))+
    panel('Текущи проекти',btn('jump','Всички','projects',true),active.slice(0,5).map(x=>row('edit',x.id,x.title,clients[x.owner]||'Без клиент',state(states[x.state]||x.state))).join('')||blank('Няма активни проекти. Изберете „Нов проект“, за да започнете.'))+'</div>';

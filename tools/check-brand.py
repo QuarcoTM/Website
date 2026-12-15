@@ -56,6 +56,15 @@ try:
    assert p.locator(".comparison tbody tr[hidden]").count()>5
    p.uncheck("#diff")
    assert p.locator(".comparison tbody tr[hidden]").count()==0
+   p.goto(base)
+   assert p.locator(".showcase .project-functions").count()==4
+   p.locator('[aria-controls="home-pay"]').click()
+   assert p.locator("#home-pay").is_visible() and not p.locator("#home-project").is_visible()
+   p.goto(base+"zapitvane/")
+   p.locator("#request-faq summary").click()
+   assert p.locator("#request-faq").get_attribute("open") is not None
+   p.goto(base+"zapitvane/?privacy=1")
+   assert p.locator("#request-faq").is_hidden()
    for url in ("","portfolio/terasata/","zapitvane/","admin/","profil/","demo-panel/","dostap/"):
     p.goto(base+url)
     assert p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--sl-deep').trim()")=="#143638",url
