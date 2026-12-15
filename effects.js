@@ -2,48 +2,56 @@
 (()=>{
  const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
- // Start with the first scroll pixel, not with the device's position relative to the viewport.
- // A bounded exponential response has no initial dead zone and slows smoothly near its limit.
+ // Prefer compositor-driven scroll animations; keep a local, frame-coalesced fallback.
  const hero=$('.hero .product-view');
  if(hero){
-  const section=hero.closest('.hero');
-  let visible=section.getBoundingClientRect().bottom>0&&section.getBoundingClientRect().top<innerHeight,frame=0;
-  const draw=()=>{frame=0;if(!visible||reduce.matches||document.hidden){hero.style.removeProperty('--laptop-scroll');hero.style.removeProperty('--phone-scroll');return}
-   const scroll=Math.max(0,window.scrollY);
-   const laptop=44*(1-Math.exp(-scroll/220)),phone=-32*(1-Math.exp(-scroll/180));
-   hero.style.setProperty('--laptop-scroll',laptop.toFixed(2)+'px');hero.style.setProperty('--phone-scroll',phone.toFixed(2)+'px');
-  };
-  const schedule=()=>{if(!frame)frame=requestAnimationFrame(draw)};
-  if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting;schedule()},{rootMargin:'100px 0px'}).observe(section);
-  else visible=true;
-  addEventListener('scroll',()=>{if(visible&&!reduce.matches)schedule()},{passive:true});
-  addEventListener('pageshow',schedule);
-  reduce.addEventListener('change',schedule);
-  document.addEventListener('visibilitychange',schedule);
-  draw();
+  const section=hero.closest('.hero'),laptop=hero.querySelector('.laptop'),phone=hero.querySelector('.handset');
+  const native=CSS.supports('animation-timeline','scroll(root block)')&&CSS.supports('animation-range','0px 400px')&&CSS.supports('translate','0 1px');
+  if(native)hero.classList.add('native-parallax');
+  else{
+   let visible=true,frame=0,last=null;
+   const draw=()=>{
+    frame=0;
+    if(reduce.matches){laptop.style.removeProperty('translate');phone.style.removeProperty('translate');last=null;return}
+    if(!visible||document.hidden)return;
+    const scroll=clamp(window.scrollY,0,400);
+    if(scroll===last)return;last=scroll;
+    const l=44*(1-Math.exp(-scroll/220)),p=-32*(1-Math.exp(-scroll/180));
+    laptop.style.translate='0 '+l.toFixed(2)+'px';
+    phone.style.translate='0 '+p.toFixed(2)+'px';
+   };
+   const schedule=()=>{if(!frame)frame=requestAnimationFrame(draw)};
+   if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible){last=null;schedule()}},{rootMargin:'100px 0px'}).observe(section);
+   addEventListener('scroll',()=>{if(visible&&!reduce.matches)schedule()},{passive:true});
+   addEventListener('pageshow',()=>{last=null;schedule()});
+   reduce.addEventListener('change',()=>{last=null;schedule()});
+   document.addEventListener('visibilitychange',schedule);
+   draw();
+  }
  }
- // Observe the heading, not the entire tall mobile card. Replay when a card returns to view.
+ // No scale or animated shadow: the original-sized text and card move on a composited layer.
  const prices=all('.price.package-start,.price.package-business,.price.package-catalog');
  if(prices.length&&'IntersectionObserver' in window){
   const active=new Map(),seen=new Set();
   prices.forEach(p=>p.classList.add('motion-price'));
-  const cancel=p=>{active.get(p)?.cancel();active.delete(p)};
+  const cancel=p=>{const a=active.get(p);active.delete(p);a?.cancel();delete p.dataset.priceReveal};
   const io=new IntersectionObserver(entries=>{
    let order=0;
    for(const e of entries){
     const p=e.target.closest('.price');
-    if(!e.isIntersecting)continue;
-    if(seen.has(p)||reduce.matches||!p.animate)continue;
+    if(!e.isIntersecting||seen.has(p)||reduce.matches||!p.animate)continue;
     seen.add(p);
-    const delay=100+order++*260;
-    const animation=p.animate([{opacity:.32,transform:'translate3d(0,30px,0) scale(.98)'},{opacity:1,transform:'translate3d(0,0,0) scale(1)'}],{duration:1200,delay,fill:'backwards',easing:'cubic-bezier(.3,.55,.3,1)'});
-    active.set(p,animation);p.dataset.priceReveal='playing';
+    const delay=order++*260;
+    p.dataset.priceReveal='playing';
+    const animation=p.animate([{opacity:.42,transform:'translate3d(0,24px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:1200,delay,fill:'backwards',easing:'cubic-bezier(.25,.55,.3,1)'});
+    active.set(p,animation);
     animation.onfinish=()=>{if(active.get(p)===animation){active.delete(p);p.dataset.priceReveal='done'}};
    }
-  },{threshold:.35});
-  const exit=new IntersectionObserver(entries=>{for(const e of entries)if(!e.isIntersecting){seen.delete(e.target);cancel(e.target);delete e.target.dataset.priceReveal}},{rootMargin:'80px 0px 80px 0px'});
+  },{threshold:0,rootMargin:'0px 0px 28px 0px'});
+  const exit=new IntersectionObserver(entries=>{for(const e of entries)if(!e.isIntersecting){seen.delete(e.target);cancel(e.target)}},{rootMargin:'120px 0px'});
   prices.forEach(p=>{io.observe(p.querySelector('h3')||p);exit.observe(p)});
-  reduce.addEventListener('change',()=>{if(reduce.matches)prices.forEach(p=>{cancel(p);delete p.dataset.priceReveal})});
+  reduce.addEventListener('change',()=>{if(reduce.matches)prices.forEach(p=>{cancel(p);seen.delete(p)})});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const p of active.keys()){cancel(p);p.dataset.priceReveal='done'}});
  }
  const slider=$('#redesign-split');
  if(slider){const stage=slider.closest('.redesign-stage'),update=()=>{stage.style.setProperty('--split',slider.value+'%');slider.setAttribute('aria-valuetext',slider.value+'% преди, '+(100-Number(slider.value))+'% след')};slider.addEventListener('input',update);update()}

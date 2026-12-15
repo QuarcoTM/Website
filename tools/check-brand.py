@@ -84,7 +84,7 @@ try:
    p.goto(base+"ceni/")
    p.locator(".price.package-start h3").scroll_into_view_if_needed()
    p.wait_for_function("document.querySelector('.price.package-start').dataset.priceReveal==='playing'")
-   assert p.locator(".price.package-start").evaluate("(e)=>e.getAnimations().some(a=>a.effect.getTiming().duration===1200)")
+   assert p.locator(".price.package-start").evaluate("(e)=>e.getAnimations().some(a=>a.effect.getTiming().duration===1200&&a.effect.getKeyframes().every(k=>!String(k.transform).includes('scale')))")
    p.wait_for_function("document.querySelector('.price.package-start').dataset.priceReveal==='done'")
    assert p.locator(".price.package-start").evaluate("(e)=>getComputedStyle(e).opacity")== "1"
    # Lightweight visual effects: motion and exact underlying prices.
@@ -92,11 +92,19 @@ try:
    assert p.locator(".price.motion-price").count()==3
    # Even a tiny scroll moves both devices in opposite directions from rest.
    p.evaluate("window.scrollTo({top:0,behavior:'instant'})")
-   p.wait_for_function("parseFloat(document.querySelector('.product-view').style.getPropertyValue('--laptop-scroll'))===0")
+   # Measure actual computed transforms, independent of native or fallback implementation.
+   read_y="e=>{const v=getComputedStyle(e).translate;return v==='none'?0:parseFloat(v.split(' ')[1]||0)}"
+   laptop=p.locator(".product-view .laptop")
+   phone=p.locator(".product-view .handset")
+   p.wait_for_function("Math.abs(("+read_y+")(document.querySelector('.product-view .laptop')))<.1")
    p.evaluate("window.scrollTo({top:10,behavior:'instant'})")
-   p.wait_for_function("""()=>{const s=document.querySelector('.product-view').style;return parseFloat(s.getPropertyValue('--laptop-scroll'))>1&&parseFloat(s.getPropertyValue('--phone-scroll'))<-1}""")
+   p.wait_for_function("("+read_y+")(document.querySelector('.product-view .laptop'))>1&&("+read_y+")(document.querySelector('.product-view .handset'))<-1")
+   low=laptop.evaluate(read_y)
+   p.evaluate("window.scrollTo({top:100,behavior:'instant'})")
+   p.wait_for_function("low=>("+read_y+")(document.querySelector('.product-view .laptop'))>low+5",arg=low)
    p.evaluate("window.scrollTo({top:0,behavior:'instant'})")
-   p.wait_for_function("parseFloat(document.querySelector('.product-view').style.getPropertyValue('--laptop-scroll'))===0")
+   p.wait_for_function("Math.abs(("+read_y+")(document.querySelector('.product-view .laptop')))<.1")
+   assert abs(phone.evaluate(read_y))<.1
    p.locator(".journey").scroll_into_view_if_needed()
    # Each visible dot is reached in turn and the line holds at its centre.
    for i in range(3):

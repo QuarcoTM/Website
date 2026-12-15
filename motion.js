@@ -6,7 +6,7 @@ function button(label,text,fn){
 }
 const hero=$('.product-view');
 if(hero){
- const box=hero.querySelector('.devices');
+ const box=hero.querySelector('.devices'),projectAnimations=new WeakMap();
  hero.onpointermove=e=>{
   if(reduce.matches||e.pointerType!=='mouse')return;
   const r=hero.getBoundingClientRect();
@@ -17,8 +17,9 @@ if(hero){
  new MutationObserver(()=>{
   if(reduce.matches)return;
   for(const [i,el] of [...box.children].entries()){
-   el.getAnimations().forEach(a=>a.cancel());
-   el.animate([{transform:'translateZ('+(i?-42:-65)+'px) rotateY('+(i?10:-7)+'deg)'},{transform:getComputedStyle(el).transform}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})
+   projectAnimations.get(el)?.cancel();
+   const animation=el.animate([{transform:'translateZ('+(i?-42:-65)+'px) rotateY('+(i?10:-7)+'deg)'},{transform:getComputedStyle(el).transform}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
+   projectAnimations.set(el,animation)
   }
  }).observe($('#current-project'),{childList:true});
 }

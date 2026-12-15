@@ -27,9 +27,13 @@
 .feature-options .feature-selected{background:#185e56;color:white;border-color:#185e56}
 .calculator-preview strong{font-variant-numeric:tabular-nums;color:#185e56}
 @media(prefers-reduced-motion:no-preference){
- .hero .product-view .laptop{translate:0 var(--laptop-scroll,0px)}
- .hero .product-view .handset{translate:0 var(--phone-scroll,0px)}
- .price.motion-price{transition:translate .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s,border-color .2s}
+ .hero .product-view :is(.laptop,.handset){will-change:translate}
+ .hero .product-view.native-parallax .laptop{animation:hero-laptop-scroll 1s cubic-bezier(.18,.55,.35,1) both;animation-timeline:scroll(root block);animation-range:0px 400px}
+ .hero .product-view.native-parallax .handset{animation:hero-phone-scroll 1s cubic-bezier(.18,.55,.35,1) both;animation-timeline:scroll(root block);animation-range:0px 400px}
+ @keyframes hero-laptop-scroll{from{translate:0 0}to{translate:0 37px}}
+ @keyframes hero-phone-scroll{from{translate:0 0}to{translate:0 -29px}}
+ .price.motion-price{transition:translate .3s cubic-bezier(.2,.7,.2,1),border-color .2s}
+ .price.motion-price[data-price-reveal=playing]{will-change:transform,opacity;translate:none!important;transition:none!important}
  .motion-journey:after{transition:transform var(--journey-duration,760ms) cubic-bezier(.22,.65,.25,1)}
  .motion-journey>div:before{transition:background .3s,box-shadow .3s}
  .motion-journey>div h3{transition:color .3s}
@@ -52,7 +56,7 @@
  @keyframes feature-result{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
 }
 @media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
- .price.motion-price:hover{translate:0 -5px;box-shadow:0 12px 24px #14363812}
+ .price.motion-price:not([data-price-reveal=playing]):hover{translate:0 -5px;box-shadow:0 12px 24px #14363812}
 }
 @media(prefers-reduced-motion:reduce){.motion-journey:after{transform:scaleY(1)}}
 
@@ -62,3 +66,10 @@
 .feature-hint[data-expanding=close] .feature-expand *{animation:none!important}
 
 .motion-journey[data-journey-phase=idle]:after{transition:none!important}
+
+/* Touch scrolling does not need a nested perspective scene or desktop cursor tilt. */
+@media(hover:none) and (pointer:coarse){
+ .hero .product-view{perspective:none}
+ .hero .product-view .devices{transform:none;transform-style:flat;transition:none}
+ .hero .product-view .handset{transform:none;z-index:1}
+}
