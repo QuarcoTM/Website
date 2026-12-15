@@ -3,7 +3,7 @@ window.createSiteLabChat=({admin,getToken,h,denied})=>{
  const endpoint='https://ufppcglkodrrgsiwcekh.supabase.co/functions/v1/sitelab-chat';
  const $=id=>document.getElementById(id);
  const drafts=new Map(),controllers=new Set(),marked=new Map(),marking=new Set();
- let pendingWake=false,signalToken='';
+ let pendingWake=false,signalToken='',background=false;
  const signal=window.createChatSignal({authorize:()=>api('signal'),onWake:()=>{pendingWake=true;void poll(true)},onState:connected=>{if(!connected&&user&&!document.hidden)void poll(true)},active:()=>!!user&&!document.hidden});
  const accepted=['image/png','image/jpeg','image/webp','application/pdf'];
  let user=null,epoch=0,threads=[],selected='',root=null,rows=[],more=false,loaded=false,checking=false,sequence=0,olderBusy=false,lastOverview=0,logKey='',errorText='',listReady=false,overviewError=false;
@@ -22,6 +22,7 @@ window.createSiteLabChat=({admin,getToken,h,denied})=>{
    if(n){const c=document.createElement('span');c.className='chat-unread';c.textContent=n>99?'99+':String(n);b.append(c)}
    b.setAttribute('aria-label','Чат'+(n?' · '+n+' непрочетени':''));
   }
+  document.dispatchEvent(new CustomEvent('sitelab-chat-count',{detail:{unread:n}}));
  }
  async function api(action,p={}){
   const token=getToken();
@@ -150,7 +151,12 @@ window.createSiteLabChat=({admin,getToken,h,denied})=>{
   try{
    const d=await api('overview');
    if(!user||epoch!==session)return;
-   threads=d.threads||[];listReady=true;overviewError=false;if(!selected)errorText='';badge();
+   const previous=new Map(threads.map(t=>[t.owner,t]));
+   const fresh=d.threads||[];
+   let incoming=0;
+   if(listReady)for(const t of fresh){const old=previous.get(t.owner),n=Number(t.unread||0);if(n>Number(old?.unread||0))incoming+=n-Number(old?.unread||0);else if(n>0&&old?.last_id!==t.last_id&&(admin?t.last_author===t.owner:t.last_author!==user.id))incoming++}
+   threads=fresh;listReady=true;overviewError=false;if(!selected)errorText='';badge();
+   if(incoming)document.dispatchEvent(new CustomEvent('sitelab-chat-incoming',{detail:{count:incoming}}));
    if(mounted()){
     if(admin&&selected&&!threads.some(t=>t.owner===selected))choose('');
     syncList();status()
@@ -158,14 +164,14 @@ window.createSiteLabChat=({admin,getToken,h,denied})=>{
   }catch(e){if(!user||epoch!==session)return;overviewError=true;if(e.message==='403'){denied();return}if(mounted()){syncList();if(!selected){errorText='Няма връзка с чата. Ще опитаме отново.';status()}}}
  }
  async function poll(force=false){
-  if(!user||document.hidden)return;
+  if(!user||(document.hidden&&!background))return;
   if(checking){if(force)pendingWake=true;return}
-  const interval=signal.connected()?(mounted()?6000:30000):mounted()?4000:30000;
+  const interval=document.hidden?30000:signal.connected()?(mounted()?6000:30000):mounted()?4000:30000;
   if(!force&&!pendingWake&&Date.now()-lastOverview<interval)return;
   pendingWake=false;
   const session=epoch;checking=true;lastOverview=Date.now();
-  try{await overview();if(epoch===session&&mounted()&&selected&&!olderBusy)await newest()}
-  finally{if(epoch===session){checking=false;if(pendingWake&&!document.hidden){pendingWake=false;void poll(true)}}}
+  try{await overview();if(epoch===session&&!document.hidden&&mounted()&&selected&&!olderBusy)await newest()}
+  finally{if(epoch===session){checking=false;if(pendingWake&&(!document.hidden||background)){pendingWake=false;void poll(true)}}}
  }
  async function send(){
   if(!selected||!user)return;
@@ -220,12 +226,12 @@ window.createSiteLabChat=({admin,getToken,h,denied})=>{
  }
  function leave(){if(root){sequence++;root=null;rows=[];loaded=false;more=false;olderBusy=false;logKey=''}}
  function clear(){
-  epoch++;sequence++;user=null;signal.stop();signalToken='';pendingWake=false;for(const c of controllers)c.abort();controllers.clear();
+  epoch++;sequence++;user=null;background=false;signal.stop();signalToken='';pendingWake=false;for(const c of controllers)c.abort();controllers.clear();
   user=null;root=null;threads=[];selected='';rows=[];more=false;loaded=false;checking=false;olderBusy=false;lastOverview=0;logKey='';errorText='';listReady=false;overviewError=false;drafts.clear();marked.clear();marking.clear();badge()
  }
  function startSignal(){if(!user||document.hidden)return;const t=getToken();if(t!==signalToken){signalToken=t;signal.start(t)}}
  function start(account){if(user?.id===account.id){user=account;startSignal();badge();return}clear();user=account;startSignal();void poll(true)}
  setInterval(()=>{startSignal();void poll()},2000);
  document.addEventListener('visibilitychange',()=>{if(document.hidden){signalToken='';signal.stop()}else{startSignal();void poll(true);void mark()}});
- return {mount,mounted,leave,clear,start,badge,choose}
+ return {mount,mounted,leave,clear,start,badge,choose,setBackground:value=>{background=!!value;if(background)void poll(true)}}
 };

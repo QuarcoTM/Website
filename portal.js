@@ -373,63 +373,82 @@ if(!admin&&location.hash.startsWith('#access=')){
  if(/^[a-f0-9]{64}$/.test(access)){token=access;run(refresh)}
  else notice('Връзката е непълна. Отворете я отново от писмото.')
 }
-if(admin){
- const originalTitle=document.title;
- const canNotify='Notification' in window&&window.isSecureContext;
- let watching=false,checking=false,lastAlert=null;
- function stop(){
-  watching=false;document.title=originalTitle;
-  lastAlert?.close();lastAlert=null;
+{
+ const originalTitle=document.title,canNotify='Notification' in window&&window.isSecureContext;
+ let watching=false,checking=false,lastAlert=null,registration=null,unread=0,lastDue=new Set();
+ const dueRows=d=>(d?.rows||[]).filter(x=>!x.archived&&x.due&&['invoice','payment','subscription','domain','hosting'].includes(x.kind)&&!['done','closed','paid','approved','advance'].includes(x.state)&&Date.parse(x.due)-Date.parse(today())<=14*86400000);
+ const dueKeys=d=>new Set(dueRows(d).map(x=>x.id+':'+x.due));
+ function navigate(target){if(!data||busy||$('modal').open)return;owner=stage='';tab=target;if(admin&&target==='leads')stage='new';render();window.scrollTo(0,0)}
+ function stop(){watching=false;unread=0;lastDue.clear();chat.setBackground(false);document.title=originalTitle;lastAlert?.close();lastAlert=null;if(registration)registration.getNotifications().then(ns=>ns.filter(n=>n.tag.startsWith('sitelab-')).forEach(n=>n.close())).catch(()=>{})}
+ async function notify(body,tag,target){
+  if(!watching||Notification.permission!=='granted')return;
+  try{
+   if(registration?.active){await registration.showNotification('SiteLab',{body,tag:'sitelab-'+tag,icon:'../assets/apple-touch-icon.png',data:{target}})}
+   else {lastAlert?.close();lastAlert=new Notification('SiteLab',{body,tag:'sitelab-'+tag});lastAlert.onclick=()=>{window.focus();navigate(target)}}
+  }catch{notice('Съобщението е налично в панела. Браузърът не показа системно известие.')}
  }
  function indicate(){
-  const count=data?.inbox?.filter(item=>item.status==='new').length||0;
+  if(!data)return;
+  const count=(admin?data.inbox?.filter(item=>item.status==='new').length||0:0)+unread;
   document.title=(count?'('+count+') ':'')+originalTitle;
   if(!canNotify)return;
   let toggle=$('alert-toggle');
   if(!toggle){
-   toggle=document.createElement('button');toggle.type='button';toggle.id='alert-toggle';
-   $('actions').append(toggle);
+   toggle=document.createElement('button');toggle.type='button';toggle.id='alert-toggle';$('actions').append(toggle);
    toggle.onclick=async()=>{
-    if(watching){
-     stop();indicate();notice('Известията са изключени.');return
-    }
+    if(watching){watching=false;chat.setBackground(false);lastAlert?.close();lastAlert=null;indicate();notice('Системните известия са изключени.');return}
     const session=token;
     try{
      const permission=await Notification.requestPermission();
      if(!session||session!==token||!data)return;
      if(permission!=='granted'){notice('Не е дадено разрешение за известия от браузъра.');return}
-     lastAlert=new Notification('SiteLab',{body:'Известията са активни, докато панелът е отворен.',tag:'sitelab-inbox'});
-     watching=true;indicate();notice('Проверяваме за нови запитвания на всеки 2 минути, докато сте в панела.');
-    }catch{notice('Този браузър не поддържа известия от отворен раздел.')}
+     if('serviceWorker' in navigator)try{registration=await navigator.serviceWorker.register('../notify-worker.js',{scope:'./'})}catch{}
+     if(!session||session!==token||!data)return;
+     watching=true;chat.setBackground(true);indicate();notice('Известията са активни, докато панелът е отворен. При затворен сайт не се изпращат известия.');
+     await notify('Известията са включени.','enabled','home');
+     const due=dueRows(data).length;if(due)await notify('Предстоящи или просрочени плащания и подновявания: '+due,'due','calendar')
+    }catch{notice('Този браузър не поддържа системни известия. Индикаторите в панела остават активни.')}
    };
   }
-  toggle.textContent=watching?'Изключи известията':'Включи известията';
-  toggle.setAttribute('aria-pressed',String(watching));
+  toggle.textContent=watching?'Изключи известията':'Включи известията';toggle.setAttribute('aria-pressed',String(watching));
  }
- document.addEventListener('portal-ready',indicate);
+ document.addEventListener('portal-ready',()=>{lastDue=dueKeys(data);indicate()});
  document.addEventListener('portal-clear',stop);
+ document.addEventListener('sitelab-chat-count',e=>{unread=Number(e.detail?.unread||0);indicate()});
+ document.addEventListener('sitelab-chat-incoming',e=>{
+  if(!data)return;
+  const n=Number(e.detail?.count||0);if(!n)return;
+  if(tab!=='chat'&&!$('modal').open)notice('Нови съобщения: '+n+'. Вижте „Чат“.');
+  if(document.hidden||tab!=='chat')void notify('Нови съобщения: '+n,'chat','chat')
+ });
+ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='sitelab-notify'&&['home','leads','chat','calendar','projects','docs'].includes(e.data.target)&&(!e.data.target.includes('leads')||admin))navigate(e.data.target)});
+ const fingerprint=d=>JSON.stringify([d.user?.id,d.user?.label,d.rows.map(x=>[x.id,x.updated_at,x.state,x.archived,x.visible]),d.inbox?.map(x=>[x.id,x.status,x.account,x.welcome_state,x.revenue_eur]),d.clients,d.mailReady,tab==='stats'?d.daily:null]);
  async function poll(){
   if(!token||!data||busy||checking||(!watching&&document.hidden)||$('modal').open)return;
-  const snapshot=data;
+  const snapshot=data,session=token;
   checking=true;
   try{
    const fresh=await call('list');
-   if(snapshot!==data||busy||$('modal').open)return;
-   const known=new Set(data.inbox.map(x=>x.id));
-   const count=fresh.inbox.filter(x=>!known.has(x.id)).length;
-   if(!count)return;
-   data=fresh;render();indicate();notice('Нови запитвания: '+count+'. Вижте „Запитвания“.');
-   if(watching){
-    try{
-     lastAlert=new Notification('SiteLab',{body:'Нови запитвания: '+count,tag:'sitelab-inbox'});
-     lastAlert.onclick=()=>{window.focus();if(data&&!busy&&!$('modal').open){owner=stage='';tab='leads';render()}};
-    }catch{watching=false;indicate()}
-   }
+   if(snapshot!==data||session!==token||busy||$('modal').open)return;
+   const known=new Set((data.inbox||[]).map(x=>x.id));
+   const count=(fresh.inbox||[]).filter(x=>!known.has(x.id)).length;
+   const previous=new Map(data.rows.map(x=>[x.id,x]));
+   const changed=fresh.rows.filter(x=>!x.archived&&x.visible&&['project','preview','offer','task','invoice','stats'].includes(x.kind)&&(!previous.has(x.id)||previous.get(x.id).updated_at!==x.updated_at));
+   const decisions=admin?fresh.rows.filter(x=>x.kind==='approval'&&!x.archived&&!previous.has(x.id)).length:0;
+   const due=dueKeys(fresh),newDue=[...due].filter(x=>!lastDue.has(x)).length;lastDue=due;
+   const different=fingerprint(data)!==fingerprint(fresh);
+   if(different){data=fresh;chat.start(fresh.user);render();indicate()}
+   if(count&&admin){notice('Нови запитвания: '+count+'. Вижте „Запитвания“.');void notify('Нови запитвания: '+count,'inbox','leads')}
+   if(decisions){notice('Нови потвърждения от клиенти: '+decisions);void notify('Нови клиентски потвърждения: '+decisions,'decisions','projects')}
+   if(!admin&&changed.length){if(tab!=='chat')notice('Има обновяване по вашите проекти.');void notify('Има обновяване по вашите проекти.','project','projects')}
+   if(newDue){if(tab!=='chat')notice('Нови предстоящи плащания или подновявания: '+newDue+'. Вижте „Календар“.');void notify('Предстоящи плащания и подновявания: '+newDue,'due','calendar')}
   }catch(e){if(snapshot===data&&e.message==='403')empty()}
   finally{checking=false}
  }
- setInterval(poll,120000);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+ let lastPoll=0;
+ function tick(){const interval=document.hidden?120000:admin?60000:30000;if(Date.now()-lastPoll>=interval){lastPoll=Date.now();void poll()}}
+ setInterval(tick,10000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastPoll=Date.now();void poll()}});
 }
 window.addEventListener('pagehide',empty);
 })();
