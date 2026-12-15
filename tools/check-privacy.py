@@ -28,12 +28,24 @@ try:
   p.goto(url+"uslugi/")
   p.locator(".consent").wait_for()
   assert not events,"analytics before consent"
+  assert p.locator(".consent").evaluate("(e)=>getComputedStyle(e).position")=="fixed"
+  assert p.locator('.consent [data-stats="no"]').inner_text()=="Само необходими"
+  assert p.locator('.consent [data-stats="yes"]').inner_text()=="Приемам всички"
+  assert p.evaluate("window.siteLabConsent.get()")=={"necessary":True,"preferences":False,"analytics":False,"marketing":False}
+  assert p.locator(".consent").evaluate("(e)=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight}")
+
   p.locator('.consent [data-stats="no"]').click()
   p.goto(url+"ceni/")
   assert not p.locator(".consent").count() and not events
   p.goto(url+"poveritelnost/")
-  p.locator('[data-stats="yes"]').click()
+  assert p.locator('[data-cookie-category="marketing"]').is_disabled()
+  assert p.locator('[data-cookie-category="preferences"]').is_disabled()
+  p.locator('[data-cookie-category="analytics"]').check()
+  p.locator('[data-stats="custom"]').click()
   p.wait_for_function("window.siteLab.attribution().source!==null")
+  assert p.evaluate("window.siteLabConsent.get()")=={"necessary":True,"preferences":False,"analytics":True,"marketing":False}
+  p.locator('[data-stats="yes"]').click()
+  assert not p.evaluate("window.siteLabConsent.can('marketing')")
   p.goto(url+"konfigurator/")
   assert not p.locator(".consent").count()
   p.wait_for_function("window.siteLab.attribution().source!==null")
@@ -44,6 +56,7 @@ try:
   p.evaluate("localStorage.setItem('sitelab:stats-v2',JSON.stringify({value:'yes',time:Date.now()-181*86400000}))")
   p.reload();p.locator(".consent").wait_for()
   assert p.evaluate("window.siteLab.attribution().source===null")
+  assert not p.evaluate("window.siteLabConsent.can('analytics')")
   p.locator('.consent [data-stats="no"]').click()
   p.goto(url+"zapitvane/?privacy=1")
   assert p.locator("h1").inner_text()=="Искане за лични данни"
@@ -55,6 +68,6 @@ try:
   assert submissions[-1]["source"] is None and submissions[-1]["variant"] is None
   assert submissions[-1]["package"]=="other"
   browser.close()
- print("Consent, rejection, cross-tab withdrawal, expiry and privacy inquiry passed (mocked API)")
+ print("Cookie categories, fixed banner, custom choices, rejection, withdrawal, expiry and privacy inquiry passed (mocked API)")
 finally:
  server.shutdown()

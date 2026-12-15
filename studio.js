@@ -9,11 +9,22 @@ const get=(key,local=false)=>{try{return (local?localStorage:sessionStorage).get
 const save=(key,value,local=false)=>{try{const store=local?localStorage:sessionStorage;value==null?store.removeItem('sitelab:'+key):store.setItem('sitelab:'+key,value)}catch{}};
 const api='https://ufppcglkodrrgsiwcekh.supabase.co/functions/v1/sitelab-intake';
 const page=({home:'home',uslugi:'services',portfolio:'cases',ceni:'prices',konfigurator:'config',kontakti:'contact',branshove:'sector',pomoshnik:'guide',polezno:'article','demo-zayavka':'demo','demo-panel':'demo'})[section.split('/')[0]]||'other';
-const consentMax=180*86400000;
-function choice(){try{const p=JSON.parse(get('stats-v2',true));return ['yes','no'].includes(p?.value)&&Number.isFinite(p.time)&&p.time<=Date.now()&&Date.now()-p.time<consentMax?p.value:null}catch{return null}}
+// Increment policy version when adding a new purpose or materially changing providers.
+const consentMax=180*86400000,policyVersion=1;
+const categories=Object.freeze({necessary:true,preferences:false,analytics:true,marketing:false});
+function choice(){
+ try{
+  const p=JSON.parse(get('stats-v2',true));
+  if(!['yes','no'].includes(p?.value)||!Number.isFinite(p.time)||p.time>Date.now()||Date.now()-p.time>=consentMax||(p.version??1)!==policyVersion)return null;
+  return {version:policyVersion,time:p.time,value:p.value,preferences:categories.preferences&&p.preferences===true,marketing:categories.marketing&&p.marketing===true};
+ }catch{return null}
+}
 let viewed=false,sessionConsent=null;
-const effective=()=>choice()||(sessionConsent&&Date.now()-sessionConsent.time<consentMax?sessionConsent.value:null);
-const permitted=()=>effective()==='yes';
+const effective=()=>choice()||(sessionConsent&&Date.now()-sessionConsent.time<consentMax?sessionConsent:null);
+const can=category=>category==='necessary'||(categories[category]===true&&(category==='analytics'?effective()?.value==='yes':effective()?.[category]===true));
+const permitted=()=>can('analytics');
+window.siteLabConsent=Object.freeze({can,get:()=>({necessary:true,preferences:can('preferences'),analytics:can('analytics'),marketing:can('marketing')}),categories,version:policyVersion});
+function notifyConsent(){window.dispatchEvent(new CustomEvent('sitelab:consentchange',{detail:window.siteLabConsent.get()}))}
 function attribution(){
  if(!permitted())return {source:null,variant:null,page};
  let source=get('source'),variant=get('variant');
@@ -31,30 +42,36 @@ function count(event){
 }
 window.siteLab={get,save,api,attribution,count,names,sectorNames};
 function refresh(){
- if(by('preference'))by('preference').textContent=permitted()?'Статистиката е разрешена.':'Статистиката е изключена.';
+ if(by('preference'))by('preference').textContent=effective()?'Предпочитанията са запазени.':'Все още няма запазен избор.';
+ for(const category of ['preferences','analytics','marketing']){
+  const input=one('[data-cookie-category="'+category+'"]');
+  if(input){input.disabled=!categories[category];input.checked=can(category)}
+ }
  if(one('[data-main-action]'))one('[data-main-action]').textContent=attribution().variant==='B'?'Конфигурирай сайт':'Изчисли цена';
 }
 function viewOnce(){if(permitted()&&!viewed){viewed=true;count('view')}}
 function preference(v){
- if(!['yes','no'].includes(v))return;
- const value={value:v,time:Date.now()};save('stats-v2',JSON.stringify(value),true);sessionConsent=choice()?null:value;save('stats',null,true);
- if(v==='no'){save('source',null);save('variant',null)}
- one('.consent')?.remove();refresh();viewOnce();
+ if(!['yes','no','custom'].includes(v))return;
+ const allow=category=>categories[category]===true&&(v==='yes'||(v==='custom'&&one('[data-cookie-category="'+category+'"]')?.checked===true));
+ const value={version:policyVersion,value:allow('analytics')?'yes':'no',preferences:allow('preferences'),marketing:allow('marketing'),time:Date.now()};
+ save('stats-v2',JSON.stringify(value),true);sessionConsent=choice()?null:value;save('stats',null,true);
+ if(!permitted()){save('source',null);save('variant',null)}
+ one('.consent')?.remove();refresh();notifyConsent();viewOnce();
 }
 function renderConsent(){
- if(effective()||one('.consent')||section==='poveritelnost')return;
- const box=document.createElement('aside');box.className='consent';box.setAttribute('aria-label','Настройки за статистика');
- box.innerHTML='<span>Разрешавате ли статистика за посещенията? <a class="textlink">Настройки</a></span><button type="button" data-stats="no">Отказвам</button><button type="button" data-stats="yes">Разрешавам</button>';
- box.querySelector('a').href=link('poveritelnost/');
+ if(effective()||section==='poveritelnost'){one('.consent')?.remove();return}
+ if(one('.consent'))return;
+ const box=document.createElement('aside');box.className='consent';box.setAttribute('aria-label','Настройки за бисквитки');
+ box.innerHTML='<span>Използваме необходими бисквитки и локални записи. Незадължителните се активират само с вашето съгласие. <a class="textlink">Настройки</a></span><button type="button" data-stats="no">Само необходими</button><button type="button" data-stats="yes">Приемам всички</button>';
+ box.querySelector('a').href=link('poveritelnost/#cookies');
  box.querySelectorAll('button').forEach(b=>b.onclick=()=>preference(b.dataset.stats));
- // Normal document flow: no overlay or forced acceptance.
- const main=one('main');if(main)main.prepend(box);else document.body.prepend(box);
+ document.body.append(box);
 }
-if(!effective()){save('source',null);save('variant',null)}
+if(!permitted()){save('source',null);save('variant',null)}
 many('[data-stats]').forEach(b=>b.onclick=()=>preference(b.dataset.stats));
-renderConsent();refresh();viewOnce();
-window.addEventListener('storage',e=>{if(e.key==='sitelab:stats-v2'||e.key===null){sessionConsent=null;if(!permitted()){save('source',null);save('variant',null)}if(effective())one('.consent')?.remove();else renderConsent();refresh();viewOnce()}});
-window.addEventListener('pageshow',()=>{if(choice())sessionConsent=null;if(!permitted()){save('source',null);save('variant',null)}renderConsent();refresh();viewOnce()});
+renderConsent();refresh();notifyConsent();viewOnce();
+window.addEventListener('storage',e=>{if(e.key==='sitelab:stats-v2'||e.key===null){sessionConsent=null;if(!permitted()){save('source',null);save('variant',null)}renderConsent();refresh();notifyConsent();viewOnce()}});
+window.addEventListener('pageshow',()=>{if(choice())sessionConsent=null;if(!permitted()){save('source',null);save('variant',null)}renderConsent();refresh();notifyConsent();viewOnce()});
 one('[data-main-action]')?.addEventListener('click',()=>count('main'));
 const cached=get('config',true);
  if(cached){try{if(Date.now()-JSON.parse(cached).time>=2592000000)save('config',null,true)}catch{save('config',null,true)}}

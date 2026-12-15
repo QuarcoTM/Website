@@ -191,3 +191,14 @@ body .consent :is(a,button):focus-visible{outline:2px solid #ddec9d;outline-offs
 @media(max-width:760px){
  body[data-section="konfigurator"] .consent{bottom:calc(82px + env(safe-area-inset-bottom));max-height:calc(100dvh - 102px)}
 }
+
+/* Cookie preferences: separate purposes, with inactive categories visibly disabled. */
+.cookie-categories{display:grid;gap:0;margin:18px 0 22px;border:1px solid #d5ded5;border-radius:12px;background:#fff;overflow:hidden}
+.cookie-categories label{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;cursor:pointer}
+.cookie-categories label+label{border-top:1px solid #d5ded5}
+.cookie-categories label span{min-width:0;display:grid;gap:4px}
+.cookie-categories label small{font-size:13px;color:#52666a;line-height:1.45}
+.cookie-categories label input{flex:0 0 auto;width:22px;height:22px;accent-color:#185e56;margin:0}
+.cookie-categories label:has(input:disabled){cursor:default}
+.cookie-categories label:has(input:disabled:not(:checked)){background:#f8f9f5}
+#cookies{scroll-margin-top:100px}
