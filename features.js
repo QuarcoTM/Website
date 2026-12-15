@@ -16,10 +16,12 @@
   try{const item=JSON.parse(localStorage.getItem('sitelab:config'));if(item&&Date.now()-item.time<2592000000)p=new URLSearchParams(item.query);else localStorage.removeItem('sitelab:config')}catch{}
  }
  const context=params=>{
-  for(const key of ['project','bransh','vid','service','domain','hosting','style','color']){
+  for(const key of ['project','bransh','vid','service']){
    const v=p.get(key);
    if(v&&/^[a-z0-9.-]{1,40}$/.test(v)&&v!=='undefined')params.set(key,v)
   }
+  const palette=(p.get("palette")||"").trim().slice(0,80);
+  if(palette)params.set("palette",palette);
   return params
  };
  if($("request")){
@@ -45,7 +47,7 @@
   $("config-support").value=safeSupport(p.get("support"));
   SL.install(config,p);
   const calc=()=>{
-   for(const k of ["style","color","domain","hosting"])p.set(k,$("opt-"+k).value||"0");
+   p.set("palette",$("preferred-color").value.trim());
 
    const base=config.querySelector('input[name=base]:checked')?.value||"start";
    const single=base==="start";
@@ -65,9 +67,7 @@
    $("cfg-page-subtotal").textContent=valid?money((qty??0)*extras.page.price):"—";
    $("cfg-base").textContent=money(packs[base]);$("cfg-extra").textContent=valid?money(add):"—";
    $("cfg-total").textContent=valid?money(packs[base]+add):"—";$("cfg-month").textContent=money(SL.month(support));
-   const validExternal=['domain','hosting'].every(k=>$("opt-"+k).validity.valid&&$("opt-"+k).value!=='');
-   if(valid&&validExternal){
-    // Dynamic delivery window is shown in the summary.
+   if(valid){
     SL.annual(request.parentElement,p,packs[base]+add,support,ids,base,qty);
     const params=new URLSearchParams({paket:base,support,extras:ids.join(",")});if(pageSelected)params.set("pages",String(qty));context(params);try{history.replaceState(history.state,"",location.pathname+"?"+params.toString());}catch{}params.set("configured","1");request.href="../zapitvane/?"+params;request.removeAttribute("aria-disabled");}
    else{$("year-estimate")?.remove();request.removeAttribute("href");request.setAttribute("aria-disabled","true");}

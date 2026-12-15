@@ -11,13 +11,13 @@
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=3">
 <meta property="og:site_name" content="SiteLab">
 <link rel="stylesheet" href="../styles.css?v=41">
-<script src="../pricing.js?v=41" defer></script>
-<script src="../script.js?v=41" defer>
+<script src="../pricing.js?v=48" defer></script>
+<script src="../script.js?v=48" defer>
 </script>
-<script src="../features.js?v=47" defer>
+<script src="../features.js?v=48" defer>
 </script>
 <link rel="stylesheet" href="../studio.css?v=41">
-<script src="../studio.js?v=41" defer>
+<script src="../studio.js?v=48" defer>
 </script>
 <link rel="canonical" href="https://quarcotm.github.io/Website/konfigurator/">
 <meta property="og:url" content="https://quarcotm.github.io/Website/konfigurator/">
@@ -28,7 +28,14 @@
 <meta property="og:locale" content="bg_BG">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Конфигуратор и цени за изработка на сайт", "description": "Изберете функции за вашия сайт. Вижте сумата за изработка и месечната поддръжка отделно.", "url": "https://quarcotm.github.io/Website/konfigurator/", "inLanguage": "bg-BG", "publisher": {"@type": "Organization", "name": "SiteLab", "url": "https://quarcotm.github.io/Website/", "logo": "https://quarcotm.github.io/Website/assets/sitelab-brand.svg"}, "image": "https://quarcotm.github.io/Website/assets/sitelab-share.jpg"}</script>
-<link rel="stylesheet" href="../refine.css?v=41"><script src="../refine.js?v=41" defer></script></head>
+<link rel="stylesheet" href="../refine.css?v=41"><script src="../refine.js?v=41" defer></script><style>
+#preferences{padding:16px 0;border-block:1px solid var(--rule);margin:14px 0}
+#preferences summary{cursor:pointer;font-weight:650}
+#preferences label{display:block;margin:16px 0 6px}
+#preferences small{display:block;color:var(--muted)}
+#preferences input{max-width:100%;font-size:16px}
+#year-estimate{overflow-wrap:anywhere}
+</style></head>
 <body data-section="konfigurator">
 <a class="skip" href="#main">Към съдържанието</a>
 <header>
@@ -150,6 +157,16 @@
 <strong>+15 €</strong>
 </label>
 </fieldset>
+<details id="preferences">
+<summary>Цветове и лого по желание</summary>
+<label for="preferred-color">Предпочитани цветове</label>
+<input id="preferred-color" type="text" maxlength="80" placeholder="Например циан или #00FFFF">
+<label for="ownlogo">Вашето лого</label>
+<input id="ownlogo" type="file" accept="image/png,image/webp,image/jpeg">
+<small>PNG, JPG или WebP до 1,5 MB</small>
+<button type="button" class="quiet" id="remove-logo" hidden>Премахни логото</button>
+<small id="brand-info" role="status"></small>
+</details>
 <label for="config-support">Поддръжка</label>
 <select id="config-support">
 <option value="0">Без абонамент</option>
@@ -178,7 +195,7 @@
 <noscript>
 <p>За изчисляване и продължаване е необходимо да включите JavaScript.</p>
 </noscript>
-<p class="fine">Домейн и хостинг се заплащат отделно. <a class="textlink" href="../usloviya/">Условия за изработка</a>.</p>
+<p class="fine">Домейнът и хостингът не са включени. Цените им се уточняват след проверка на избрания домейн и нуждите на сайта. <a class="textlink" href="../usloviya/">Условия за изработка</a>.</p>
 </aside>
 </section>
 <div class="mobile-total" hidden>

@@ -163,9 +163,4 @@ if(by('site-config')){
  const discard=document.createElement('button');discard.type='button';discard.className='quiet';discard.textContent='Изчисти конфигурацията';
  discard.onclick=()=>{save('config',null,true);save('brand',null);location.replace(link('konfigurator/?paket=start'))};form.append(discard);
 }
-if(by('package')){
- const calc=()=>{const a=by('calc-link'),u=new URL(a.href);for(const key of ['domain','hosting'])u.searchParams.set(key,Math.max(0,Math.min(10000,Number(by(key).value)||0)));a.href=u.href};
- ['package','maintenance','domain','hosting'].forEach(id=>['input','change'].forEach(type=>by(id).addEventListener(type,calc)));
- window.addEventListener('rates',calc);window.addEventListener('pageshow',()=>requestAnimationFrame(calc));calc();
-}
 })();
