@@ -208,7 +208,6 @@
   ['Всички',...cats].forEach((c,i)=>{const b=button(c,()=>filter(i-1));b.dataset.k=i-1;filters.append(b)});
   shop.append(filters,grid);filter(-1);return shop;
  }
- $('visit').onclick=()=>dialog('Преглед на магазина',shop(ad));
  function previewAd(){
   $('ad-status').textContent='';$('ad-text').required=$('motion').value!=='none';$('speed-row').hidden=$('motion').value!=='moving';$('live').replaceChildren(shop(settings()));
  }
