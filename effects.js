@@ -192,6 +192,27 @@
   new MutationObserver(play).observe(chat,{attributes:true,attributeFilter:['hidden']});
   reduce.addEventListener('change',()=>{clearTimeout(timer);chat.classList.remove('chat-playing')});
  }
+
+ // Show actual sample milestones and documents as an app interface, never as live account data.
+ for(const board of all('.home-board,.sample .board')){
+  const progress=board.querySelector('#home-project,#progress-demo');
+  if(progress){
+   const rows=[...progress.querySelectorAll('li')],done=rows.filter(li=>li.querySelector('span')?.textContent.trim()==='Готово').length;
+   if(rows.length){
+    const meter=document.createElement('div');meter.className='demo-progress';
+    meter.setAttribute('role','progressbar');meter.setAttribute('aria-label','Завършени етапи в примерния проект');meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax',String(rows.length));meter.setAttribute('aria-valuenow',String(done));
+    const top=document.createElement('div');top.className='demo-progress-label';top.textContent=done+' от '+rows.length+' етапа';
+    const track=document.createElement('div');track.className='demo-progress-track';for(let i=0;i<rows.length;i++){const part=document.createElement('span');if(i<done)part.className='done';else if(i===done)part.className='current';track.append(part)}
+    meter.append(top,track);progress.querySelector('h3')?.after(meter);
+    rows.forEach((row,i)=>row.classList.add(i<done?'demo-done':i===done?'demo-current':'demo-pending'));
+   }
+  }
+  board.querySelectorAll('#home-docs details,#docs-demo details').forEach(d=>d.classList.add('demo-document'));
+  for(const panel of board.querySelectorAll('.home-board-page,.sample-page')){
+   let animation=null;
+   new MutationObserver(()=>{animation?.cancel();if(!panel.hidden&&!reduce.matches&&panel.animate)animation=panel.animate([{opacity:.4,transform:'translate3d(0,6px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:230,easing:'ease-out'})}).observe(panel,{attributes:true,attributeFilter:['hidden']});
+  }
+ }
  // Magnetic response stays inside the button's hit area; no global mouse tracking.
  const fine=matchMedia('(hover:hover) and (pointer:fine)');
  for(const b of all('.hero .actions .btn,.home-advantages .btn,.endline .btn,#cfg-request,.redesign-demo + .actions .btn')){

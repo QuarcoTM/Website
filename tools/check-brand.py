@@ -22,6 +22,16 @@ try:
   p=b.new_page(viewport={"width":390,"height":844},reduced_motion="reduce")
   p.route("**/*.supabase.co/**",lambda r:r.fulfill(json={"rows":[],"siteKey":""}))
   p.add_init_script("localStorage.setItem('sitelab:stats-v2',JSON.stringify({value:'no',time:Date.now()}))")
+  # Capture browser animation events from document start: a stable-element wait
+  # can otherwise miss the entire entrance on an already visible card.
+  p.add_init_script("""(()=>{
+   window.__priceEvents=[];
+   document.addEventListener('animationstart',e=>{
+    if(e.animationName!=='price-fade-up')return;
+    const a=e.target.getAnimations().find(a=>a.animationName===e.animationName);
+    window.__priceEvents.push({card:e.target.className,duration:a?.effect.getTiming().duration,frames:a?.effect.getKeyframes()});
+   },true);
+  })();""")
   colors={}
   for width in (390,1440):
    p.set_viewport_size({"width":width,"height":844})
@@ -80,17 +90,8 @@ try:
    p.wait_for_function("""()=>{const e=document.querySelector('.showcase.carousel a:first-child');return Math.abs(new DOMMatrix(getComputedStyle(e).transform).m41)>10}""")
    p.locator(".deck-nav button").last.click()
    p.wait_for_function("""initial=>document.querySelector('.showcase.carousel a').dataset.slot==='front'&&Math.abs(new DOMMatrix(getComputedStyle(document.querySelector('.showcase.carousel a')).transform).m41)<.1""",arg=initial)
-   # Capture browser animation events from document start: a stable-element wait
-   # can otherwise miss the entire entrance on an already visible card.
-   p.add_init_script("""(()=>{
-    window.__priceEvents=[];
-    document.addEventListener('animationstart',e=>{
-     if(e.animationName!=='price-fade-up')return;
-     const a=e.target.getAnimations().find(a=>a.animationName===e.animationName);
-     window.__priceEvents.push({card:e.target.className,duration:a?.effect.getTiming().duration,frames:a?.effect.getKeyframes()});
-    },true);
-   })();""")
    p.goto(base+"ceni/")
+   assert p.locator(".intro-art svg").count()==1
    p.evaluate("""()=>document.querySelector('.price.package-start').scrollIntoView({block:'center',behavior:'instant'})""")
    p.wait_for_function("window.__priceEvents?.some(e=>e.card.includes('package-start'))")
    assert p.evaluate("""()=>{const e=window.__priceEvents.find(e=>e.card.includes('package-start'));return e.duration===650&&Number(e.frames[0].opacity)===0&&Number(e.frames.at(-1).opacity)===1}""")
@@ -102,7 +103,18 @@ try:
    assert p.evaluate("window.__priceEvents.filter(e=>e.card.includes('package-start')).length===1")
    # Lightweight visual effects: motion and exact underlying prices.
    p.goto(base)
+   assert p.locator(".service-preview").count()==3
+   assert p.locator(".hero-project-indicator .hero-dot").count()==4
+   assert p.locator(".project-cta h2").count()==1
+   assert p.locator(".vision-band").count()==1
    assert p.locator(".price.motion-price").count()==3
+   p.locator(".service-preview").first.click()
+   assert p.locator(".service-preview").first.get_attribute("aria-pressed")=="true"
+   p.evaluate("window.scrollTo({top:1100,behavior:'instant'})")
+   p.wait_for_function("document.querySelector('.back-top').classList.contains('is-visible')")
+   p.evaluate("window.scrollTo({top:0,behavior:'instant'})")
+   p.wait_for_function("!document.querySelector('.back-top').classList.contains('is-visible')")
+   assert p.locator("#home-project .demo-progress").get_attribute("aria-valuenow")=="1"
    # Even a tiny scroll moves both devices in opposite directions from rest.
    p.evaluate("window.scrollTo({top:0,behavior:'instant'})")
    # Measure actual computed transforms, independent of native or fallback implementation.
@@ -164,6 +176,7 @@ try:
    p.wait_for_function("!document.querySelector('.booking-preview').closest('details').open")
    assert not p.locator(".booking-preview").is_visible()
    p.goto(base+"portfolio/terasata/")
+   assert p.locator(".next-project img").get_attribute("src").endswith("uredi-wide-640.webp")
    p.wait_for_selector('.viewport img[src*="views/"]')
    p.locator('.view-modes [value="phone"]').click()
    p.wait_for_selector('.viewport img[src$="phone.webp"]')

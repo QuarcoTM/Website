@@ -80,3 +80,18 @@
  .hero .product-view .devices{transform:none;transform-style:flat;transition:none}
  .hero .product-view .handset{transform:none;z-index:1}
 }
+
+/* Sample application surfaces, using only existing demo content. */
+.demo-progress{margin:2px 0 14px}
+.demo-progress-label{font-size:12px;font-weight:650;color:#52666a;margin-bottom:6px}
+.demo-progress-track{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}
+.demo-progress-track span{height:6px;border-radius:5px;background:#e2e8e3}
+.demo-progress-track .done{background:#185e56}
+.demo-progress-track .current{background:#a5ba67}
+:is(.home-board-page,.sample-page) li.demo-done>span{color:#185e56;font-weight:650}
+:is(.home-board-page,.sample-page) li.demo-current{border-left:2px solid #a5ba67;padding-left:9px}
+.demo-document{border:1px solid #d5ded5!important;border-radius:8px;padding:9px 12px!important;margin:8px 0;background:#f8f9f5}
+.demo-document summary{cursor:pointer;font-size:14px;font-weight:650;color:#143638}
+.demo-document p{color:#52666a;font-size:13px}
+.home-board .home-board-page,.sample .sample-page{min-width:0}
+@media(prefers-reduced-motion:no-preference){.demo-document{transition:background-color .2s,border-color .2s}.demo-document[open]{background:#edf3ef;border-color:#aebfb5!important}}
