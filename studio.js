@@ -146,27 +146,31 @@ if(shots.length){
  const dlg=document.createElement('dialog');dlg.className='zoom';dlg.setAttribute('aria-label','Галерия');
  dlg.innerHTML='<div class="zoom-controls"><button aria-label="Предишна снимка">‹</button><span aria-live="polite"></span><button aria-label="Следваща снимка">›</button><button aria-label="Затвори">×</button><button aria-label="Приближи" aria-pressed="false">+</button></div><div class="zoom-viewport"><img alt=""></div>';
  const image=dlg.querySelector('img'),viewport=dlg.querySelector('.zoom-viewport'),[prev,next,close,magnify]=dlg.querySelectorAll('button');
- let i=0,request=0,zoomed=false;
- function zoom(on){
+ let i=0,target=0,request=0,zoomed=false;
+ function zoom(on,animate=true){
+  const before=image.getBoundingClientRect();window.SLMotion?.stop(image);
   zoomed=on;viewport.classList.toggle('is-magnified',on);magnify.setAttribute('aria-pressed',String(on));magnify.setAttribute('aria-label',on?'Отдалечи':'Приближи');magnify.textContent=on?'−':'+';
   if(on){viewport.scrollLeft=(viewport.scrollWidth-viewport.clientWidth)/2;viewport.scrollTop=0}else{viewport.scrollLeft=0;viewport.scrollTop=0}
-  window.SLMotion?.play(image,[{opacity:.68},{opacity:1}],180,false);
+  const after=image.getBoundingClientRect();
+  if(animate&&before.width&&before.height&&after.width&&after.height)window.SLMotion?.play(image,[{transform:'translate3d('+(before.left-after.left)+'px,'+(before.top-after.top)+'px,0) scale('+before.width/after.width+','+before.height/after.height+')'},{transform:'none'}],260,false);
  }
+ function caption(img,k){image.alt=img.alt;dlg.querySelector('span').textContent=img.alt+' · '+(k+1)+' / '+shots.length}
  async function show(n){
-  const id=++request,k=(n+shots.length)%shots.length,img=shots[k].querySelector('img');
-  const src=img.src;
-  const decoded=new Image();decoded.src=src;
-  dlg.setAttribute('aria-busy','true');
-  try{if(decoded.decode)await decoded.decode()}catch{}
-  if(id!==request)return;
-  i=k;zoom(false);image.src=src;image.alt=img.alt;dlg.querySelector('span').textContent=img.alt+' · '+(i+1)+' / '+shots.length;
-  if(!dlg.open){document.body.append(dlg);dlg.showModal()}
-  else window.SLMotion?.play(image,[{opacity:.3,transform:'translate3d(6px,0,0)'},{opacity:1,transform:'none'}],260,false);
+  const id=++request,k=target=(n+shots.length)%shots.length,img=shots[k].querySelector('img');
+  const src=img.src,preview=img.currentSrc||src;
+  // Open immediately using the available thumbnail; fetch the full image only on request.
+  const opening=!dlg.open;
+  if(opening){i=k;zoom(false,false);image.src=preview;caption(img,k);document.body.append(dlg);dlg.showModal()}
+  const decoded=new Image();decoded.src=src;dlg.setAttribute('aria-busy','true');
+  let full=src;try{if(decoded.decode)await decoded.decode()}catch{full=preview}
+  if(id!==request||!dlg.open)return;
+  i=k;zoom(false,false);image.src=full;caption(img,k);
+  if(!opening)window.SLMotion?.play(image,[{opacity:.3,transform:'translate3d(6px,0,0)'},{opacity:1,transform:'none'}],260,false);
   dlg.removeAttribute('aria-busy');
  }
- shots.forEach((s,j)=>s.onclick=()=>show(j));prev.onclick=()=>show(i-1);next.onclick=()=>show(i+1);close.onclick=()=>{request++;dlg.close()};
+ shots.forEach((s,j)=>s.onclick=()=>show(j));prev.onclick=()=>show(target-1);next.onclick=()=>show(target+1);close.onclick=()=>{request++;dlg.close()};
  magnify.onclick=()=>zoom(!zoomed);image.onclick=()=>zoom(!zoomed);
- dlg.addEventListener('close',()=>{request++;zoom(false);dlg.removeAttribute('aria-busy')});
+ dlg.addEventListener('close',()=>{request++;zoom(false,false);dlg.removeAttribute('aria-busy')});
  dlg.onkeydown=e=>{if(e.key==='ArrowRight'&&!zoomed)next.click();if(e.key==='ArrowLeft'&&!zoomed)prev.click()};
  dlg.onclick=e=>{if(e.target===dlg)close.click()};
 }

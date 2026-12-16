@@ -68,3 +68,11 @@ footer .foot a:not(.brand):is(:hover,:focus-visible){text-decoration:underline}
 @media print{.sl-scroll-progress,.sl-page-pending,.sl-loading{display:none!important}}
 
 @media(forced-colors:active){#site-config .extra-option input[type=checkbox]{appearance:auto}#site-config .extra-option input[type=checkbox]::before{display:none}}
+
+/* The footer keeps its links compact; the small arrow responds only to interaction. */
+@media(hover:hover) and (pointer:fine){
+ footer .foot a:not(.brand)::after{content:'';display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:2px 2px 0 0;margin-left:7px;opacity:0;transform:translateX(-4px) rotate(45deg);vertical-align:2px}
+ footer .foot a:not(.brand):is(:hover,:focus-visible)::after{opacity:1;transform:translateX(0) rotate(45deg)}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){footer .foot a:not(.brand)::after{transition:opacity .2s,transform .2s}}
+.zoom .zoom-viewport img{transform-origin:top left}

@@ -158,7 +158,7 @@ if(original){
   for(const b of modes.children)b.setAttribute('aria-pressed',String(b.value===m));
   for(const b of pages.children)b.setAttribute('aria-pressed',String(+b.value===p));
   note.textContent='Превърти в екрана, за да видиш още.';
-  if(!reduce.matches)img.animate([{opacity:.55,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:240})
+  window.SLMotion?.play(img,[{opacity:.55,transform:'translate3d(0,5px,0)'},{opacity:1,transform:'none'}],240)
  }
  for(const [key,name] of Object.entries({wide:'Компютър',tablet:'Таблет',phone:'Телефон'})){
   const b=button(name,name,()=>select(key,page));b.value=key;modes.append(b)

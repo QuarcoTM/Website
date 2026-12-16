@@ -10,7 +10,7 @@ for u in urls:
  text=(root/u/"index.html").read_text()
  assert 'design-system.css?v=1' in text,u
  assert text.count('design-system.css?v=1')==1,u
- assert text.count('interactions.js?v=1')==1 and text.count('interactions.css?v=1')==1,u
+ assert text.count('interactions.js?v=1')==1 and text.count('interactions.css?v=2')==1,u
 class Quiet(SimpleHTTPRequestHandler):
  def __init__(self,*a,**kw):super().__init__(*a,directory=str(root),**kw)
  def log_message(self,*a):pass

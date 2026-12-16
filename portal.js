@@ -59,7 +59,14 @@ const chat=window.createSiteLabChat({admin,getToken:()=>token,h,denied:()=>{empt
 const clients=()=>Object.fromEntries((data.clients||[]).map(c=>[c.id,[c.label,c.client_number].filter(Boolean).join(' · ')]));
 const active=()=>data.rows.filter(x=>!x.archived&&(!owner||x.owner===owner));
 const row=id=>data.rows.find(x=>x.id===id);
-const notice=t=>{const n=$('notice');window.SLMotion?.stop(n);n.hidden=!t;n.textContent=t;if(t)window.SLMotion?.play(n,[{opacity:.2,transform:'translate3d(0,-6px,0)'},{opacity:1,transform:'none'}],240)};
+let noticeExit=null;
+const notice=t=>{const n=$('notice');noticeExit?.cancel();noticeExit=null;window.SLMotion?.stop(n);
+ if(t){n.dataset.noticeActive='true';n.hidden=false;n.textContent=t;window.SLMotion?.play(n,[{opacity:.2,transform:'translate3d(0,-6px,0)'},{opacity:1,transform:'none'}],240);return}
+ delete n.dataset.noticeActive;
+ const hide=()=>{n.hidden=true;n.textContent=''};
+ if(n.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches||!window.SLMotion?.visible(n)||!n.animate){hide();return}
+ const a=n.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translate3d(0,-6px,0)'}],{duration:180,easing:'ease-in',fill:'both'});noticeExit=a;a.onfinish=()=>{if(noticeExit===a){noticeExit=null;hide();a.cancel()}};
+};
 const show=html=>{$('editor').innerHTML=html;$('issue').textContent='';if(!$('modal').open)$('modal').showModal()};
 const close=()=>{submit=null;$('modal').close();$('editor').replaceChildren()};
 const reveal=t=>show('<h2>Личен код</h2><p>Запазете го сега. След затваряне няма да се показва отново.</p><textarea id="new-code" aria-label="Код" readonly>'+h(t)+'</textarea>'+btn('copy','Копирай'));
@@ -445,7 +452,7 @@ async function run(fn,button=null){
  if(busy)return;busy=true;confirmedWrite=false;notice('');$('issue').textContent='';
  const label=button?.textContent;
  if(button){button.disabled=true;button.textContent='Запазване…';button.dataset.saveState='saving';button.setAttribute('aria-busy','true')}
- try{await fn();if(confirmedWrite&&button){if($('notice').hidden&&!$('modal').open)notice('Записано.');if(button.isConnected){button.textContent=label;window.SLMotion?.saved(button)}}}catch(err){
+ try{await fn();if(confirmedWrite&&button){if(!$('notice').dataset.noticeActive&&!$('modal').open)notice('Записано.');if(button.isConnected){button.textContent=label;window.SLMotion?.saved(button)}}}catch(err){
   const msg=({'409':'Записът или достъпът е променен. Обновете панела и проверете клиента.','429':'Твърде много заявки. Опитайте отново след няколко минути.','403':'Невалиден код или отказан достъп.','400':'Проверете полетата и формата на файла.','500':'Неуспешна операция. Проверете въведените данни.'})[err.message]||(/^[А-Я]/.test(err.message)?err.message:'Няма потвърждение. Обновете и проверете записа.');
   if($('modal').open){const issue=$('issue');issue.textContent=msg;window.SLMotion?.play(issue)}else notice(msg)
  }finally{busy=false;if(button?.isConnected){button.disabled=false;button.removeAttribute('aria-busy');if(button.dataset.saveState==='saving'){delete button.dataset.saveState;button.textContent=label}}}
