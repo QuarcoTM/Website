@@ -10,7 +10,7 @@ for u in urls:
  text=(root/u/"index.html").read_text()
  assert 'design-system.css?v=1' in text,u
  assert text.count('design-system.css?v=1')==1,u
- assert text.count('interactions.js?v=1')==1 and text.count('interactions.css?v=2')==1,u
+ assert text.count('interactions.js?v='+('2' if u=='konfigurator/' else '1'))==1 and text.count('interactions.css?v='+('3' if u=='konfigurator/' else '2'))==1,u
 class Quiet(SimpleHTTPRequestHandler):
  def __init__(self,*a,**kw):super().__init__(*a,directory=str(root),**kw)
  def log_message(self,*a):pass
@@ -186,6 +186,10 @@ try:
    p.locator("#cfg-total").scroll_into_view_if_needed()
    p.check('[name=extra][value=lang]')
    assert p.locator('[name=extra][value=lang]').evaluate("(e)=>e.checked")
+   option=p.locator('.extra-option').filter(has=p.locator('[name=extra][value=lang]'))
+   assert option.get_attribute("data-option-touched") is not None
+   assert option.evaluate("(e)=>getComputedStyle(e).transitionDuration.split(',')[0].trim()")=="0.34s"
+   p.wait_for_function("""()=>getComputedStyle(document.querySelector('[name=extra][value=lang]').closest('.extra-option')).backgroundColor==='rgb(224, 238, 228)'""")
    assert p.locator("#cfg-total").inner_text().startswith("214,00")
    p.wait_for_function("!document.querySelector('#cfg-total').hasAttribute('data-rolling')")
    p.select_option("#config-support","19.9")

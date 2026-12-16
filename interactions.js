@@ -89,13 +89,22 @@
    const items=all('.hero-copy,.stage,.intro h1');
    items.forEach(e=>play(e,[{opacity:.35,transform:'translate3d(0,12px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],520));
   }
-  // Keep the native checkbox input and keyboard behaviour. Only its tick is drawn on user change.
+  // Arm the transition only on interaction, never when restoring a saved configuration.
   const config=$('#site-config');
-  if(config)config.addEventListener('change',e=>{
-   const input=e.target;if(!input.matches('input[type=checkbox],input[type=radio]'))return;
-   if(input.checked&&!input.disabled){input.classList.remove('sl-tick');void input.offsetWidth;input.classList.add('sl-tick')}
-   else input.classList.remove('sl-tick');
-  });
+  if(config){
+   const arm=e=>{
+    const option=e.target.closest('.extra-option');
+    if(option&&option.querySelector('input[type=checkbox]:not(:disabled)'))option.dataset.optionTouched='';
+   };
+   config.addEventListener('pointerdown',arm,{passive:true,capture:true});
+   config.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')arm(e)},true);
+   config.addEventListener('input',arm,true);
+   config.addEventListener('change',e=>{
+    const input=e.target;if(!input.matches('.extra-option input[type=checkbox]'))return;
+    arm(e);
+    input.classList.toggle('sl-tick',input.checked&&!input.disabled);
+   });
+  }
   // Pause actual moving banners until they are on screen. No background marquee.
   if('IntersectionObserver'in window){
    const observed=new WeakSet(),io=new IntersectionObserver(entries=>entries.forEach(e=>e.target.classList.toggle('sl-motion-in-view',e.isIntersecting&&!document.hidden)),{threshold:0});
