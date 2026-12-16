@@ -101,6 +101,23 @@ try:
    p.locator(".price.package-start h3").scroll_into_view_if_needed()
    assert p.locator(".price.package-start").get_attribute("data-price-reveal")=="done"
    assert p.evaluate("window.__priceEvents.filter(e=>e.card.includes('package-start')).length===1")
+   # On mobile the entire list box (including margins) shrinks continuously.
+   if width==390:
+    fold=p.locator(".price.package-start .fold")
+    body=p.locator(".price.package-start .price-fold-body")
+    assert body.evaluate("(e)=>e.getBoundingClientRect().height")<1
+    fold.click()
+    p.wait_for_function("document.querySelector('.price.package-start .price-fold-body').dataset.foldState==='opening'")
+    assert fold.get_attribute("aria-expanded")=="true"
+    p.wait_for_function("document.querySelector('.price.package-start .price-fold-body').dataset.foldState==='open'")
+    height=body.evaluate("(e)=>e.getBoundingClientRect().height")
+    assert height>50
+    fold.click()
+    assert fold.get_attribute("aria-expanded")=="false"
+    p.wait_for_function("""h=>{const e=document.querySelector('.price.package-start .price-fold-body');const v=e.getBoundingClientRect().height;return v>1&&v<h*.8}""",arg=height)
+    p.wait_for_function("document.querySelector('.price.package-start .price-fold-body').dataset.foldState==='closed'")
+    assert body.evaluate("(e)=>e.getBoundingClientRect().height")<1
+    assert body.locator("ul").is_hidden()
    # Lightweight visual effects: motion and exact underlying prices.
    p.goto(base)
    assert p.locator(".service-preview").count()==3
@@ -172,7 +189,7 @@ try:
    p.wait_for_function("!document.querySelector('.booking-preview').closest('details').hasAttribute('data-expanding')")
    assert p.locator(".booking-preview").is_visible()
    details.locator("summary").click()
-   p.wait_for_function("document.querySelector('.booking-preview').closest('details').dataset.expanding==='close'")
+   p.wait_for_function("""()=>{const d=document.querySelector('.booking-preview').closest('details');return d.open&&d.dataset.expanding==='close'&&d.querySelector('summary').getAttribute('aria-expanded')==='false'}""")
    p.wait_for_function("!document.querySelector('.booking-preview').closest('details').open")
    assert not p.locator(".booking-preview").is_visible()
    p.goto(base+"portfolio/terasata/")

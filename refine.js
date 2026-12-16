@@ -60,24 +60,32 @@
  };
  const narrow=matchMedia('(max-width:760px)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
  for(const [index,ul] of all('.price ul.checks').entries()){
-  const b=create('button','Какво включва','fold');b.type='button';ul.before(b);
+  const b=create('button','Какво включва','fold');b.type='button';
+  // One flex item contains both the button and the collapsible area.
+  // Its internal height includes the list margins, so nothing jumps at the end.
+  const group=create('div',null,'price-fold-group'),body=create('div',null,'price-fold-body');
+  ul.before(group);group.append(b,body);body.append(ul);
   if(!ul.id)ul.id='price-included-'+index;
   b.setAttribute('aria-controls',ul.id);
   let running=null,wanted=!narrow.matches;
   function label(open){b.setAttribute('aria-expanded',String(open));b.textContent=open?'Скрий подробностите':'Какво включва'}
+  function cancel(){const old=running;running=null;old?.cancel()}
   function settle(open){
-   const old=running;running=null;old?.cancel();
-   wanted=open;ul.hidden=!open;ul.style.removeProperty('overflow');ul.style.removeProperty('height');ul.style.removeProperty('min-height');label(open);
+   cancel();wanted=open;ul.hidden=!open;body.inert=!open;
+   body.style.removeProperty('overflow');body.style.removeProperty('height');
+   body.dataset.foldState=open?'open':'closed';label(open);
   }
   function toggle(open){
-   const from=ul.hidden?0:ul.getBoundingClientRect().height;
-   const old=running;running=null;old?.cancel();wanted=open;label(open);
-   if(reduced.matches||!ul.animate||!narrow.matches){settle(open);return}
-   ul.hidden=false;
-   const to=open?ul.getBoundingClientRect().height:0;
-   if(Math.abs(from-to)<1){settle(open);return}
-   ul.style.overflow='hidden';ul.style.minHeight='0';
-   const anim=ul.animate([{height:from+'px',opacity:open ? .4 : 1},{height:to+'px',opacity:open?1:0}],{duration:320,easing:'cubic-bezier(.2,.7,.2,1)',fill:'both'});
+   const from=body.getBoundingClientRect().height;
+   cancel();wanted=open;label(open);
+   if(reduced.matches||!body.animate||!narrow.matches){settle(open);return}
+   ul.hidden=false;body.inert=!open;
+   body.dataset.foldState='measuring';body.style.removeProperty('height');
+   const to=open?body.getBoundingClientRect().height:0;
+   if(Math.abs(from-to)<.5){settle(open);return}
+   body.dataset.foldState=open?'opening':'closing';
+   body.style.height=from+'px';body.style.overflow='hidden';
+   const anim=body.animate([{height:from+'px'},{height:to+'px'}],{duration:320,easing:'cubic-bezier(.25,.55,.3,1)',fill:'both'});
    running=anim;anim.onfinish=()=>{if(running===anim)settle(open)};
   }
   b.onclick=()=>toggle(!wanted);settle(wanted);

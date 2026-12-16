@@ -212,3 +212,14 @@ body:not([data-portal]) main :is(.feature-hint,.request-faq) summary:focus-visib
 
 .service-overview .service-tile.has-preview .service-preview{color:var(--service-edge);background:var(--service-hover);flex-shrink:0}
 .service-overview .service-tile.has-preview .service-preview svg{stroke-width:1.7}
+
+/* Collapse one box, including all list spacing. Keep the desktop flex layout unchanged. */
+.price-fold-group,.price-fold-body{display:contents}
+@media(max-width:760px){
+ .price .price-fold-group{display:block;flex:none;min-height:0}
+ .price .price-fold-body{display:flow-root;box-sizing:border-box;min-height:0;overflow-anchor:none}
+ .price .price-fold-body[data-fold-state=closed]{height:0;overflow:hidden}
+ .price .price-fold-body .checks{flex:none}
+ .price .fold{width:100%}
+}
+@media(prefers-reduced-motion:no-preference){.price .fold::after{transition:transform 320ms cubic-bezier(.25,.55,.3,1)}}

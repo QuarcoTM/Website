@@ -160,29 +160,33 @@
   reduce.addEventListener('change',()=>{if(reduce.matches)finish()});
   if(reduce.matches)finish();
  }
- // Animate the details panel itself, not just its contents. Native summary remains keyboard accessible.
+ // The arrow follows the requested state immediately, not the native open flag
+ // (which remains true until the content finishes collapsing).
  for(const details of all('.feature-hint')){
   const summary=details.querySelector('summary');if(!summary||!details.animate)continue;
   const content=document.createElement('div');content.className='feature-expand';
   for(const child of [...details.children])if(child!==summary)content.append(child);
-  details.append(content);
+  details.append(content);details.classList.add('feature-animated');
   let animation=null,intent=details.open;
-  const clean=()=>{animation=null;content.style.removeProperty('overflow');content.style.removeProperty('height');details.removeAttribute('data-expanding')};
-  const settle=()=>{animation?.cancel();details.open=intent;clean()};
+  const state=()=>{summary.setAttribute('aria-expanded',String(intent));content.inert=!intent};
+  const cancel=()=>{const old=animation;animation=null;old?.cancel()};
+  const settle=()=>{cancel();details.open=intent;content.style.removeProperty('overflow');content.style.removeProperty('height');details.removeAttribute('data-expanding');state()};
+  state();
   summary.addEventListener('click',e=>{
-   if(reduce.matches){if(animation)settle();return}
    e.preventDefault();
    const from=details.open?content.getBoundingClientRect().height:0;
-   animation?.cancel();intent=!intent;
+   cancel();intent=!intent;state();
+   if(reduce.matches){settle();return}
+   details.dataset.expanding=intent?'open':'close';
    if(intent)details.open=true;
-   const to=intent?content.scrollHeight:0;
-   if(Math.abs(from-to)<1){settle();return}
-   content.style.overflow='hidden';details.dataset.expanding=intent?'open':'close';
-   animation=content.animate([{height:from+'px',opacity:intent ? .5 : 1},{height:to+'px',opacity:intent?1:.4}],{duration:340,easing:'cubic-bezier(.2,.7,.2,1)',fill:'both'});
-   const current=animation;
-   current.onfinish=()=>{if(animation!==current)return;details.open=intent;current.cancel();clean()};
+   content.style.removeProperty('height');
+   const to=intent?content.getBoundingClientRect().height:0;
+   if(Math.abs(from-to)<.5){settle();return}
+   content.style.height=from+'px';content.style.overflow='hidden';
+   const current=content.animate([{height:from+'px'},{height:to+'px'}],{duration:320,easing:'cubic-bezier(.25,.55,.3,1)',fill:'both'});
+   animation=current;current.onfinish=()=>{if(animation===current)settle()};
   });
-  details.addEventListener('toggle',()=>{if(!animation)intent=details.open});
+  details.addEventListener('toggle',()=>{if(!animation){intent=details.open;state()}});
   reduce.addEventListener('change',()=>{if(reduce.matches&&animation)settle()});
  }
  for(const chat of all('#home-chat,#chat-demo')){

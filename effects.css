@@ -52,7 +52,6 @@
  .chat-playing .demo-typing i{animation:typing-dot .6s ease-in-out 3 alternate}
  .chat-playing .demo-typing i:nth-child(2){animation-delay:.1s}
  .chat-playing .demo-typing i:nth-child(3){animation-delay:.2s}
- .feature-hint[open] .feature-preview,.feature-hint[open]>.feature-expand>div{animation:feature-in .3s ease-out both}
  .feature-hint[open] .feature-selected{animation:feature-select .55s .3s both}
  .feature-hint[open] .calculator-preview strong{animation:feature-result .45s .35s both}
  @keyframes demo-bubble{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
@@ -70,7 +69,7 @@
 /* Native details retain semantics; only this small panel changes height. */
 .feature-hint .feature-expand{display:flow-root;padding:0;background:transparent;border-radius:0;font-weight:inherit}
 .feature-hint .feature-expand>p{margin-top:8px;margin-bottom:8px}
-.feature-hint[data-expanding=close] .feature-expand *{animation:none!important}
+
 
 .motion-journey[data-journey-phase=idle]:after{transition:none!important}
 
@@ -95,3 +94,13 @@
 .demo-document p{color:#52666a;font-size:13px}
 .home-board .home-board-page,.sample .sample-page{min-width:0}
 @media(prefers-reduced-motion:no-preference){.demo-document{transition:background-color .2s,border-color .2s}.demo-document[open]{background:#edf3ef;border-color:#aebfb5!important}}
+
+/* Replace the native marker only on enhanced details; the requested state
+   rotates it at the exact same time as the height transition. */
+.feature-hint.feature-animated>summary{display:flex;align-items:center;gap:8px;list-style:none}
+.feature-hint.feature-animated>summary::-webkit-details-marker{display:none}
+.feature-hint.feature-animated>summary::marker{content:''}
+.feature-hint.feature-animated>summary::before{content:'';display:block;flex:0 0 7px;width:7px;height:7px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);transform-origin:center}
+.feature-hint.feature-animated>summary[aria-expanded=true]::before{transform:rotate(135deg)}
+.feature-hint.feature-animated .feature-expand{min-height:0;box-sizing:border-box;overflow-anchor:none}
+@media(prefers-reduced-motion:no-preference){.feature-hint.feature-animated>summary::before{transition:transform 320ms cubic-bezier(.25,.55,.3,1)}}
