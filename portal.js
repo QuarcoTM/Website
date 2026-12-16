@@ -53,18 +53,20 @@ function offerDraft(lead){
 const received=rows=>sum(rows.filter(x=>['advance','paid'].includes(x.state)),'payment');
 let showInactive=false;
 let token='',data,tab='home',owner='',stage='',busy=false;
-const call=(a,p={})=>SL.call(a,{...p,token});
+let confirmedWrite=false;
+const call=async(a,p={})=>{const result=await SL.call(a,{...p,token});if(['save','advance','lead','feedback','decide','archive','disable','restore','deleteClient','client','rotate'].includes(a))confirmedWrite=true;return result};
 const chat=window.createSiteLabChat({admin,getToken:()=>token,h,denied:()=>{empty();notice('Достъпът е прекратен. Влезте отново.')}});
 const clients=()=>Object.fromEntries((data.clients||[]).map(c=>[c.id,[c.label,c.client_number].filter(Boolean).join(' · ')]));
 const active=()=>data.rows.filter(x=>!x.archived&&(!owner||x.owner===owner));
 const row=id=>data.rows.find(x=>x.id===id);
-const notice=t=>{$('notice').hidden=!t;$('notice').textContent=t};
+const notice=t=>{const n=$('notice');window.SLMotion?.stop(n);n.hidden=!t;n.textContent=t;if(t)window.SLMotion?.play(n,[{opacity:.2,transform:'translate3d(0,-6px,0)'},{opacity:1,transform:'none'}],240)};
 const show=html=>{$('editor').innerHTML=html;$('issue').textContent='';if(!$('modal').open)$('modal').showModal()};
 const close=()=>{submit=null;$('modal').close();$('editor').replaceChildren()};
 const reveal=t=>show('<h2>Личен код</h2><p>Запазете го сега. След затваряне няма да се показва отново.</p><textarea id="new-code" aria-label="Код" readonly>'+h(t)+'</textarea>'+btn('copy','Копирай'));
 const empty=()=>{chat.clear();document.dispatchEvent(new Event('portal-clear'));token='';showInactive=false;data=null;owner=stage='';tab='home';close();$('login').reset();$('login').hidden=false;$('space').hidden=true;for(const k of ['view','actions','tabs','print'])$(k).replaceChildren();notice('')};
 async function refresh(){
- const session=token,d=await call('list');
+ const session=token,stop=window.SLMotion?.loading($('space').hidden?$('login'):$('view'))||(()=>{});
+ let d;try{d=await call('list')}finally{stop()}
  if(!token||token!==session||d.user.role!==(admin?'admin':'client'))throw Error('403');
  data=d;chat.start(d.user);$('login').hidden=true;$('login').reset();$('space').hidden=false;
  $('actions').innerHTML=btn('sync','Обнови')+btn('rotate','Нов код')+btn('logout','Изход');
@@ -361,7 +363,8 @@ async function action(a,id){
  if(a==='tab'&&['cms','log'].includes(id))owner='';
  if(a==='tab'){
   if(admin&&['leads','clients'].includes(id)){owner='';showInactive=false}
-  tab=id;stage='';render();
+  const changed=tab!==id;tab=id;stage='';render();
+  if(changed)window.SLMotion?.play($('view'),[{opacity:.4,transform:'translate3d(0,7px,0)'},{opacity:1,transform:'none'}],240);
   if(admin){window.scrollTo(0,0);$('tabs').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'})}
   return
  }
@@ -438,15 +441,17 @@ async function action(a,id){
  if(a==='restore')await call('restore',{seq:+id});
  await refresh()
 }
-async function run(fn){
- if(busy)return;busy=true;notice('');$('issue').textContent='';
- try{await fn()}catch(err){
+async function run(fn,button=null){
+ if(busy)return;busy=true;confirmedWrite=false;notice('');$('issue').textContent='';
+ const label=button?.textContent;
+ if(button){button.disabled=true;button.textContent='Запазване…';button.dataset.saveState='saving';button.setAttribute('aria-busy','true')}
+ try{await fn();if(confirmedWrite&&button){if($('notice').hidden&&!$('modal').open)notice('Записано.');if(button.isConnected){button.textContent=label;window.SLMotion?.saved(button)}}}catch(err){
   const msg=({'409':'Записът или достъпът е променен. Обновете панела и проверете клиента.','429':'Твърде много заявки. Опитайте отново след няколко минути.','403':'Невалиден код или отказан достъп.','400':'Проверете полетата и формата на файла.','500':'Неуспешна операция. Проверете въведените данни.'})[err.message]||(/^[А-Я]/.test(err.message)?err.message:'Няма потвърждение. Обновете и проверете записа.');
-  if($('modal').open)$('issue').textContent=msg;else notice(msg)
- }finally{busy=false}
+  if($('modal').open){const issue=$('issue');issue.textContent=msg;window.SLMotion?.play(issue)}else notice(msg)
+ }finally{busy=false;if(button?.isConnected){button.disabled=false;button.removeAttribute('aria-busy');if(button.dataset.saveState==='saving'){delete button.dataset.saveState;button.textContent=label}}}
 }
 $('login').onsubmit=e=>{e.preventDefault();token=$('code').value.trim();run(refresh)};
-document.addEventListener('submit',e=>{if(e.target.id!=='edit')return;e.preventDefault();const f=new FormData(e.target);run(()=>submit(f))});
+document.addEventListener('submit',e=>{if(e.target.id!=='edit')return;e.preventDefault();const f=new FormData(e.target);run(()=>submit(f),e.submitter||e.target.querySelector('button:not([type]),button[type=submit]'))});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)run(()=>action(b.dataset.do,b.dataset.id))});
 $('close').onclick=close;
 if(!admin&&location.hash.startsWith('#access=')){

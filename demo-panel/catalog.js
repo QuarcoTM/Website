@@ -62,6 +62,7 @@
   if(rows[index]?.url!==draft.url)release(rows[index]);
   rows[index]={...draft,cat:Number($("category").value),name:title.value.trim(),price:Number(price.value).toFixed(2),desc:desc.value.trim(),visible:visible.checked};
   load(index);message.textContent=visible.checked?'Запазено в демото.':'Продуктът е скрит в демото.';
+  window.SLMotion?.saved(form.querySelector('.save'));window.SLMotion?.play(message);
   document.dispatchEvent(new Event('catalog-saved'));
  };
  $('undo').onclick=()=>load(index===rows.length?0:index);
@@ -178,7 +179,7 @@
  function saveCat(value,i){
   const c=value.trim();
   if(!c||cats.some((s,j)=>i!==j&&s.toLowerCase()===c.toLowerCase())){$('cat-status').textContent='Въведете уникално име.';return}
-  cats[i]=c;$('category-name').value='';categories();$('cat-status').textContent='Категорията е запазена.';
+  cats[i]=c;$('category-name').value='';categories();$('cat-status').textContent='Категорията е запазена.';window.SLMotion?.play($('cat-status'));
  }
  $('new-cat').onsubmit=e=>{e.preventDefault();saveCat($('category-name').value,cats.length)};
  let ad={text:'Безплатна доставка за поръчки над 60 €',motion:'still',speed:'12'};
@@ -213,13 +214,14 @@
  }
  function loadAd(){$('ad-text').value=ad.text;$('motion').value=ad.motion;$('speed').value=ad.speed;previewAd()}
  $('banner-form').oninput=previewAd;$('cancel-ad').onclick=loadAd;
- $('banner-form').onsubmit=e=>{e.preventDefault();if(!settings().text&&settings().motion!=='none'){$('ad-status').textContent='Въведете текст.';return}ad=settings();$('ad-status').textContent='Банерът е запазен.'};
+ $('banner-form').onsubmit=e=>{e.preventDefault();if(!settings().text&&settings().motion!=='none'){$('ad-status').textContent='Въведете текст.';return}ad=settings();$('ad-status').textContent='Банерът е запазен.';window.SLMotion?.saved($('banner-form').querySelector('.save'));window.SLMotion?.play($('ad-status'))};
  function go(i){
-  section=i;page=0;$('page-title').textContent=names[i];
+  const changed=section!==i;section=i;page=0;$('page-title').textContent=names[i];
   [...$('sections-list').children].forEach((b,j)=>b.setAttribute('aria-current',i===j?'page':'false'));
   $('period').hidden=![0,1,4].includes(i);
   for(const [id,show] of Object.entries({'summary-lab':[0,4],sales:[0,1],catalog:[2],categories:[3],stats:[4],'banner-settings':[5]}))$(id).hidden=!show.includes(i);
   if(i===3)categories();if(i===5)previewAd();if(i===0||i===4)dashboard();if(i<2)sales();
+  if(changed)window.SLMotion?.play($('page-title').closest('.lab-main')||$('page-title').parentElement.parentElement);
  }
  function navigate(i){
   if(i===section)return;

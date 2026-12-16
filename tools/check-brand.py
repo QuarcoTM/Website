@@ -10,6 +10,7 @@ for u in urls:
  text=(root/u/"index.html").read_text()
  assert 'design-system.css?v=1' in text,u
  assert text.count('design-system.css?v=1')==1,u
+ assert text.count('interactions.js?v=1')==1 and text.count('interactions.css?v=1')==1,u
 class Quiet(SimpleHTTPRequestHandler):
  def __init__(self,*a,**kw):super().__init__(*a,directory=str(root),**kw)
  def log_message(self,*a):pass
@@ -97,8 +98,8 @@ try:
    assert p.evaluate("""()=>{const e=window.__priceEvents.find(e=>e.card.includes('package-start'));return e.duration===650&&Number(e.frames[0].opacity)===0&&Number(e.frames.at(-1).opacity)===1}""")
    p.wait_for_function("document.querySelector('.price.package-start').dataset.priceReveal==='done'")
    assert p.locator(".price.package-start").evaluate("(e)=>getComputedStyle(e).opacity")== "1"
-   p.locator("footer").scroll_into_view_if_needed()
-   p.locator(".price.package-start h3").scroll_into_view_if_needed()
+   p.evaluate("window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'})")
+   p.evaluate("document.querySelector('.price.package-start h3').scrollIntoView({block:'center',behavior:'instant'})")
    assert p.locator(".price.package-start").get_attribute("data-price-reveal")=="done"
    assert p.evaluate("window.__priceEvents.filter(e=>e.card.includes('package-start')).length===1")
    # On mobile the entire list box (including margins) shrinks continuously.
@@ -120,6 +121,7 @@ try:
     assert body.locator("ul").is_hidden()
    # Lightweight visual effects: motion and exact underlying prices.
    p.goto(base)
+   assert p.locator(".sl-scroll-progress").count()==1
    assert p.locator(".service-preview").count()==3
    assert p.locator(".hero-project-indicator .hero-dot").count()==4
    assert p.locator(".project-cta h2").count()==1
@@ -174,13 +176,22 @@ try:
    assert p.locator(".redesign-stage").evaluate("(e)=>e.style.getPropertyValue('--split')")=="100%"
    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
    p.goto(base+"konfigurator/?paket=business")
+   assert p.locator("#cfg-pages-details").is_hidden()
+   assert p.locator("[data-motion-collapse]").count()==0
+   p.locator("#cfg-pages").check()
+   p.wait_for_function("!document.getElementById('cfg-pages-details').hidden&&!document.getElementById('cfg-pages-details').hasAttribute('data-motion-collapse')")
+   assert not p.locator("#cfg-page-count").is_disabled()
+   p.locator("#cfg-pages").uncheck()
+   p.wait_for_function("document.getElementById('cfg-pages-details').hidden")
    p.locator("#cfg-total").scroll_into_view_if_needed()
    p.check('[name=extra][value=lang]')
+   assert p.locator('[name=extra][value=lang]').evaluate("(e)=>e.checked")
    assert p.locator("#cfg-total").inner_text().startswith("214,00")
    p.wait_for_function("!document.querySelector('#cfg-total').hasAttribute('data-rolling')")
    p.select_option("#config-support","19.9")
    assert p.locator("#cfg-month").inner_text().startswith("19,90")
-   p.wait_for_function("""()=>['cfg-month','quick-month'].some(id=>document.getElementById(id).hasAttribute('data-rolling'))""")
+   # Offscreen totals remain exact without starting an invisible animation.
+   assert p.locator("#cfg-month").inner_text().startswith("19,90")
    p.wait_for_function("!document.querySelector('[data-rolling]')")
    assert "19,90" in p.locator("#quick-month").text_content()
    details=p.locator(".feature-hint").filter(has_text="Клиентът избира свободен ден")
@@ -194,6 +205,12 @@ try:
    assert not p.locator(".booking-preview").is_visible()
    p.goto(base+"portfolio/terasata/")
    assert p.locator(".next-project img").get_attribute("src").endswith("uredi-wide-640.webp")
+   p.locator(".enlarge").first.click()
+   p.locator("dialog.zoom[open]").wait_for()
+   p.locator("dialog.zoom button[aria-label=Приближи]").click()
+   assert p.locator(".zoom-viewport.is-magnified").count()==1
+   p.locator("dialog.zoom button[aria-label=Отдалечи]").click()
+   p.locator("dialog.zoom button[aria-label=Затвори]").click()
    p.wait_for_selector('.viewport img[src*="views/"]')
    p.locator('.view-modes [value="phone"]').click()
    p.wait_for_selector('.viewport img[src$="phone.webp"]')

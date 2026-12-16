@@ -46,16 +46,28 @@
   if(initialExtras.includes("page"))quantity.value=String(pageCount(p.get("pages")));
   $("config-support").value=safeSupport(p.get("support"));
   SL.install(config,p);
-  const calc=()=>{
+  const calc=(event)=>{
+   const motion=event?.type==='input'||event?.type==='change';
+   const show=(id,on,animate=motion)=>window.SLMotion?window.SLMotion.setShown($(id),on,animate):($(id).hidden=!on);
    p.set("palette",$("preferred-color").value.trim());
 
    const base=config.querySelector('input[name=base]:checked')?.value||"start";
    const single=base==="start";
    if($("cfg-included"))$("cfg-included").textContent=included[base];
-   $("cfg-admin-option").hidden=!single;admin.disabled=!single;if(!single)admin.checked=false;
-   $("cfg-pages-option").hidden=single;pages.disabled=single;if(single)pages.checked=false;
+   show("cfg-admin-option",single);admin.disabled=!single;if(!single)admin.checked=false;
+   pages.disabled=single;if(single)pages.checked=false;
    const pageSelected=!single&&pages.checked;
-   $("cfg-pages-details").hidden=!pageSelected;quantity.disabled=!pageSelected;quantity.required=pageSelected;
+   // Collapse the parent on package changes; do not animate its nested field independently.
+   const parentWasHidden=$("cfg-pages-option").hidden;
+   if(!single&&parentWasHidden)show("cfg-pages-details",pageSelected,false);
+   show("cfg-pages-option",!single);
+   if(!single&&!parentWasHidden)show("cfg-pages-details",pageSelected);
+   if(single){
+    const parent=$("cfg-pages-option");
+    if(parent.hidden)show("cfg-pages-details",false,false);
+    else{const finish=()=>{if(config.querySelector('input[name=base]:checked')?.value==='start')show("cfg-pages-details",false,false)};setTimeout(finish,300)}
+   }
+   quantity.disabled=!pageSelected;quantity.required=pageSelected;
    const qty=pageSelected?pageCount(quantity.value):0;
    const valid=!pageSelected||qty!==null;
    quantity.setCustomValidity(valid?"":"Въведете положителен цял брой страници.");

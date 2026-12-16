@@ -27,6 +27,7 @@
     if(copy.isConnected)return;
     host.append(create('p','Запазете личната връзка, за да проверите статуса по-късно. Не я споделяйте с други хора.'),copy);
     if(received){
+     window.SLMotion?.success(host);
      const download=create('button','Изтегли потвърждение','btn outline');
      download.type='button';
      download.onclick=()=>{
@@ -103,6 +104,7 @@
  },{passive:true});
  document.addEventListener('touchend',e=>{
   if(!start)return;const [stage,x,y]=start,t=e.changedTouches[0];start=null;
+  if(stage.matches('dialog')&&stage.querySelector('.is-magnified'))return;
   if(Math.abs(x-t.clientX)<44||Math.abs(x-t.clientX)<1.5*Math.abs(y-t.clientY))return;
   block=true;(stage.matches('dialog')?stage.querySelectorAll('button')[x>t.clientX?1:0]:one('[data-shift="'+(x>t.clientX?1:-1)+'"]'))?.click()
  },{passive:true});

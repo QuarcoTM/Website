@@ -1,0 +1,70 @@
+/* Shared motion and native controls. SiteLab palette, no external assets. */
+:root{scrollbar-color:#185e56 #e8eee7;scrollbar-width:thin}
+*{scrollbar-color:#185e56 #e8eee7;scrollbar-width:thin}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:#e8eee7}
+::-webkit-scrollbar-thumb{background:#185e56;border-radius:8px}
+.sl-scroll-progress,.sl-page-pending{position:absolute;bottom:0;left:0;height:2px;pointer-events:none;z-index:5}
+.sl-scroll-progress{width:100%;background:#185e56;transform:scaleX(0);transform-origin:left}
+.sl-scroll-progress.native-scroll-progress{animation:sl-scroll-track 1s linear both;animation-timeline:scroll(root block)}
+@keyframes sl-scroll-track{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.sl-page-pending{width:100%;opacity:0;overflow:hidden}
+.sl-page-pending.is-loading{opacity:1;background:#d5ded5}
+.sl-page-pending.is-loading::after{content:'';position:absolute;inset:0 auto 0 0;width:38%;background:#185e56;animation:sl-navigation 1s linear infinite}
+@keyframes sl-navigation{from{transform:translateX(-110%)}to{transform:translateX(370%)}}
+.hero-copy,.stage,.intro h1,#mock{animation:none}
+main .loading-shot{animation:none}
+body:not([data-portal]) main select:not([multiple]):not([size]),body[data-portal] select:not([multiple]):not([size]),#catalog-lab select:not([multiple]):not([size]),body[data-access] select:not([multiple]):not([size]){
+ appearance:none;-webkit-appearance:none;padding-right:34px!important;min-height:44px;border-radius:8px;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23185e56' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 7 5 5 5-5'/%3E%3C/svg%3E");
+ background-repeat:no-repeat;background-position:right 10px center;background-size:16px;
+}
+select:disabled{opacity:.6}
+#site-config .extra-option input[type=checkbox]{appearance:none;-webkit-appearance:none;display:inline-grid;place-content:center;width:20px;height:20px;min-width:20px;flex-shrink:0;margin:0;padding:0;border:1.5px solid #879f92;border-radius:5px;background:#fff;cursor:pointer}
+#site-config .extra-option input[type=checkbox]:checked{border-color:#185e56;background:#185e56}
+#site-config .extra-option input[type=checkbox]::before{content:'';width:12px;height:12px;background:white;clip-path:polygon(13% 48%,35% 70%,87% 17%,100% 30%,35% 95%,0 61%);transform:scale(0)}
+#site-config .extra-option input[type=checkbox]:checked::before{transform:scale(1)}
+#site-config .extra-option input[type=checkbox]:disabled{opacity:.55;cursor:default}
+#site-config .extra-option input[type=checkbox]:focus-visible{outline:2px solid #185e56;outline-offset:3px}
+#site-config .extra-option:has(input:checked){border-color:#185e56;background:#e8eee7;box-shadow:inset 0 0 0 1px #185e56}
+#site-config .extra-option{transition:background-color .2s,border-color .2s,box-shadow .2s}
+[data-motion-collapse]{box-sizing:border-box;overflow-anchor:none}
+.sl-confirm-check{width:68px;height:68px;margin:0 0 16px;color:#185e56}
+.sl-confirm-check svg{width:100%;height:100%;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.sl-confirm-check circle{fill:#e8eee7;stroke:#185e56}
+.sl-confirm-check path{stroke-dasharray:48;stroke-dashoffset:0}
+.sl-loading{padding:10px 0 14px;min-width:0;color:#52666a;font-size:13px;font-weight:650}
+.sl-loading-shapes{display:grid;gap:8px;margin-top:8px}
+.sl-loading-shapes i{height:13px;width:100%;border-radius:5px;background:#e0e9e3}
+.sl-loading-shapes i:nth-child(2){width:76%}.sl-loading-shapes i:nth-child(3){width:54%}
+[data-save-state=saving]{cursor:progress;opacity:.75}
+[data-save-state=saved]{background:#185e56!important;color:#fff!important}
+footer .foot a:not(.brand){text-underline-offset:4px;text-decoration-thickness:1px}
+footer .foot a:not(.brand):is(:hover,:focus-visible){text-decoration:underline}
+.zoom .zoom-controls{flex-wrap:wrap}
+.zoom .zoom-controls span{min-width:90px;overflow-wrap:anywhere}
+.zoom .zoom-controls button{flex:0 0 44px}
+.zoom .zoom-viewport{display:block;max-height:calc(94dvh - 106px);max-width:100%;overflow:auto;overscroll-behavior:contain}
+.zoom .zoom-viewport img{max-height:calc(94dvh - 106px);max-width:100%;object-fit:contain;display:block;margin:10px auto 0}
+.zoom .zoom-viewport.is-magnified img{width:180%;max-width:none;max-height:none;object-fit:initial;cursor:zoom-out}
+.zoom .zoom-viewport:not(.is-magnified) img{cursor:zoom-in}
+#catalog-lab .moving:not(.sl-motion-in-view){animation-play-state:paused!important}
+@media(prefers-reduced-motion:no-preference){
+ #site-config .extra-option input[type=checkbox]:checked.sl-tick::before{animation:sl-tick-draw .24s cubic-bezier(.2,.7,.2,1) both}
+ @keyframes sl-tick-draw{from{clip-path:polygon(13% 48%,35% 70%,35% 70%,35% 70%,35% 95%,0 61%);transform:scale(.7)}to{clip-path:polygon(13% 48%,35% 70%,87% 17%,100% 30%,35% 95%,0 61%);transform:scale(1)}}
+ .sl-confirm-check.is-confirmed path{animation:sl-confirm-draw .55s .1s both}
+ @keyframes sl-confirm-draw{from{stroke-dashoffset:48}to{stroke-dashoffset:0}}
+ .sl-loading-shapes i{animation:sl-loading-breathe 1s ease-in-out infinite alternate}
+ .sl-loading-shapes i:nth-child(2){animation-delay:.1s}.sl-loading-shapes i:nth-child(3){animation-delay:.2s}
+ @keyframes sl-loading-breathe{to{opacity:.48}}
+ dialog[open]{animation:sl-dialog-open .23s cubic-bezier(.2,.7,.2,1) both}
+ dialog[open]::backdrop{animation:sl-backdrop-open .2s ease-out both}
+ @keyframes sl-dialog-open{from{opacity:0;scale:.97;translate:0 8px}to{opacity:1;scale:1;translate:0 0}}
+ @keyframes sl-backdrop-open{from{opacity:0}to{opacity:1}}
+ footer .foot a:not(.brand){transition:color .2s,text-underline-offset .2s}
+ footer .foot a:not(.brand):is(:hover,:focus-visible){text-underline-offset:6px}
+}
+@media(prefers-reduced-motion:reduce){.sl-page-pending.is-loading::after{animation:none;width:100%}#site-config .extra-option{transition:none!important}}
+@media print{.sl-scroll-progress,.sl-page-pending,.sl-loading{display:none!important}}
+
+@media(forced-colors:active){#site-config .extra-option input[type=checkbox]{appearance:auto}#site-config .extra-option input[type=checkbox]::before{display:none}}

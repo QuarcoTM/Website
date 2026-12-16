@@ -132,6 +132,7 @@ if(current){
    visible=i;
    stage.href=link('portfolio/'+keys[i]+'/');
    current.textContent=names[keys[i]];
+   window.SLMotion?.play(current,[{opacity:.25,transform:'translate3d(0,7px,0)'},{opacity:1,transform:'none'}],420,false);
    preload();
   }catch{
    if(id===request)target=visible;
@@ -143,17 +144,31 @@ if(current){
 const shots=many('.enlarge');
 if(shots.length){
  const dlg=document.createElement('dialog');dlg.className='zoom';dlg.setAttribute('aria-label','Галерия');
- dlg.innerHTML='<div><button aria-label="Предишна снимка">‹</button><span aria-live="polite"></span><button aria-label="Следваща снимка">›</button><button aria-label="Затвори">×</button></div><img alt="">';
- let i=0;
- function show(n){
-  i=(n+shots.length)%shots.length;const img=shots[i].querySelector('img');
-  dlg.querySelector('img').src=img.src;dlg.querySelector('img').alt=img.alt;dlg.querySelector('span').textContent=img.alt;
-  if(!dlg.open){document.body.append(dlg);dlg.showModal()}
+ dlg.innerHTML='<div class="zoom-controls"><button aria-label="Предишна снимка">‹</button><span aria-live="polite"></span><button aria-label="Следваща снимка">›</button><button aria-label="Затвори">×</button><button aria-label="Приближи" aria-pressed="false">+</button></div><div class="zoom-viewport"><img alt=""></div>';
+ const image=dlg.querySelector('img'),viewport=dlg.querySelector('.zoom-viewport'),[prev,next,close,magnify]=dlg.querySelectorAll('button');
+ let i=0,request=0,zoomed=false;
+ function zoom(on){
+  zoomed=on;viewport.classList.toggle('is-magnified',on);magnify.setAttribute('aria-pressed',String(on));magnify.setAttribute('aria-label',on?'Отдалечи':'Приближи');magnify.textContent=on?'−':'+';
+  if(on){viewport.scrollLeft=(viewport.scrollWidth-viewport.clientWidth)/2;viewport.scrollTop=0}else{viewport.scrollLeft=0;viewport.scrollTop=0}
+  window.SLMotion?.play(image,[{opacity:.68},{opacity:1}],180,false);
  }
- shots.forEach((s,j)=>s.onclick=()=>show(j));const [prev,next,close]=dlg.querySelectorAll('button');
- prev.onclick=()=>show(i-1);next.onclick=()=>show(i+1);close.onclick=()=>dlg.close();
- dlg.onkeydown=e=>{if(e.key==='ArrowRight')next.click();if(e.key==='ArrowLeft')prev.click()};
- dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+ async function show(n){
+  const id=++request,k=(n+shots.length)%shots.length,img=shots[k].querySelector('img');
+  const src=img.src;
+  const decoded=new Image();decoded.src=src;
+  dlg.setAttribute('aria-busy','true');
+  try{if(decoded.decode)await decoded.decode()}catch{}
+  if(id!==request)return;
+  i=k;zoom(false);image.src=src;image.alt=img.alt;dlg.querySelector('span').textContent=img.alt+' · '+(i+1)+' / '+shots.length;
+  if(!dlg.open){document.body.append(dlg);dlg.showModal()}
+  else window.SLMotion?.play(image,[{opacity:.3,transform:'translate3d(6px,0,0)'},{opacity:1,transform:'none'}],260,false);
+  dlg.removeAttribute('aria-busy');
+ }
+ shots.forEach((s,j)=>s.onclick=()=>show(j));prev.onclick=()=>show(i-1);next.onclick=()=>show(i+1);close.onclick=()=>{request++;dlg.close()};
+ magnify.onclick=()=>zoom(!zoomed);image.onclick=()=>zoom(!zoomed);
+ dlg.addEventListener('close',()=>{request++;zoom(false);dlg.removeAttribute('aria-busy')});
+ dlg.onkeydown=e=>{if(e.key==='ArrowRight'&&!zoomed)next.click();if(e.key==='ArrowLeft'&&!zoomed)prev.click()};
+ dlg.onclick=e=>{if(e.target===dlg)close.click()};
 }
 if(by('match')){
  const form=by('match'),rec=by('recommendation');
@@ -185,7 +200,6 @@ if(by('site-config')){
  function update(){
   const total=by('cfg-total'),monthly=by('cfg-month');
   by('quick-price').textContent=total.textContent;by('quick-month').textContent=monthly.textContent+' / месец';
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)total.animate([{opacity:.5,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:240});
   if(by('cfg-request').hasAttribute('href'))save('config',JSON.stringify({time:Date.now(),query:location.search}),true);
  }
  bar.hidden=false;new IntersectionObserver(([entry])=>bar.hidden=entry.isIntersecting).observe(by('summary'));

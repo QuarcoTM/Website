@@ -109,8 +109,9 @@ window.createSiteLabChat=({admin,getToken,h,denied})=>{
  async function newest(force=false){
   if(!selected||!mounted()||!user)return;
   const id=selected,session=epoch,seq=++sequence,wasLoaded=loaded;
+  const stop=!wasLoaded?(window.SLMotion?.loading(document.getElementById('sl-chat-log'),'Зареждане на съобщения…')||(()=>{})):(()=>{});
   try{
-   const d=await api('thread',{owner:id});
+   const d=await api('thread',{owner:id});stop();
    if(!alive(id,session)||sequence!==seq)return;
    const fresh=d.rows||[],byId=new Map(fresh.map(x=>[x.id,x]));
    const overlap=rows.some(x=>byId.has(x.id));
@@ -124,7 +125,7 @@ window.createSiteLabChat=({admin,getToken,h,denied})=>{
    loaded=true;errorText='';
    threads=threads.map(t=>t.owner===id?{...t,active:d.active}:t);
    renderLog(!wasLoaded||force?'bottom':'keep');status();void mark()
-  }catch(e){if(alive(id,session)&&sequence===seq){errorText='Неуспешно обновяване на разговора. Ще опитаме отново.';status()}}
+  }catch(e){if(alive(id,session)&&sequence===seq){errorText='Неуспешно обновяване на разговора. Ще опитаме отново.';status()}}finally{stop()}
  }
  async function older(){
   if(!more||olderBusy||!rows.length)return;

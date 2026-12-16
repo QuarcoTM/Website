@@ -72,7 +72,9 @@
  // Keep exact accessible totals in the DOM. Only the visible number rolls.
  const fmt=new Intl.NumberFormat('bg-BG',{style:'currency',currency:'EUR'});
  const rollers=new Map();
- let rollFrame=0;
+ let rollFrame=0,lastOptionChange=-Infinity;
+ const configForm=$('#site-config');
+ if(configForm)for(const type of ['input','change'])configForm.addEventListener(type,()=>{lastOptionChange=performance.now()},true);
  function renderRolls(now){
   rollFrame=0;
   for(const [el,r] of rollers){
@@ -93,7 +95,7 @@
   new MutationObserver(()=>{
    const {amount:next,suffix}=parse();if(Object.is(next,r.target)&&suffix===r.suffix)return;
    const from=r.shown;r.target=next;r.suffix=suffix;r.stop();
-   if(reduce.matches||!Number.isFinite(from)||!Number.isFinite(next)||document.hidden||!el.getClientRects().length)return;
+   if(reduce.matches||performance.now()-lastOptionChange>1200||!Number.isFinite(from)||!Number.isFinite(next)||document.hidden||!(window.SLMotion?.visible(el)??el.getClientRects().length))return;
    el.style.setProperty('--roll-ink',getComputedStyle(el).color);
    r.from=from;r.shown=from;r.start=performance.now();r.running=true;
    el.dataset.rolling=fmt.format(from)+suffix;
