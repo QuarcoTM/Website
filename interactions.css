@@ -26,9 +26,9 @@ select:disabled{opacity:.6}
 #site-config .extra-option input[type=checkbox]:checked::before{transform:scale(1)}
 #site-config .extra-option input[type=checkbox]:disabled{opacity:.55;cursor:default}
 #site-config .extra-option input[type=checkbox]:focus-visible{outline:2px solid #185e56;outline-offset:3px}
-/* Liquid sweep from bottom-left to top-right. The sampled curved front moves
-   diagonally and changes shape slightly as the surface and outline are revealed together,
-   independently of the text and the control's layout. */
+/* A continuous cubic Bezier wave, not a polygon. Its mask moves horizontally
+   while the curved surface rises from bottom-left towards top-right.
+   The same mask covers the fill and outline, with completely empty/full endpoints. */
 #site-config .extra-option,#site-config .extra-option:has(input:checked){
  position:relative;isolation:isolate;background:#fff;border-color:#d5ded5;box-shadow:none;transition:none
 }
@@ -36,13 +36,22 @@ select:disabled{opacity:.6}
  content:'';position:absolute;inset:-1px;border-radius:inherit;z-index:-1;
  pointer-events:none;background:#dceee0;border:1px solid #185e56;
  box-shadow:inset 0 0 0 1px #185e56;
- clip-path:polygon(-10% 130%,-10% 96.5%,-6% 104.83%,-2% 116.54%,2% 128.12%,6% 136.45%,10% 140.47%,14% 141.44%,18% 141.71%,22% 142.97%,26% 145.28%,30% 147.52%,34% 148.74%,38% 149.46%,42% 151.6%,46% 157.25%,50% 166.94%,54% 178.85%,58% 189.55%,62% 195.9%,66% 196.94%,70% 194.37%,74% 191.44%,78% 190.96%,82% 193.83%,86% 198.94%,90% 204.48%,94% 209.48%,98% 214.48%,102% 220.85%,106% 229.24%,110% 238.55%,110% 130%)
+ -webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M0%200%20H110%20C112%2022%20150%2014%20150%2040%20S148%2072%20176%2077%20S184%2090%20190%20100%20H0%20Z%22%2F%3E%3C%2Fsvg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M0%200%20H110%20C112%2022%20150%2014%20150%2040%20S148%2072%20176%2077%20S184%2090%20190%20100%20H0%20Z%22%2F%3E%3C%2Fsvg%3E");
+ -webkit-mask-size:300% 100%;mask-size:300% 100%;
+ -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+ -webkit-mask-position:100% 0;mask-position:100% 0;
 }
-#site-config .extra-option:has(input:checked)::before{clip-path:polygon(-10% 130%,-10% -138.4%,-6% -127.86%,-2% -115.76%,2% -105.68%,6% -100.4%,10% -100.2%,14% -102.88%,18% -105.2%,22% -104.82%,26% -101.45%,30% -96.5%,34% -91.57%,38% -87.06%,42% -82%,46% -75.01%,50% -65.89%,54% -56.32%,58% -49.17%,62% -46.67%,66% -48.85%,70% -53.21%,74% -56.06%,78% -54.59%,82% -48.41%,86% -39.42%,90% -30.42%,94% -23.22%,98% -17.81%,102% -12.95%,106% -7.61%,110% -2.12%,110% 130%)}
+#site-config .extra-option:has(input:checked)::before{
+ -webkit-mask-position:0% 0;mask-position:0% 0
+}
+@supports not ((mask-image:linear-gradient(black,black)) or (-webkit-mask-image:linear-gradient(black,black))){
+ #site-config .extra-option::before{opacity:0}
+ #site-config .extra-option:has(input:checked)::before{opacity:1}
+}
 #site-config .extra-option input[type=checkbox]{transition:none}
 @media(prefers-reduced-motion:no-preference){
  #site-config .extra-option[data-option-touched]::before{
-  transition:clip-path 620ms cubic-bezier(.32,.54,.32,1)
+  transition:mask-position 620ms cubic-bezier(.32,.54,.32,1),-webkit-mask-position 620ms cubic-bezier(.32,.54,.32,1)
  }
  #site-config .extra-option[data-option-touched] input[type=checkbox]{
   transition:background-color 340ms cubic-bezier(.25,.55,.3,1),border-color 340ms cubic-bezier(.25,.55,.3,1)

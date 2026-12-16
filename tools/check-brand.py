@@ -10,7 +10,7 @@ for u in urls:
  text=(root/u/"index.html").read_text()
  assert 'design-system.css?v=1' in text,u
  assert text.count('design-system.css?v=1')==1,u
- assert text.count('interactions.js?v='+('2' if u=='konfigurator/' else '1'))==1 and text.count('interactions.css?v='+('6' if u=='konfigurator/' else '2'))==1,u
+ assert text.count('interactions.js?v='+('2' if u=='konfigurator/' else '1'))==1 and text.count('interactions.css?v='+('7' if u=='konfigurator/' else '2'))==1,u
 class Quiet(SimpleHTTPRequestHandler):
  def __init__(self,*a,**kw):super().__init__(*a,directory=str(root),**kw)
  def log_message(self,*a):pass
@@ -188,15 +188,15 @@ try:
    assert p.locator('[name=extra][value=lang]').evaluate("(e)=>e.checked")
    option=p.locator('.extra-option').filter(has=p.locator('[name=extra][value=lang]'))
    assert option.get_attribute("data-option-touched") is not None
-   assert option.evaluate("(e)=>getComputedStyle(e,'::before').transitionDuration")=="0.62s"
-   # The curved front travels from the lower left and back; both endpoints cover the entire card or none of it.
-   p.wait_for_function("""()=>getComputedStyle(document.querySelector('[name=extra][value=lang]').closest('.extra-option'),'::before').clipPath.match(/-?[0-9.]+/g).map(Number).join(',')==='-10,130,-10,-138.4,-6,-127.86,-2,-115.76,2,-105.68,6,-100.4,10,-100.2,14,-102.88,18,-105.2,22,-104.82,26,-101.45,30,-96.5,34,-91.57,38,-87.06,42,-82,46,-75.01,50,-65.89,54,-56.32,58,-49.17,62,-46.67,66,-48.85,70,-53.21,74,-56.06,78,-54.59,82,-48.41,86,-39.42,90,-30.42,94,-23.22,98,-17.81,102,-12.95,106,-7.61,110,-2.12,110,130'""")
+   assert option.evaluate("(e)=>getComputedStyle(e,'::before').transitionDuration.split(',')[0].trim()")=="0.62s"
+   # The SVG mask translates smoothly from empty to full and back.
+   p.wait_for_function("""()=>getComputedStyle(document.querySelector('[name=extra][value=lang]').closest('.extra-option'),'::before').maskPosition.split(' ')[0]==='0%'""")
    assert option.evaluate("(e)=>getComputedStyle(e,'::before').backgroundColor")=="rgb(220, 238, 224)"
    assert option.evaluate("(e)=>getComputedStyle(e,'::before').borderTopColor")=="rgb(24, 94, 86)"
    p.locator('[name=extra][value=lang]').uncheck()
-   p.wait_for_function("""()=>getComputedStyle(document.querySelector('[name=extra][value=lang]').closest('.extra-option'),'::before').clipPath.match(/-?[0-9.]+/g).map(Number).join(',')==='-10,130,-10,96.5,-6,104.83,-2,116.54,2,128.12,6,136.45,10,140.47,14,141.44,18,141.71,22,142.97,26,145.28,30,147.52,34,148.74,38,149.46,42,151.6,46,157.25,50,166.94,54,178.85,58,189.55,62,195.9,66,196.94,70,194.37,74,191.44,78,190.96,82,193.83,86,198.94,90,204.48,94,209.48,98,214.48,102,220.85,106,229.24,110,238.55,110,130'""")
+   p.wait_for_function("""()=>getComputedStyle(document.querySelector('[name=extra][value=lang]').closest('.extra-option'),'::before').maskPosition.split(' ')[0]==='100%'""")
    p.locator('[name=extra][value=lang]').check()
-   p.wait_for_function("""()=>getComputedStyle(document.querySelector('[name=extra][value=lang]').closest('.extra-option'),'::before').clipPath.match(/-?[0-9.]+/g).map(Number).join(',')==='-10,130,-10,-138.4,-6,-127.86,-2,-115.76,2,-105.68,6,-100.4,10,-100.2,14,-102.88,18,-105.2,22,-104.82,26,-101.45,30,-96.5,34,-91.57,38,-87.06,42,-82,46,-75.01,50,-65.89,54,-56.32,58,-49.17,62,-46.67,66,-48.85,70,-53.21,74,-56.06,78,-54.59,82,-48.41,86,-39.42,90,-30.42,94,-23.22,98,-17.81,102,-12.95,106,-7.61,110,-2.12,110,130'""")
+   p.wait_for_function("""()=>getComputedStyle(document.querySelector('[name=extra][value=lang]').closest('.extra-option'),'::before').maskPosition.split(' ')[0]==='0%'""")
    assert p.locator("#cfg-total").inner_text().startswith("214,00")
    p.wait_for_function("!document.querySelector('#cfg-total').hasAttribute('data-rolling')")
    p.select_option("#config-support","19.9")
