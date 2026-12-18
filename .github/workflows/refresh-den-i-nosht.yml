@@ -1,0 +1,40 @@
+name: Refresh Den i Nosht portfolio captures
+on:
+  push:
+    branches: [refresh-den-i-nosht-20261218]
+    paths: ['.github/workflows/refresh-den-i-nosht.yml', 'tools/refresh-den-i-nosht.py']
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: QuarcoTM/Agency
+          ref: adf263ab95be89951123d9b19d60c565b153ad8c
+          path: agency-source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.53.0 Pillow==11.3.0
+      - run: python tools/refresh-den-i-nosht.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: den-i-nosht-portfolio-preview
+          path: |
+            assets/screens/den-i-nosht-*.jpg
+            assets/views/den-i-nosht-*.webp
+            assets/optimized/den-i-nosht-*
+          retention-days: 7
+      - name: Save captures to isolated branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/screens/den-i-nosht-*.jpg assets/views/den-i-nosht-*.webp assets/optimized/den-i-nosht-*
+          git diff --cached --stat
+          git commit -m "Refresh Den i Nosht portfolio with current night design"
+          git push origin HEAD:refs/heads/refresh-den-i-nosht-20261218
