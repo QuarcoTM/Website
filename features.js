@@ -16,7 +16,7 @@
   try{const item=JSON.parse(localStorage.getItem('sitelab:config'));if(item&&Date.now()-item.time<2592000000)p=new URLSearchParams(item.query);else localStorage.removeItem('sitelab:config')}catch{}
  }
  const context=params=>{
-  for(const key of ['project','bransh','vid','service']){
+  for(const key of ['project','bransh','vid','service','goal','style']){
    const v=p.get(key);
    if(v&&/^[a-z0-9.-]{1,40}$/.test(v)&&v!=='undefined')params.set(key,v)
   }
@@ -46,7 +46,65 @@
   if(initialExtras.includes("page"))quantity.value=String(pageCount(p.get("pages")));
   $("config-support").value=safeSupport(p.get("support"));
   SL.install(config,p);
+  const style=$('visual-style'),advisor=$('package-advisor'),sector=$('sector'),goal=$('goal');
+  if(Object.hasOwn(SL.styles,p.get('style'))){
+   style.value=p.get('style');
+   $('preferences').open=true;
+  }
+  const download=$('download-estimate');
+  download.hidden=false;
+  download.onclick=async()=>{
+   if(!config.reportValidity()||!request.hasAttribute('href'))return;
+   download.disabled=true;
+   $('estimate-error').textContent='';
+   const line=id=>$(id).innerText.trim();
+   const body=[line('cfg-package-label')+' — '+line('cfg-base'),line('cfg-extra-list'),
+    'Поддръжка на месец — '+line('cfg-month'),line('year-estimate')].join('\n');
+   try{
+    await window.downloadOffer({estimate:true,id:'estimate',title:'Конфигурация на сайт',body,
+     meta:{items:'Подгответе информация за дейността, снимки, текстове и лого, ако имате. Домейн, хостинг, външни лицензи и преводи се заплащат отделно. Потвърждаваме обхвата и цената преди договор.'}},
+     Object.hasOwn(window.siteLab.sectorNames,p.get('bransh'))?window.siteLab.sectorNames[p.get('bransh')]:'',line('cfg-total'),new Date().toLocaleDateString('bg-BG'));
+   }catch{$('estimate-error').textContent='PDF файлът не се създаде. Опитайте отново.'}
+   finally{download.disabled=false}
+  };
+  function setupAdvisor(){
+   const sectors=window.siteLab.sectorNames;
+   for(const [key,name] of Object.entries(sectors))sector.add(new Option(name,key));
+   if(Object.hasOwn(sectors,p.get('bransh')))sector.value=p.get('bransh');
+   const defaults={restoranti:'calls',saloni:'booking',avtoservizi:'booking',stroitelstvo:'contact',magazini:'products','mestni-uslugi':'calls'};
+   goal.value=Object.hasOwn(SL.goals,p.get('goal'))?p.get('goal'):defaults[sector.value]||'calls';
+   const plans={
+    calls:['start','една страница с услуги, карта и телефон за контакт'],
+    contact:['business','форма за запитване и панел за редактиране на съдържанието'],
+    booking:['start','една страница със система за записване на часове'],
+    products:['catalog','категории, търсене и филтри за продукти без плащане онлайн']
+   };
+   function recommend(){
+    const plan=plans[goal.value];
+    $('apply-plan').hidden=!plan;
+    $('shop-link').hidden=!!plan;
+    $('shop-link').href='../zapitvane/?service=shop'+(sector.value?'&bransh='+sector.value:'');
+    $('advice').textContent=plan?names[plan[0]]+' — '+plan[1]+'. От '+money(SL.r[plan[0]]+(goal.value==='booking'?SL.r.booking:0))+'.':'За плащания онлайн е необходима индивидуална оферта. Уточняваме доставките и начините на плащане.';
+   }
+   sector.onchange=()=>{goal.value=defaults[sector.value]||'calls';recommend()};
+   goal.onchange=recommend;
+   window.addEventListener('rates',recommend);
+   recommend();
+   $('apply-plan').onclick=()=>{
+    const [base]=plans[goal.value];
+    if(sector.value)p.set('bransh',sector.value);else p.delete('bransh');
+    p.set('goal',goal.value);
+    config.querySelector('[name=base][value='+base+']').checked=true;
+    for(const input of config.querySelectorAll('[name=extra]'))input.checked=goal.value==='booking'&&input.value==='booking';
+    config.dispatchEvent(new Event('change',{bubbles:true}));
+    advisor.open=false;
+    config.querySelector('[name=base]:checked').focus();
+   };
+  }
+  document.addEventListener('DOMContentLoaded',setupAdvisor,{once:true});
   const calc=(event)=>{
+   if(advisor.contains(event?.target||null))return;
+   if(style.value)p.set('style',style.value);else p.delete('style');
    const motion=event?.type==='input'||event?.type==='change';
    const show=(id,on,animate=motion)=>window.SLMotion?window.SLMotion.setShown($(id),on,animate):($(id).hidden=!on);
    p.set("palette",$("preferred-color").value.trim());
@@ -70,6 +128,7 @@
    quantity.disabled=!pageSelected;quantity.required=pageSelected;
    const qty=pageSelected?pageCount(quantity.value):0;
    const valid=!pageSelected||qty!==null;
+   download.disabled=!valid;
    quantity.setCustomValidity(valid?"":"Въведете положителен цял брой страници.");
    const ids=[...config.querySelectorAll('input[name=extra]:checked')].map(x=>x.value).filter(x=>isExtra(x,base));
    const add=sumExtras(ids,qty??0);

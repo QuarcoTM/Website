@@ -23,100 +23,7 @@ if(hero){
   }
  }).observe($('#current-project'),{childList:true});
 }
-const deck=$('.showcase');
-if(deck){
- const items=[...deck.children],n=items.length;
- let pos=0,gesture,angle=0,target=0,frame=0;
- const step=2*Math.PI/n;
- const wrap=v=>((v%n)+n)%n;
- deck.classList.add('orbital');
- deck.classList.add('carousel');
- deck.setAttribute('role','region');deck.setAttribute('aria-label','Проекти');
- const nav=document.createElement('div'),label=document.createElement('span');
- nav.className='deck-nav';label.setAttribute('aria-live','polite');
- nav.append(button('Предишен проект','‹',()=>move(-1)),label,button('Следващ проект','›',()=>move(1)));
- deck.after(nav);
- const dots=document.createElement('div');dots.className='deck-dots';nav.after(dots);
- const captions=items.map(a=>a.querySelector('.project-functions')).filter(Boolean);
- // Reserve the tallest caption without changing card positions or animation.
- if(captions.length){
-  const resize=()=>deck.style.setProperty('--deck-caption-height',(Math.max(...captions.map(c=>c.offsetHeight))+16)+'px');
-  resize();
-  if('ResizeObserver' in window){const ro=new ResizeObserver(resize);captions.forEach(c=>ro.observe(c))}
-  else addEventListener('resize',resize,{passive:true});
- }
- items.forEach((a,i)=>{
-  dots.append(button(a.querySelector('h3').textContent,'',()=>go(i)));
-  a.addEventListener('click',e=>{if(i!==pos){e.preventDefault();go(i)}else if(frame){e.preventDefault()}});
-  a.draggable=false;
- });
- // All cards follow the same continuous orbit. The angle never wraps at the last project.
- function paint(value){
-  angle=value;
-  const depth=items.map((a,i)=>{
-   const t=i*step-value,c=Math.cos(t),s=Math.sin(t);
-   const scale=.78+.22*c;
-   a.style.transform='translate3d('+54*s+'%,'+(-2*(1-c))+'%,0) scale('+scale+') rotateY('+(-32*s)+'deg)';
-   a.style.filter='brightness('+(.76+.24*c)+')';
-   a.style.opacity=String(Math.max(.12,Math.min(1,1.8+c*1.68)));
-   a.style.pointerEvents=c<-.72?'none':'';
-   return {a,c,i};
-  });
-  depth.sort((a,b)=>a.c-b.c||a.i-b.i).forEach(({a},i)=>a.style.zIndex=String(i+1));
- }
- function go(i){
-  let d=wrap(i-pos);if(d>n/2)d-=n;move(d);
- }
- function move(delta){
-  if(!n)return;
-  target+=delta*step;
-  pos=wrap(pos+delta);
-  items.forEach((a,i)=>{
-   const d=(i-pos+n)%n;
-   a.dataset.slot=['front','right','back','left'][d];
-   a.tabIndex=d?-1:0;
-   a.setAttribute('aria-hidden',String(!!d));
-   dots.children[i].setAttribute('aria-pressed',String(!d))
-  });
-  const a=items[pos];label.textContent=a.querySelector('h3').textContent+' · '+a.querySelector('p').textContent;
-  if(deck.contains(document.activeElement))a.focus({preventScroll:true});
-  if(frame){cancelAnimationFrame(frame);frame=0}
-  if(reduce.matches||document.hidden||Math.abs(target-angle)<.00001){paint(target);deck.classList.remove('orbit-moving');return}
-  deck.classList.add('orbit-moving');
-  const from=angle,to=target,duration=Math.min(1150,600*Math.max(1,Math.abs(to-from)/step)),start=performance.now();
-  function rotate(now){
-   const t=Math.min(1,(now-start)/duration),ease=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-   paint(from+(to-from)*ease);
-   if(t<1)frame=requestAnimationFrame(rotate);else{frame=0;deck.classList.remove('orbit-moving')}
-  }
-  frame=requestAnimationFrame(rotate);
- }
- const finishOrbit=()=>{if(frame){cancelAnimationFrame(frame);frame=0;paint(target)}deck.classList.remove('orbit-moving')};
- reduce.addEventListener('change',()=>{if(reduce.matches)finishOrbit()});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)finishOrbit()});
- move(0);
- for(const host of [deck,nav,dots])host.onkeydown=e=>{
-  if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}
- };
- let suppress=false;
- deck.addEventListener('click',e=>{
-  if(suppress&&e.detail){e.preventDefault();e.stopImmediatePropagation()}
- },true);
- deck.onpointerdown=e=>{
-  suppress=false;
-  gesture=e.isPrimary&&e.button===0?[e.clientX,e.clientY,e.pointerId,e.target.closest('a'),performance.now()]:null
- };
- deck.onpointercancel=()=>gesture=null;
- deck.onpointerup=e=>{
-  if(!gesture||gesture[2]!==e.pointerId)return;
-  const [x,y,,link,time]=gesture,dx=e.clientX-x,dy=e.clientY-y;gesture=null;
-  if(Math.abs(dx)>36&&Math.abs(dx)>1.4*Math.abs(dy)){
-   suppress=true;move(dx<0?1:-1)
-  }else if(e.pointerType==='touch'&&link&&Math.hypot(dx,dy)<9&&performance.now()-time<450){
-   suppress=true;link.click()
-  }
- };
-}
+const deck=$('.work-grid');
 const original=$('.case-lead .devices');
 if(original){
  const slug=location.pathname.split('/').filter(Boolean).pop();
@@ -173,17 +80,17 @@ const projectSlug=url=>{try{const u=new URL(url,location.href);return u.origin==
 let transitionSource=null;
 function clearProjectSource(){
  if(deck)deck.querySelectorAll('.display-shot').forEach(el=>el.style.removeProperty('view-transition-name'));
- if(hero)hero.querySelector('.laptop').style.removeProperty('view-transition-name');
+ if(hero)hero.querySelector('.devices').style.removeProperty('view-transition-name');
 }
 function markProject(url,preferred){
  const slug=projectSlug(url);
  if(!slug||reduce.matches)return;
- const eligible=a=>a&&projectSlug(a.href)===slug&&(a===hero||a.parentElement===deck&&a.dataset.slot==='front');
+ const eligible=a=>a&&projectSlug(a.href)===slug&&(a===hero||a.parentElement===deck);
  const a=eligible(preferred)?preferred:eligible(transitionSource)?transitionSource:
   [...(deck?.children||[])].find(eligible)||(eligible(hero)?hero:null);
  if(!a)return;
  clearProjectSource();transitionSource=a;
- a.querySelector(a===hero?'.laptop':'.display-shot').style.viewTransitionName='project-'+slug;
+ a.querySelector(a===hero?'.devices':'.display-shot').style.viewTransitionName='project-'+slug;
 }
 if(original&&!reduce.matches)$('.viewport').style.viewTransitionName='project-'+projectSlug(location.href);
 document.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&(a===hero||a.parentElement===deck)&&!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&(!a.target||a.target==='_self'))markProject(a.href,a)});

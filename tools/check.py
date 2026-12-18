@@ -77,10 +77,12 @@ with sync_playwright() as pl:
       p.wait_for_selector('.viewport img[src$="'+mode+('-detail' if idx else '')+'.webp"]')
       assert p.locator('.viewport').evaluate('el=>el.scrollHeight>el.clientHeight')
    if url=='portfolio/':
-    p.click('.deck-nav button:last-child')
-    assert '/uredi/' in p.locator('[data-slot=front]').get_attribute('href')
-    p.keyboard.press('ArrowLeft')
-    assert '/terasata/' in p.locator('[data-slot=front]').get_attribute('href')
+    cards=p.locator('.work-grid>a')
+    assert cards.count()==4
+    for card in cards.all():
+     card.focus()
+     assert card.is_visible() and card.locator('h3').inner_text()
+     assert card.locator('img').evaluate('async e=>{await e.decode();return e.naturalWidth>0}')
    if url=='uslugi/':
     assert p.locator('.mini-demo').count()==3
     p.locator('.catalog .mini-demo button').click()
@@ -96,7 +98,7 @@ with sync_playwright() as pl:
    p.evaluate('''()=>{const next=document.querySelector('[data-shift="1"]');next.click();next.click()}''')
    project('den-i-nosht')
    p.click('[data-shift="1"]');project('terasata')
-   p.click('.scroll-shot');assert p.locator('.laptop.shifted').count()
+   p.click('.scroll-shot');assert p.locator('.laptop.desktop-view').count()
    for pack,price in [('start',99),('business',199),('catalog',299)]:
     p.goto(root+'konfigurator/?paket='+pack)
     assert p.inner_text('#cfg-total').startswith(str(price)+',00')
@@ -109,6 +111,25 @@ with sync_playwright() as pl:
     assert 'Циан #00FFFF' in p.inner_text('#year-estimate')
     last=p.inner_text('#year-estimate')
     p.click('#cfg-request');assert last==p.inner_text('#year-estimate')
+   p.goto(root+'konfigurator/?paket=business')
+   p.click('#package-advisor summary')
+   p.select_option('#sector','magazini')
+   p.select_option('#goal','orders')
+   assert p.is_visible('#shop-link') and not p.is_visible('#apply-plan')
+   p.select_option('#sector','saloni')
+   assert p.input_value('#goal')=='booking' and '124' in p.inner_text('#advice')
+   p.click('#apply-plan')
+   assert p.inner_text('#quick-price').startswith('124,00')
+   p.click('#preferences summary')
+   p.select_option('#visual-style','classic')
+   p.reload()
+   assert 'Класически' in p.inner_text('#year-estimate')
+   with p.expect_download() as downloaded:
+    p.click('#download-estimate')
+   assert downloaded.value.path().read_bytes().startswith(b'%PDF-')
+   p.click('#cfg-request')
+   assert 'Салони за красота' in p.inner_text('.context')
+   assert 'Класически' in p.inner_text('#year-estimate')
    p.goto(root+'pomoshnik/');p.select_option('#sector','saloni')
    assert '124' in p.inner_text('#recommendation')
    p.goto(root+'kontakti/?service=logo');p.fill('#message','Лого')

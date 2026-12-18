@@ -48,7 +48,7 @@ with sync_playwright() as pw:
     if path=="ceni/":
      p.evaluate("document.querySelector('.price').scrollIntoView({block:'center',behavior:'instant'})")
     elif path=="portfolio/":
-     p.locator(".deck-nav button").last.click()
+     p.locator(".work-grid a").last.scroll_into_view_if_needed()
     elif path=="konfigurator/":
      p.evaluate("document.querySelector('[name=extra][value=lang]').click()")
     sample=p.evaluate("""async path=>{

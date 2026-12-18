@@ -8,8 +8,8 @@ urls=[x.text.split("/Website/",1)[1] for x in ET.parse(root/"sitemap.xml").finda
 urls+=["admin/","profil/","dostap/","status/","polucheno/"]
 for u in urls:
  text=(root/u/"index.html").read_text()
- assert 'design-system.css?v=1' in text,u
- assert text.count('design-system.css?v=1')==1,u
+ assert 'design-system.css?v=100' in text,u
+ assert text.count('design-system.css?v=100')==1,u
  assert text.count('interactions.js?v='+('2' if u=='konfigurator/' else '1'))==1 and text.count('interactions.css?v='+('7' if u=='konfigurator/' else '2'))==1,u
 class Quiet(SimpleHTTPRequestHandler):
  def __init__(self,*a,**kw):super().__init__(*a,directory=str(root),**kw)
@@ -48,7 +48,7 @@ try:
     el.locator("input").check()
     assert el.evaluate("(e)=>getComputedStyle(e).backgroundColor")==col,pack
     assert el.evaluate("(e)=>getComputedStyle(e).borderRadius")=="8px",pack
-   assert p.locator("#cfg-request").evaluate("(e)=>getComputedStyle(e).borderRadius")=="8px"
+   assert p.locator("#cfg-request").evaluate("(e)=>getComputedStyle(e).borderRadius")=="100px"
    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
    p.goto(base+"sravnenie/")
    for pack,col in colors.items():
@@ -68,29 +68,18 @@ try:
    p.uncheck("#diff")
    assert p.locator(".comparison tbody tr[hidden]").count()==0
    p.goto(base)
-   assert p.locator(".showcase .project-functions").count()==4
    for target in ("", "portfolio/"):
     p.goto(base+target)
-    p.locator(".showcase.carousel").wait_for()
-    for i in range(4):
-     assert p.locator(".showcase.carousel").evaluate("""deck=>[...deck.querySelectorAll('a:not([data-slot=back]) .project-functions')].every(e=>{
-      const r=e.getBoundingClientRect(),d=deck.getBoundingClientRect(),s=getComputedStyle(e);
-      return r.height>1 && r.bottom<=d.bottom+1 && s.clipPath==='none' && e.scrollHeight<=e.clientHeight+1
-     })"""),(target,width,i,"caption clipped")
-     assert p.locator(".showcase [data-slot=front] .project-functions").evaluate("""e=>{const r=e.getBoundingClientRect(),d=e.closest('.showcase').getBoundingClientRect();return r.left>=d.left-1&&r.right<=d.right+1}""")
-     p.locator(".deck-nav button").last.click()
+    assert p.locator(".work-grid .project-functions").count()==4
+    assert p.locator(".work-grid").evaluate("""grid=>{
+     const entries=[...grid.children],rects=entries.map(e=>e.getBoundingClientRect());
+     return entries.every((e,i)=>e.tabIndex===0 && rects[i].width>0 &&
+      rects[i].right<=innerWidth && e.scrollWidth<=e.clientWidth+1 &&
+      e.querySelector(".project-functions").getBoundingClientRect().bottom<=rects[i].bottom+1 &&
+      rects.slice(i+1).every(b=>b.left>=rects[i].right||b.top>=rects[i].bottom))
+    }"""),(target,width,"project visibility")
     assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
-   # Check an actual intermediate animation frame, including the wrap from last to first.
    p.emulate_media(reduced_motion="no-preference")
-   p.goto(base)
-   deck=p.locator(".showcase.carousel.orbital")
-   first=deck.locator("a").first
-   initial=first.evaluate("(e)=>e.style.transform")
-   p.locator(".deck-nav button").first.click()
-   p.wait_for_function("""initial=>{const e=document.querySelector('.showcase.carousel a');return e.style.transform!==initial && Math.abs(new DOMMatrix(getComputedStyle(e).transform).m41)>1}""",arg=initial)
-   p.wait_for_function("""()=>{const e=document.querySelector('.showcase.carousel a:first-child');return Math.abs(new DOMMatrix(getComputedStyle(e).transform).m41)>10}""")
-   p.locator(".deck-nav button").last.click()
-   p.wait_for_function("""initial=>document.querySelector('.showcase.carousel a').dataset.slot==='front'&&Math.abs(new DOMMatrix(getComputedStyle(document.querySelector('.showcase.carousel a')).transform).m41)<.1""",arg=initial)
    p.goto(base+"ceni/")
    assert p.locator(".intro-art svg").count()==1
    p.evaluate("""()=>document.querySelector('.price.package-start').scrollIntoView({block:'center',behavior:'instant'})""")

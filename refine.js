@@ -110,12 +110,13 @@
  },{passive:true});
  document.addEventListener('click',e=>{if(block&&e.target.closest('.product-view')){e.preventDefault();block=false}},true);
  if(one('.product-view')){
-  const b=create('button','Детайл','scroll-shot'),screen=one('.laptop'),detail=create('img');
-  detail.alt='';detail.src=screen.querySelector('img').src.replace('-wide.jpg','-detail.jpg');detail.loading='lazy';b.setAttribute('aria-pressed','false');one('.gallery-controls span').after(b); 
-  const layer=create('div',null,'detail-layer');layer.append(detail);screen.append(layer);
-  b.onclick=()=>{const open=!screen.classList.contains('shifted');if(open)detail.src=screen.querySelector('img').src.replace('-wide.jpg','-detail.jpg');
-   b.setAttribute('aria-pressed',String(open));b.textContent=open?'Начало':'Детайл';screen.classList.toggle('shifted',open)};
-  all('[data-shift]').forEach(a=>a.addEventListener('click',()=>{if(screen.classList.contains('shifted'))b.click()}))
+  const b=create('button','Компютър','scroll-shot'),screen=one('.laptop');
+  b.type='button';
+  one('.gallery-controls span').after(b);
+  b.onclick=()=>{
+   const desktop=screen.classList.toggle('desktop-view');
+   b.textContent=desktop?'Телефон':'Компютър';
+  };
  }
  for(const i of all('main picture img')){if(!i.complete){i.classList.add('loading-shot');i.onload=i.onerror=()=>i.classList.remove('loading-shot')}}
  const form=$('match')||$('site-config');
@@ -158,7 +159,7 @@
    if(safe(row.meta.link)){const a=create('a',row.kind==='review'?'Източник на отзива':'Виж повече','textlink');a.href=row.meta.link;a.rel='noopener noreferrer';el.append(a)}
    block.append(el)
   }
-  (one('main .endline')||one('main').appendChild(create('div'))).before(block)
+  (one('.home-faq')||one('main .endline')||one('main').appendChild(create('div'))).before(block)
  }
  SL.ready=SL.call('content').then(data=>{
   const rates=data.rows.find(x=>x.kind==='prices')?.meta.rates;
@@ -202,7 +203,7 @@
  const current=$('#current-project');
  if(current){
   const dots=el('div','hero-project-indicator');dots.setAttribute('role','img');
-  const projects=all('.showcase>a').slice(0,4).map(a=>a.querySelector('h3')?.textContent.trim());
+  const projects=all('.work-grid>a').slice(0,4).map(a=>a.querySelector('h3')?.textContent.trim());
   if(projects.length){
    projects.forEach(()=>dots.append(el('span','hero-dot')));
    $('.gallery-controls').after(dots);

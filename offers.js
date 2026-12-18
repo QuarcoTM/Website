@@ -3,12 +3,12 @@
 window.downloadOffer=async function(x,client,total,issued,valid){
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  canvas.width=1240;canvas.height=1754;
- const logo=new Image();logo.src='../assets/sitelab-brand.svg';await logo.decode();
+ const logo=new Image();logo.src='../assets/sitelab-brand.svg?v=100';await logo.decode();
  const pages=[];let y;
  function begin(){
   ctx.fillStyle='white';ctx.fillRect(0,0,1240,1754);
   ctx.drawImage(logo,86,66,300,78);
-  ctx.fillStyle='#17554f';ctx.font='bold 30px Arial';ctx.fillText('Оферта № '+x.id.slice(0,8).toUpperCase(),755,118);
+  ctx.fillStyle='#17554f';ctx.font='bold 30px Arial';ctx.fillText(x.estimate?'Ориентировъчна цена':'Оферта № '+x.id.slice(0,8).toUpperCase(),755,118);
   ctx.fillRect(86,176,1068,3);y=250;
  }
  function finish(){
@@ -35,7 +35,7 @@ window.downloadOffer=async function(x,client,total,issued,valid){
   }y+=24;
  }
  begin();block(issued+(valid?'    Валидна до '+valid:''),26);block(client,32,true);
- block(x.title,42,true);block(x.body);block(x.meta.items);block('Общо   '+total,38,true);finish();
+ block(x.title,42,true);block(x.body);block(x.meta.items);block((x.estimate?'Изработка   ':'Общо   ')+total,38,true);finish();
  let raw='%PDF-1.4\n';const offsets=[0];
  function obj(body){offsets.push(raw.length);raw+=(offsets.length-1)+' 0 obj\n'+body+'\nendobj\n'}
  obj('<< /Type /Catalog /Pages 2 0 R >>');

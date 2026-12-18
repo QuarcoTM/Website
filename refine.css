@@ -4,7 +4,7 @@ main .loading-shot{background:#dce7df;animation:pulse 1.4s ease-in-out infinite 
 @keyframes arrival{from{opacity:.4;transform:translateY(6px)}}
 @media(prefers-reduced-motion:no-preference){
  .hero-copy,.stage,.intro h1,#mock{animation:arrival .32s ease-out}
- .detail-layer,.btn,.fold,.back-top,.service-menu-list a,button{transition:background .18s,color .18s,border-color .2s,transform .45s}
+ .btn,.fold,.back-top,.service-menu-list a,button{transition:background .18s,color .18s,border-color .2s,transform .45s}
  @view-transition{navigation:auto}
  ::view-transition-group(root){animation-duration:.16s}
 }
@@ -14,9 +14,6 @@ button,.fold{cursor:pointer}
 .back-top{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));background:#143638;color:white;z-index:15;border:1px solid #93b4ad;width:44px;height:44px;border-radius:50%;font:23px Arial}
 body[data-section=konfigurator] .back-top{bottom:calc(96px + env(safe-area-inset-bottom))}
 .gallery-controls .scroll-shot{border-radius:24px;width:auto;padding:0 12px;font:600 14px/1 system-ui}
-.laptop .detail-layer{position:absolute;inset:2.6% 1.75% 3.6%;overflow:hidden;pointer-events:none;clip-path:inset(0)}
-.detail-layer img{width:100%;height:100%;object-fit:cover;transform:translateY(101%);transition:transform .55s ease}
-.shifted .detail-layer img{transform:none}
 .foot{grid-template-columns:1.35fr 1fr 1fr 1fr;gap:26px}
 .fold{display:none}
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -61,9 +58,6 @@ body[data-section=sravnenie] .comparison-scroll{overflow:visible}
  .price:has(.fold) .amount{margin:5px 0;font-size:30px}
  .price:has(.fold) h3,.price:has(.fold) h2{margin-bottom:2px}
  body[data-section=home] .section{padding-block:30px}
- body[data-section=home] .showcase{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
- body[data-section=home] .showcase h3{margin:7px 0 0;font-size:17px}
- body[data-section=home] .showcase p{font-size:14px}
  .foot{gap:20px 14px}.foot>div:first-child,.foot>div:last-child{grid-column:1/-1}
  .foot>div:last-child{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.foot>div:last-child h3{grid-column:1/-1}
  .foot a{font-size:14px;overflow-wrap:anywhere}
@@ -72,7 +66,7 @@ body[data-section=sravnenie] .comparison-scroll{overflow:visible}
  .gallery-controls{gap:6px}.gallery-controls span{font-size:14px}
 }
 @media(max-width:400px){.designer .duo{grid-template-columns:1fr}.gallery-controls .scroll-shot{font-size:12px;padding:0 7px}}
-@media(prefers-reduced-motion:reduce){.detail-layer img,main .loading-shot{transition:none;animation:none}}
+@media(prefers-reduced-motion:reduce){main .loading-shot{transition:none;animation:none}}
 .comparison-scroll .comparison thead tr th{background:#143638!important;color:white!important}.comparison-scroll thead{top:var(--header-height,78px)}.comparison-scroll tfoot th{grid-column:1/-1}.comparison-scroll tfoot .btn{min-width:0;width:100%;padding-inline:3px}.fold{font-family:inherit;font-weight:650;font-size:15px}.comparison-scroll table.comparison{overflow:visible}
 
 @media(max-width:800px){
