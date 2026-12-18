@@ -5,39 +5,6 @@
 @media(prefers-reduced-motion:no-preference){
  .product-view .devices{transform:rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg));transition:transform .28s ease-out}
 }
-main .showcase.carousel,body[data-section=home] main .showcase.carousel{
- display:block;position:relative;perspective:1300px;overflow:hidden;touch-action:pan-y pinch-zoom;
- padding-block:2% 4%;user-select:none;isolation:isolate
-}
-.carousel:before{content:'';display:block;width:52%;aspect-ratio:1360/900}
-.carousel a{position:absolute;top:3%;left:24%;width:52%;backface-visibility:hidden;transform-origin:center}
-.carousel a:is([data-slot=right],[data-slot=left]){z-index:1;filter:brightness(.76);cursor:pointer}
-.carousel [data-slot=right]{transform:translateX(54%) scale(.78) rotateY(-32deg)}
-.carousel [data-slot=left]{transform:translateX(-54%) scale(.78) rotateY(32deg)}
-.carousel [data-slot=front]{z-index:2;transform:translateZ(0)}
-.carousel [data-slot=back]{opacity:0;pointer-events:none;transform:scale(.6)}
-.carousel .display-shot{box-shadow:0 16px 30px -14px #102f345e;border:3px solid white;border-radius:12px}
-.carousel img{pointer-events:none}
-.carousel a :is(h3,p){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-.deck-nav,.deck-dots{display:flex;justify-content:center;align-items:center}
-.deck-nav{gap:16px;margin:6px auto 0;max-width:620px}
-.deck-nav span{flex:1;text-align:center;font-size:clamp(15px,1.3vw,19px);font-weight:650;line-height:1.35;color:var(--deep);text-wrap:balance}
-.deck-nav button,.deck-dots button{display:grid;place-items:center;background:transparent;color:var(--deep);padding:0;border:0}
-.deck-nav button{width:44px;height:44px;border-radius:50%;border:1px solid #799a94;font:26px/1 Arial}
-.deck-nav button:hover{background:#dce7df}
-.deck-dots button{width:32px;height:32px}
-.deck-dots button:before{content:'';width:7px;height:7px;border-radius:9px;background:#819995}
-.deck-dots [aria-pressed=true]:before{width:22px;background:#185e56}
-@media(max-width:720px){
- .carousel:before,.carousel a{width:76%}
- .carousel a{left:12%}
- .carousel .display-shot{border-width:2px;border-radius:8px;box-shadow:0 8px 14px -7px #102f3466}
- .deck-nav{gap:8px;margin-top:12px}
-}
-@media(prefers-reduced-motion:no-preference){
- .carousel a{transition:transform .48s cubic-bezier(.22,.74,.18,1),filter .36s,opacity .32s}
- .deck-dots button:before{transition:width .25s}
-}
 .viewer{width:100%;text-align:center;min-width:0}
 .view-space{display:grid;place-items:center;height:clamp(280px,29vw,420px);margin:18px 0 25px;perspective:1200px}
 .bezel{position:relative;background:#0a1418;padding:2%;border-radius:14px;box-shadow:0 0 0 2px #859695,0 16px 26px #00151666;width:91%}
@@ -92,16 +59,6 @@ main .showcase.carousel,body[data-section=home] main .showcase.carousel{
  .support .playing .mini-options span:first-child{transition-delay:.35s}
  .support .playing .mini-options span:last-child{transition-delay:1.25s}
 }
-
-/* Keep captions attached to the rotating cards; reserve vertical space without widening the deck. */
-main .showcase.carousel:has(.project-functions),body[data-section=home] main .showcase.carousel:has(.project-functions){
- padding-bottom:calc(4% + var(--deck-caption-height,80px));
-}
-.carousel a .project-functions{display:block;position:static;width:auto;height:auto;white-space:normal;overflow:visible;clip-path:none;pointer-events:none}
-
-/* An unbroken circular path, calculated from one shared angle in motion.js. */
-.carousel.orbital a{transition:none!important}
-.carousel.orbital.orbit-moving a{will-change:transform,opacity}
 
 @media(prefers-reduced-motion:no-preference){
  .bezel{transform-origin:center;backface-visibility:hidden}

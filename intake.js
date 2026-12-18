@@ -7,7 +7,7 @@
  const safe=(obj,key)=>Object.hasOwn(obj,key)?obj[key]:null;
  const project=safe(names,params.get('project')),branch=safe(sectorNames,params.get('bransh'));
  const service=safe({redesign:'Редизайн',logo:'Самостоятелно лого',shop:'Онлайн магазин'},params.get('service'));
- const context=[project?'По пример на „'+project+'“':'',branch?'Бранш: '+branch:'',service||''].filter(Boolean).join(' · ');
+ const context=[project?'По пример на „'+project+'“':'',branch?'Бранш: '+branch:'',service||'',safe(SL.goals,params.get('goal')),safe(SL.styles,params.get('style'))].filter(Boolean).join(' · ');
  if(context){const hint=document.createElement('p');hint.textContent=context;hint.className='context';form.querySelector('.notice').after(hint)}
  const kind=$('request-kind');
  const scope=privacy?'site':configured?'site':params.get('vid')==='demo'?'demo':params.get('paket')==='support'?'support':['logo','redesign','shop','support'].includes(params.get('service'))?params.get('service'):'site';

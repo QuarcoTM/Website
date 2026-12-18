@@ -47,7 +47,7 @@ function refresh(){
   const input=one('[data-cookie-category="'+category+'"]');
   if(input){input.disabled=!categories[category];input.checked=can(category)}
  }
- if(one('[data-main-action]'))one('[data-main-action]').textContent=attribution().variant==='B'?'Конфигурирай сайт':'Изчисли цена';
+ if(one('[data-main-action]'))one('[data-main-action]').textContent=attribution().variant==='B'?'Заявете визия':'Искам визия';
 }
 function viewOnce(){if(permitted()&&!viewed){viewed=true;count('view')}}
 function preference(v){
@@ -62,7 +62,7 @@ function renderConsent(){
  if(effective()||section==='poveritelnost'){one('.consent')?.remove();return}
  if(one('.consent'))return;
  const box=document.createElement('aside');box.className='consent';box.setAttribute('aria-label','Настройки за бисквитки');
- box.innerHTML='<span>Използваме бисквитки и сходни технологии за функционирането на сайта. Управлявайте съгласието си за аналитични, функционални и рекламни цели. <a class="textlink">Настройки на бисквитките</a></span><button type="button" data-stats="no">Само необходими</button><button type="button" data-stats="yes">Приемам всички</button>';
+ box.innerHTML='<span>По избор събираме статистика за посещенията. <a class="textlink">Настройки на бисквитките</a></span><button type="button" data-stats="no">Само необходими</button><button type="button" data-stats="yes">Приемам всички</button>';
  box.querySelector('a').href=link('poveritelnost/#cookies');
  box.querySelectorAll('button').forEach(b=>b.onclick=()=>preference(b.dataset.stats));
  document.body.append(box);
@@ -127,7 +127,7 @@ if(current){
    const pair=await prepare(i,'high');
    if(id!==request)return;
    // Commit both screens, caption and destination in the same frame.
-   if(stage.querySelector('.shifted'))one('.scroll-shot')?.click();
+
    stage.querySelectorAll('picture').forEach((pic,n)=>pic.replaceWith(pair[n]));
    visible=i;
    stage.href=link('portfolio/'+keys[i]+'/');

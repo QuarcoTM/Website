@@ -1,6 +1,8 @@
 'use strict';
 window.SL=(()=>{
  const r={start:99,business:199,catalog:299,tech:9.9,extended:19.9,lang:15,booking:25,blog:15,logo:10,google:10,analytics:10,calculator:15,admin:10,page:5};
+ const styles={clean:'Изчистен',classic:'Класически',bold:'Ярък и контрастен'};
+ const goals={calls:'Обаждания',contact:'Запитвания',booking:'Записване на часове',products:'Представяне на продукти',orders:'Онлайн магазин'};
  const labels={start:'Старт',business:'Бизнес',catalog:'Каталог',tech:'Техническа поддръжка',extended:'Разширена поддръжка',lang:'Допълнителен език',booking:'Записване на часове',blog:'Блог или новини',logo:'Изработка на лого',google:'Настройка на Google Business',analytics:'Статистика за посещенията',calculator:'Интерактивен калкулатор',admin:'Административен панел',page:'Допълнителна страница'};
  const month=s=>s==='19.9'?r.extended:s==='9.9'?r.tech:0;
  const api='https://ufppcglkodrrgsiwcekh.supabase.co/functions/v1/sitelab-portal';
@@ -47,7 +49,11 @@ window.SL=(()=>{
    el.append('Поддръжка за 12 месеца: '+money(recurring),document.createElement('br'),sum,document.createElement('br'));
   }
   el.append('Срок: около '+a+'–'+(b+delay)+' работни дни след получаване на материалите.');
+  for(const [key,labels,title] of [['goal',goals,'Цел'],['style',styles,'Стил']]){
+   const value=p.get(key);
+   if(Object.hasOwn(labels,value))el.append(document.createElement('br'),title+': '+labels[value]);
+  }
   if(palette)el.append(document.createElement('br'),'Предпочитани цветове: '+palette);
  }
- return {r,labels,extras:Object.keys(r).slice(5),month,api,call,read,logo,token,install,annual};
+ return {r,styles,goals,labels,extras:Object.keys(r).slice(5),month,api,call,read,logo,token,install,annual};
 })();
